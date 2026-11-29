@@ -14,6 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Observability local testing**: `npm run docker:dev:obs` 
 - **Complexity gate**: `npm run complexity` (needs the [`cccc`](https://github.com/moznion/cccc) binary on `PATH` — grab a release binary or `cargo install cccc-cli`)
 - **Comment ratchet**: `npm run lint:comments` (`-- --list [pathspec…]` lists remaining comments, `-- --update` locks in removals)
+- **Weekly Picks**: `node scripts/picks/collect-cli.ts` gathers the week's candidates into `.picks-run/`, `node scripts/picks/validate-cli.ts` checks the agent's draft; the Tuesday workflow `.github/workflows/weekly-picks.yml` runs both around the `weekly-picks` skill ([ADR-0011](docs/adr/0011-weekly-picks-from-public-feeds-approved-by-merge.md))
 
 ## Complexity gate (must pass)
 
@@ -49,7 +50,7 @@ Configured with `prefixDefaultLocale: false` and `strategy: prefix-other-locales
 Content collection IDs follow `{lang}/slug` format (e.g. `en/my-post`, `it/my-post`). When building `getStaticPaths()` for blog posts, the ID must be split to extract language and slug separately for correct URL generation. Italian pages live under `src/pages/it/` and delegate to `Base*` components from `src/components/pages/` (enforced — see *Enforced architecture rules*).
 
 ### Content Collections
-Blog posts in `src/content/blog/{en|it}/` and presentations in `src/content/presentations/`. Schema defined with Zod in `src/content.config.ts`. Presentations are linked to blog posts via `blogPostSlug` and rendered with reveal.js at `/posts/[slug]/present`.
+Blog posts in `src/content/blog/{en|it}/`, presentations in `src/content/presentations/` and Weekly Picks issues as YAML in `src/content/picks/` (schema in `src/utils/picks/schema.ts`, shared with the draft validator). Schema defined with Zod in `src/content.config.ts`. Presentations are linked to blog posts via `blogPostSlug` and rendered with reveal.js at `/posts/[slug]/present`.
 
 ### Database
 SQLite via `better-sqlite3` through a single shared connection in `src/utils/database/connection.ts` ([ADR-0006](docs/adr/0006-sqlite-single-connection-and-in-code-migrations.md)) (driver import is confined to `src/utils/database/` — enforced). Used for:

@@ -9,6 +9,9 @@ on:
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - 'src/content/picks/**'
+      - '.claude/skills/weekly-picks/drafts/**'
   schedule:
     - cron: '0 4 * * 1' # Mondays 04:00 UTC
   workflow_dispatch:
