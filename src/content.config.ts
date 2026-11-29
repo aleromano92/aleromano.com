@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { LANGUAGES } from './types/i18n';
+import { issueSchema } from './utils/picks/schema';
 
 const supportedLanguages = Object.keys(LANGUAGES);
 
@@ -42,7 +43,13 @@ const presentationsCollection = defineCollection({
   })
 });
 
+const picksCollection = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/picks' }),
+  schema: issueSchema,
+});
+
 export const collections = {
   'blog': blogCollection,
-  'presentations': presentationsCollection
+  'presentations': presentationsCollection,
+  'picks': picksCollection,
 }; 

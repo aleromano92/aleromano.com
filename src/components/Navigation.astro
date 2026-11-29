@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import NavLink from './NavLink.astro';
 import { getLocalizedPathname } from '../utils/i18n';
 import type { SupportedLanguage } from '../types/i18n';
@@ -7,6 +8,7 @@ export interface NavigationTranslations {
   home: string;
   about: string;
   blog: string;
+  picks: string;
   contact: string;
 }
 
@@ -15,12 +17,14 @@ export const navigationTranslations: Record<SupportedLanguage, NavigationTransla
     home: 'HOME',
     about: 'ABOUT',
     blog: 'BLOG',
+    picks: 'PICKS',
     contact: 'CONTACT',
   },
   it: {
     home: 'HOME',
     about: 'CHI SONO',
     blog: 'BLOG',
+    picks: 'PICKS',
     contact: 'CONTATTI',
   },
 };
@@ -37,7 +41,9 @@ const { language } = Astro.props;
 
 const currentUrl = Astro.request.url;
 
-const BASE_ROUTES = ['/', '/about', '/blog', '/contact'] as const;
+const hasPicks = (await getCollection('picks')).length > 0;
+
+const BASE_ROUTES = ['/', '/about', '/blog', ...(hasPicks ? ['/picks'] : []), '/contact'];
 
 const t = getNavigationTranslations(language);
 
@@ -45,6 +51,7 @@ const routeLabelMap = new Map([
   ['/', t.home],
   ['/about', t.about],
   ['/blog', t.blog],
+  ['/picks', t.picks],
   ['/contact', t.contact],
 ]);
 

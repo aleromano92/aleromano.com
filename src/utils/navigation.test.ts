@@ -38,6 +38,14 @@ describe('isNavigationItemActive', () => {
     expect(isNavigationItemActive('/it/posts/some-post?page=1#comments', '/blog')).toBe(true);
   });
 
+  it('should keep Picks active on an issue page, in both languages', () => {
+    expect(isNavigationItemActive('/picks', '/picks')).toBe(true);
+    expect(isNavigationItemActive('/picks/2026-w49', '/picks')).toBe(true);
+    expect(isNavigationItemActive('/it/picks/2026-w49', '/picks')).toBe(true);
+    expect(isNavigationItemActive('/picks/2026-w49', '/blog')).toBe(false);
+    expect(isNavigationItemActive('/picksy', '/picks')).toBe(false);
+  });
+
   it('should handle trailing slashes', () => {
     expect(isNavigationItemActive('/blog/', '/blog')).toBe(true);
   });

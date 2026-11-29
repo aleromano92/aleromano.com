@@ -1,0 +1,37 @@
+---
+import IssueContent from '../picks/IssueContent.astro';
+import type { CollectionEntry } from 'astro:content';
+import type { SupportedLanguage } from '../../types/i18n';
+import { formatIssueRange, getPicksIndexUrl } from '../../utils/picks/issues';
+import { getPicksTranslations } from '../../utils/picks/translations';
+
+interface Props {
+  language: SupportedLanguage;
+  entry: CollectionEntry<'picks'>;
+}
+
+const { language, entry } = Astro.props;
+
+const t = getPicksTranslations(language);
+---
+
+<p class="range">
+  <time datetime={entry.data.to.toISOString().slice(0, 10)}>
+    {formatIssueRange(entry.data.from, entry.data.to, language)}
+  </time>
+  · <a href={getPicksIndexUrl(language)}>{t.allIssues}</a>
+  · <a href="/picks/rss.xml">RSS</a>
+</p>
+
+<IssueContent issue={entry.data} language={language} />
+
+<style>
+  .range {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  .range a {
+    color: var(--color-text-secondary);
+  }
+</style>

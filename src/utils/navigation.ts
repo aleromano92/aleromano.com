@@ -30,5 +30,5 @@ export function isNavigationItemActive(currentUrl: string, targetPath: string): 
     return currentPath === '/blog' || currentPath.includes('posts/');
   }
 
-  return currentPath === targetCleanPath;
+  return currentPath === targetCleanPath || currentPath.startsWith(`${targetCleanPath}/`);
 } 

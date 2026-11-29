@@ -1,0 +1,60 @@
+---
+import PickCard from './PickCard.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import type { Issue } from '../../utils/picks/schema';
+import { picksByTier } from '../../utils/picks/tiers';
+import { getPicksTranslations } from '../../utils/picks/translations';
+
+interface Props {
+  issue: Issue;
+  language: SupportedLanguage;
+  headingLevel?: 2 | 3;
+}
+
+const { issue, language, headingLevel = 2 } = Astro.props;
+
+const t = getPicksTranslations(language);
+
+const Heading = headingLevel === 3 ? 'h3' : 'h2';
+---
+
+{
+  picksByTier(issue).map(({ tier, picks }) => (
+    <section class={`tier tier-${tier}`}>
+      <Heading class="tier-heading">{t.tiers[tier]}</Heading>
+      <ol class="picks">
+        {picks.map((pick) => (
+          <PickCard pick={pick} language={language} />
+        ))}
+      </ol>
+    </section>
+  ))
+}
+<p class="disclosure">{t.disclosure}</p>
+
+<style>
+  .tier {
+    margin-top: var(--space-lg);
+  }
+
+  .tier-heading {
+    font-size: var(--font-size-lg);
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--color-accent);
+  }
+
+  .tier-bonus .tier-heading {
+    border-bottom-style: dashed;
+  }
+
+  .picks {
+    list-style: none;
+  }
+
+  .disclosure {
+    margin-top: var(--space-lg);
+    font-size: var(--font-size-sm);
+    font-style: italic;
+    color: var(--color-text-secondary);
+  }
+</style>
