@@ -33,3 +33,6 @@ coverage/
 # Mutation testing
 .stryker-tmp/
 reports/
+
+# Weekly picks run scratch space
+.picks-run/

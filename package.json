@@ -60,6 +60,7 @@
     "@astrojs/sitemap": "^3.7.4",
     "@emnapi/core": "^1.11.3",
     "@emnapi/runtime": "^1.11.3",
+    "@mozilla/readability": "^0.6.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@tybys/wasm-util": "^0.10.4",
@@ -69,9 +70,12 @@
     "@vitest/coverage-v8": "^5.1.0",
     "autocannon": "^9.0.0",
     "fast-check": "^4.10.2",
+    "fast-xml-parser": "^5.12.1",
+    "linkedom": "^0.18.15",
     "msw": "^3.0.5",
     "rolldown": "~1.2.15",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "yaml": "^2.9.1"
   },
   "allowScripts": {
     "better-sqlite3": false
