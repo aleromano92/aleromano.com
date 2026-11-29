@@ -51,6 +51,17 @@ jobs:
       - name: Comment ratchet
         run: npm run lint:comments
 
+      - name: nginx config test
+        run: |
+          certs=$(mktemp -d)
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=aleromano.com \
+            -keyout "$certs/privkey.pem" -out "$certs/fullchain.pem" 2>/dev/null
+          cp "$certs/fullchain.pem" "$certs/chain.pem"
+          docker run --rm \
+            -v "$PWD/nginx/prod.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$certs:/etc/letsencrypt/live/aleromano.com:ro" \
+            mirror.gcr.io/library/nginx:alpine nginx -t
+
   perf-budget:
     name: Client bundle budget
     runs-on: ubuntu-latest
@@ -103,7 +114,7 @@ jobs:
 
   build-and-push:
     needs: [checks, perf-budget]
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -290,6 +301,9 @@ jobs:
               exit 1
             fi
 
+            echo "🧹 Removing the preview container, which shares the production network..."
+            docker rm -f app-preview 2>/dev/null || true
+
             # Stop and remove existing containers
             echo "🛑 Stopping existing containers..."
             docker-compose -f docker-compose.yml -f docker-compose.prod.yml down
@@ -381,4 +395,104 @@ jobs:
             docker-compose -f docker-compose.yml -f docker-compose.prod.yml ps
             echo "📋 Final logs:"
             docker-compose -f docker-compose.yml -f docker-compose.prod.yml logs
+            exit 1
+
+  preview:
+    name: Preview
+    needs: checks
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    environment:
+      name: preview
+      url: https://preview.aleromano.com
+    concurrency:
+      group: preview-slot
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Check required secrets
+        env:
+          HETZNER_HOST: ${{ secrets.HETZNER_HOST }}
+          HETZNER_USERNAME: ${{ secrets.HETZNER_USERNAME }}
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+        run: |
+          for name in HETZNER_HOST HETZNER_USERNAME HETZNER_SSH_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "Error: $name secret is not set in the preview environment"
+              exit 1
+            fi
+          done
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push preview image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:preview
+          build-args: |
+            PUBLIC_PREVIEW_PR=${{ github.event.pull_request.number }}
+            PUBLIC_PREVIEW_SHA=${{ github.event.pull_request.head.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run preview container on Hetzner
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HETZNER_HOST }}
+          username: ${{ secrets.HETZNER_USERNAME }}
+          key: ${{ secrets.HETZNER_SSH_KEY }}
+          script: |
+            set -e
+            image=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:preview
+
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+            docker pull "$image"
+
+            docker rm -f app-preview 2>/dev/null || true
+            docker run -d \
+              --name app-preview \
+              --network app_default \
+              --memory 384m \
+              --restart unless-stopped \
+              --label aleromano.preview.pr=${{ github.event.pull_request.number }} \
+              -e NODE_ENV=production \
+              -e DATABASE_PATH=/app/data/preview.db \
+              -e ANALYTICS_SALT=preview-throwaway-salt \
+              -e ALE_PERSONAL_EMAIL=preview@example.invalid \
+              "$image"
+            docker image prune -f
+
+            for attempt in $(seq 1 12); do
+              status=$(docker exec app-nginx-1 curl -s -o /dev/null -w "%{http_code}" http://app-preview:4321/ || true)
+              if [ "$status" = "200" ] || [ "$status" = "301" ] || [ "$status" = "308" ]; then
+                echo "✅ Preview of PR #${{ github.event.pull_request.number }} is up"
+                exit 0
+              fi
+              echo "⏳ Attempt $attempt/12: preview answered '$status', retrying in 5s..."
+              sleep 5
+            done
+
+            echo "❌ Preview did not answer within a minute"
+            docker logs --tail 50 app-preview
             exit 1

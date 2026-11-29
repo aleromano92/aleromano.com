@@ -1,0 +1,33 @@
+name: Preview teardown
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  teardown:
+    name: Remove preview if this PR owns it
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    environment:
+      name: preview
+      deployment: false
+
+    steps:
+      - name: Remove the preview container if it serves this PR
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HETZNER_HOST }}
+          username: ${{ secrets.HETZNER_USERNAME }}
+          key: ${{ secrets.HETZNER_SSH_KEY }}
+          script: |
+            docker ps -aq \
+              --filter "name=^app-preview$" \
+              --filter "label=aleromano.preview.pr=${{ github.event.pull_request.number }}" \
+              | xargs -r docker rm -f

@@ -15,6 +15,8 @@ RUN npm install
 
 FROM build-deps AS build
 COPY . .
+ARG PUBLIC_PREVIEW_PR
+ARG PUBLIC_PREVIEW_SHA
 RUN npm run build
 
 FROM base AS runtime

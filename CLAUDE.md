@@ -11,6 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Test Watch Mode**: `npm run test:watch`
 - **Docker Dev**: `npm run docker:dev`
 - **Deploy**: no local deploy script; pushing to `main` runs `.github/workflows/deploy.yml` (checks → image pushed to GHCR → SSH deploy to the Hetzner VPS)
+- **Preview**: every push to one of your own PRs (not Dependabot, not forks) publishes it at https://preview.aleromano.com via the `Preview` job: one slot, last push wins, re-run the job to take it back; a production release removes it ([ADR-0011](docs/adr/0011-single-slot-pr-preview-on-the-production-vps.md)). `nginx/prod.conf` serves both, so the `checks` job runs `nginx -t` on it.
 - **Observability local testing**: `npm run docker:dev:obs` 
 - **Complexity gate**: `npm run complexity` (needs the [`cccc`](https://github.com/moznion/cccc) binary on `PATH` — grab a release binary or `cargo install cccc-cli`)
 - **Comment ratchet**: `npm run lint:comments` (`-- --list [pathspec…]` lists remaining comments, `-- --update` locks in removals)

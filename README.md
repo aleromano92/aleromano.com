@@ -144,6 +144,10 @@ I've set up a GitHub Actions workflow to automate the deployment process. The wo
 
 > To trigger the deployment, simply push changes to the `main` branch or create a new release.
 
+### PR previews
+
+Every push to one of my own pull requests is published at https://preview.aleromano.com, with a banner naming the PR and commit. There is one slot: the latest push wins, and re-running a PR's `Preview` job puts it back. The preview runs on the same VPS with an empty database, no production secrets and no real email, and is hidden from search engines. See [ADR-0011](docs/adr/0011-single-slot-pr-preview-on-the-production-vps.md).
+
 ## 🔍 VPS Observability
 
 The project includes a monitoring solution for the VPS that hosts the website. This observability daemon:

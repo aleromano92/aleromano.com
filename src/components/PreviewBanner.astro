@@ -1,0 +1,26 @@
+---
+import { previewBanner } from '../utils/preview';
+
+const banner = previewBanner(import.meta.env.PUBLIC_PREVIEW_PR, import.meta.env.PUBLIC_PREVIEW_SHA);
+---
+
+{
+  banner && (
+    <a class="preview-banner" href={banner.href} target="_blank" rel="noopener noreferrer" role="status">
+      {banner.text}
+    </a>
+  )
+}
+
+<style>
+  .preview-banner {
+    display: block;
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--color-primary);
+    color: var(--color-bg);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+    text-decoration: none;
+  }
+</style>
