@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '17 5 * * 2'
   workflow_dispatch:
+    inputs:
+      collect_on:
+        description: Where to collect candidates (github loses the Substack feeds)
+        type: choice
+        options: [home, github]
+        default: home
 
 concurrency:
   group: weekly-picks
@@ -11,14 +17,15 @@ concurrency:
 
 permissions:
   contents: read
-  issues: write
-  pull-requests: write
 
 jobs:
-  draft:
-    name: Draft this week's picks
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+  collect:
+    name: Collect candidates
+    runs-on: ${{ inputs.collect_on == 'github' && 'ubuntu-latest' || fromJSON('["self-hosted", "linux", "picks-home"]') }}
+    timeout-minutes: 20
+    outputs:
+      skip: ${{ steps.collect.outputs.skip }}
+      slug: ${{ steps.collect.outputs.slug }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -38,19 +45,56 @@ jobs:
         id: collect
         run: node scripts/picks/collect-cli.ts
 
-      - name: Install Claude Code
+      - name: Hand the run over to the draft job
         if: steps.collect.outputs.skip == 'false'
+        uses: actions/upload-artifact@v7
+        with:
+          name: picks-run
+          path: .picks-run/
+          include-hidden-files: true
+          retention-days: 7
+
+  draft:
+    name: Draft this week's picks
+    needs: collect
+    if: needs.collect.outputs.skip == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Receive the collected run
+        uses: actions/download-artifact@v8
+        with:
+          name: picks-run
+          path: .picks-run
+
+      - name: Install Claude Code
         run: npm install --global @anthropic-ai/claude-code
 
       - name: Select picks with Claude
-        if: steps.collect.outputs.skip == 'false'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: node scripts/picks/agent-cli.ts select
 
       - name: Validate the draft
         id: validate
-        if: steps.collect.outputs.skip == 'false'
         continue-on-error: true
         run: node scripts/picks/validate-cli.ts
 
@@ -65,10 +109,9 @@ jobs:
         run: node scripts/picks/validate-cli.ts
 
       - name: Push the draft branch
-        if: steps.collect.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
-          SLUG: ${{ steps.collect.outputs.slug }}
+          SLUG: ${{ needs.collect.outputs.slug }}
           REPO: ${{ github.repository }}
         run: |
           git config user.name "github-actions[bot]"
@@ -80,10 +123,9 @@ jobs:
 
       - name: Open or update the review pull request
         id: pr
-        if: steps.collect.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
-          SLUG: ${{ steps.collect.outputs.slug }}
+          SLUG: ${{ needs.collect.outputs.slug }}
           REPO: ${{ github.repository }}
         run: |
           branch="weekly-picks/$SLUG"
@@ -98,7 +140,6 @@ jobs:
           echo "number=$pr" >> "$GITHUB_OUTPUT"
 
       - name: Label the pull request
-        if: steps.collect.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ steps.pr.outputs.number }}
@@ -108,7 +149,6 @@ jobs:
           gh pr edit "$PR" --repo "$REPO" --add-label weekly-picks
 
       - name: Close older drafts
-        if: steps.collect.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
           PR: ${{ steps.pr.outputs.number }}

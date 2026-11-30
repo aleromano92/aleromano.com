@@ -58,6 +58,47 @@ const DATABASE = path.join(SRC, 'utils', 'database');
 
 const isUnder = (target: string, dir: string) => target === dir || target.startsWith(dir + path.sep);
 
+function selfHostedJobRisks(workflowYaml: string): string[] {
+  const workflow = parse(workflowYaml) as { on?: unknown; jobs?: Record<string, Record<string, unknown>> };
+  const on = workflow.on;
+  const triggers = typeof on === 'string' ? [on] : Array.isArray(on) ? on.map(String) : Object.keys(on ?? {});
+  const pullRequestTriggers = triggers.filter((trigger) => trigger.startsWith('pull_request'));
+  return Object.entries(workflow.jobs ?? {}).flatMap(([id, job]) => {
+    const selfHosted = [job['runs-on']].flat().some((label) => String(label).includes('self-hosted'));
+    if (!selfHosted) return [];
+    const risks = pullRequestTriggers.map((trigger) => `jobs.${id} runs on a self-hosted runner in a workflow triggered by ${trigger}`);
+    if (/\bsecrets\b/.test(JSON.stringify(job))) risks.push(`jobs.${id} reads secrets on a self-hosted runner`);
+    return risks;
+  });
+}
+
+describe('selfHostedJobRisks', () => {
+  const job = (body: string) => `on:\n  schedule:\n    - cron: '0 5 * * 2'\njobs:\n  home:\n${body}`;
+
+  it('accepts a secret-free self-hosted job on a scheduled workflow', () => {
+    expect(selfHostedJobRisks(job('    runs-on: [self-hosted, picks-home]\n    steps:\n      - run: echo hi\n'))).toEqual([]);
+  });
+
+  it('flags a self-hosted job that reads a secret', () => {
+    const yaml = job('    runs-on: [self-hosted, picks-home]\n    steps:\n      - env:\n          TOKEN: ${{ secrets.PAT }}\n        run: echo hi\n');
+    expect(selfHostedJobRisks(yaml)).toEqual(['jobs.home reads secrets on a self-hosted runner']);
+  });
+
+  it('flags a self-hosted job in a workflow that pull requests can trigger', () => {
+    const yaml = 'on: [push, pull_request_target]\njobs:\n  home:\n    runs-on: self-hosted\n    steps:\n      - run: echo hi\n';
+    expect(selfHostedJobRisks(yaml)).toEqual(['jobs.home runs on a self-hosted runner in a workflow triggered by pull_request_target']);
+  });
+
+  it('treats a runs-on expression that can pick self-hosted as self-hosted', () => {
+    const yaml = job("    runs-on: ${{ inputs.where == 'home' && 'self-hosted' || 'ubuntu-latest' }}\n    steps:\n      - run: echo ${{ secrets.X }}\n");
+    expect(selfHostedJobRisks(yaml)).toEqual(['jobs.home reads secrets on a self-hosted runner']);
+  });
+
+  it('ignores GitHub-hosted jobs, secrets or not', () => {
+    expect(selfHostedJobRisks('on: pull_request\njobs:\n  ci:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ${{ secrets.X }}\n')).toEqual([]);
+  });
+});
+
 describe('architectural fitness functions', () => {
   it('R1: components must not import from pages (pages depend on components, not vice versa)', () => {
     const violations: string[] = [];
@@ -123,6 +164,14 @@ describe('architectural fitness functions', () => {
       pullRequestPathFilters(path.join(WORKFLOWS, file)).map((filter) => `${file}: ${filter}`),
     );
     expect(offenders).toEqual([]);
+  });
+
+  it('R7: self-hosted runners get no secrets and no pull-request code (the repo is public)', () => {
+    const workflows = readdirSync(WORKFLOWS).filter((file) => /\.ya?ml$/.test(file));
+    const risks = workflows.flatMap((file) =>
+      selfHostedJobRisks(readFileSync(path.join(WORKFLOWS, file), 'utf8')).map((risk) => `${file}: ${risk}`),
+    );
+    expect(risks).toEqual([]);
   });
 
   it('sanity: the rule scanners actually see source files', () => {

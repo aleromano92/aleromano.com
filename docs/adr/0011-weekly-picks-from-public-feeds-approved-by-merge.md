@@ -16,6 +16,14 @@ opens a PR with a draft, and merging it is the approval.
   week's candidates, cleans URLs, dedupes and extracts text. An unreachable source goes in
   the PR body and a workflow warning. It is never silently skipped, and it does not fail
   the run.
+- **Collecting runs at home; everything else on GitHub.** Cloudflare challenges
+  `*.substack.com` from GitHub-hosted runners: every user agent got `403` with
+  `cf-mitigated: challenge`, while the home line got `200`. So the `collect` job runs on a
+  self-hosted runner, `picks-home`, an LXC on the home server (see cloudio). It hands
+  `.picks-run/` to the `draft` job as an artifact. The repo is public, so that job gets no
+  secrets, and its workflow cannot be triggered by a pull request (architecture rule R7).
+  Claude and both tokens stay on GitHub-hosted runners. If the home runner is down, a
+  manual run with `collect_on: github` still works, without the Substack feeds.
 - **Weeks run Tuesday→Monday**, named after the Monday's ISO week (`2026-w49`). Fixed weeks
   never overlap, so a manual run and the cron cannot propose the same days twice.
 - **The agent is boxed in.** It gets Read/Write/Edit only, in `dontAsk` mode. It may write
