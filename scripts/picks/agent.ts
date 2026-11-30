@@ -1,0 +1,43 @@
+import { PUBLISHED_DIR, RUN_DIR, SKILL_DIR } from './paths.ts';
+
+const SKILL_PATH = `${SKILL_DIR}/SKILL.md`;
+const DIGEST_PATH = `${RUN_DIR}/pr-body.md`;
+export const VALIDATION_ERRORS_PATH = `${RUN_DIR}/validation-errors.md`;
+
+const ALLOWED_TOOLS = [
+  `Read(${RUN_DIR}/**)`,
+  `Read(${SKILL_DIR}/**)`,
+  `Read(${PUBLISHED_DIR}/**)`,
+  `Edit(${PUBLISHED_DIR}/*.yaml)`,
+  `Edit(${DIGEST_PATH})`,
+];
+
+export const SELECT_PROMPT = `Read ${SKILL_PATH} and follow it to draft the Weekly Picks issue described in ${RUN_DIR}/index.md.`;
+
+export const FIX_PROMPT = `The validator rejected your Weekly Picks draft. Read ${VALIDATION_ERRORS_PATH} and fix the files it names, following ${SKILL_PATH}. Change only what the errors require.`;
+
+export function claudeArgs(prompt: string): string[] {
+  return [
+    '--print',
+    prompt,
+    '--setting-sources',
+    'user',
+    '--tools',
+    'Read,Write,Edit',
+    '--permission-mode',
+    'dontAsk',
+    '--allowedTools',
+    ...ALLOWED_TOOLS,
+  ];
+}
+
+export function validationErrorsReport(issuePath: string, errors: readonly string[]): string {
+  const quoted = errors.map((error) => ['```text', error, '```'].join('\n'));
+  return [
+    '# The validator rejected the draft',
+    '',
+    `Fix \`${issuePath}\` and \`${DIGEST_PATH}\` so these errors go away. Change nothing else.`,
+    '',
+    ...quoted.flatMap((block) => [block, '']),
+  ].join('\n');
+}

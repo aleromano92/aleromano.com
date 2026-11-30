@@ -46,15 +46,22 @@ jobs:
         if: steps.collect.outputs.skip == 'false'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-        run: >-
-          claude --print "Read .claude/skills/weekly-picks/SKILL.md and follow it to draft the Weekly Picks issue described in .picks-run/index.md."
-          --setting-sources user
-          --tools Read,Write,Edit
-          --permission-mode dontAsk
-          --allowedTools "Read(.picks-run/**)" "Read(.claude/skills/weekly-picks/**)" "Read(src/content/picks/**)" "Edit(src/content/picks/*.yaml)" "Edit(.picks-run/pr-body.md)"
+        run: node scripts/picks/agent-cli.ts select
 
       - name: Validate the draft
+        id: validate
         if: steps.collect.outputs.skip == 'false'
+        continue-on-error: true
+        run: node scripts/picks/validate-cli.ts
+
+      - name: Ask Claude to fix the rejected draft
+        if: steps.validate.outcome == 'failure'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: node scripts/picks/agent-cli.ts fix
+
+      - name: Validate the fixed draft
+        if: steps.validate.outcome == 'failure'
         run: node scripts/picks/validate-cli.ts
 
       - name: Push the draft branch

@@ -43,27 +43,28 @@ from: 2026-11-24
 to: 2026-11-30
 pubDate: 2026-12-01
 mustRead:
-  - title: <the article's title, tidied>
+  - title: "<the article's title, tidied>"
     url: <the candidate URL, copied exactly>
-    source: LeadDev
+    source: "LeadDev"
     comment: >
       <1 to 3 sentences>
 niceToRead:
-  - title: <title>
+  - title: "<title>"
     url: <candidate URL>
-    source: Sean Goedecke
-    via: Software Lead Weekly
+    source: "Sean Goedecke"
+    via: "Software Lead Weekly"
     comment: >
       <1 to 3 sentences>
 bonus:
-  title: <title>
+  title: "<title>"
   url: <candidate URL>
-  source: Anthropic
+  source: "Anthropic"
   comment: >
     <1 to 3 sentences>
 ```
 
 - Take `issue`, `from`, `to` and `pubDate` from `index.md`.
+- Wrap every `title`, `source` and `via` in double quotes, and write a `"` inside one as `\"`. Unquoted, a title like `Hiring: the hard parts` is invalid YAML and the run fails.
 - Copy each `url` exactly from its candidate. The validator rejects any other link, including a link you "fix".
 - `source` is who wrote it. When a candidate's source is a bare domain (it came through Software Lead Weekly or Hacker News), name the author or publication if the excerpt makes that clear. Otherwise keep the domain.
 - Keep `via` when the candidate has one. Add `paywalled: true` only when the candidate says `Paywalled: yes`.
