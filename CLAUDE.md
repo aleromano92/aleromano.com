@@ -9,6 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Test All**: `npm test`
 - **Test Single File**: `npx vitest run src/path/to/file.test.ts`
 - **Test Watch Mode**: `npm run test:watch`
+- **Smoke test**: `npm run smoke` after `npm run build` (boots `dist/` as production does, requests the EN/IT pages and feeds, fails on any non-200 or `[WARN]`/`[ERROR]` in the server log; CI runs it from a clean content cache, so `rm -rf .astro node_modules/.astro` first to match)
 - **Docker Dev**: `npm run docker:dev`
 - **Deploy**: no local deploy script; pushing to `main` runs `.github/workflows/deploy.yml` (checks → image pushed to GHCR → SSH deploy to the Hetzner VPS)
 - **Observability local testing**: `npm run docker:dev:obs` 
@@ -39,6 +40,7 @@ Several conventions below are not just guidance — they are **mechanically enfo
 - `src/utils/` is a leaf layer — it must not import from `components/` or `pages/`.
 - Every Italian page under `src/pages/it/` delegates to a `Base*` shell from `src/components/pages/`.
 - `src/middleware.ts` guards the `/admin` route prefix — a structural canary in `architecture.test.ts` plus behavioural auth tests in [`src/middleware.test.ts`](src/middleware.test.ts) (401 without/with-wrong credentials, fails closed when unconfigured).
+- Workflows triggered by pull requests carry no `paths`/`paths-ignore` filter (a filtered workflow never reports its required check, so the PR waits forever); skip work inside the job instead.
 
 When you change one of these intentionally, update the test first — it's the gate.
 
