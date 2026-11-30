@@ -1,6 +1,6 @@
 ---
-import { getCollection } from 'astro:content';
 import NavLink from './NavLink.astro';
+import { hasPublishedIssues } from './picks/published-issues';
 import { getLocalizedPathname } from '../utils/i18n';
 import type { SupportedLanguage } from '../types/i18n';
 
@@ -41,7 +41,7 @@ const { language } = Astro.props;
 
 const currentUrl = Astro.request.url;
 
-const hasPicks = (await getCollection('picks')).length > 0;
+const hasPicks = hasPublishedIssues();
 
 const BASE_ROUTES = ['/', '/about', '/blog', ...(hasPicks ? ['/picks'] : []), '/contact'];
 
