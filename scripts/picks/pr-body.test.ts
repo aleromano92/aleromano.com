@@ -19,6 +19,19 @@ describe('finalPrBody', () => {
     expect(body).not.toContain('Fonti non raggiunte');
   });
 
+  it("asks for the edits in this week's issue file, never in the draft copy the next run learns from", () => {
+    const body = finalPrBody({ digest: 'Digest', run, failedSources: [], candidateCount: 1 });
+    expect(body).toContain(
+      '- [ ] Ho modificato `src/content/picks/2026-w49.yaml` (non la bozza in `.claude/skills/weekly-picks/drafts/2026-w49.yaml`), oppure lo accetto così com\'è',
+    );
+  });
+
+  it('asks for comments in his own style, not "voice", which read as feedback given out loud', () => {
+    const body = finalPrBody({ digest: 'Digest', run, failedSources: [], candidateCount: 1 });
+    expect(body).toContain('- [ ] I commenti sono nel mio stile: li ho riscritti, o li accetto così');
+    expect(body).not.toContain('voce');
+  });
+
   it('puts unreachable sources in plain sight', () => {
     const body = finalPrBody({
       digest: 'Digest',
