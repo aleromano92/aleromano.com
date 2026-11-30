@@ -60,6 +60,7 @@
     "@astrojs/sitemap": "^3.7.6",
     "@emnapi/core": "^1.11.3",
     "@emnapi/runtime": "^1.11.3",
+    "@mozilla/readability": "^0.6.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@tybys/wasm-util": "^0.10.5",

@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BasePicksIndex from '../../components/pages/BasePicksIndex.astro';
+import { sortNewestFirst } from '../../utils/picks/issues';
+import { getPicksTranslations } from '../../utils/picks/translations';
+import type { SupportedLanguage } from '../../types/i18n';
+
+const language: SupportedLanguage = 'en';
+
+const t = getPicksTranslations(language);
+
+const issues = sortNewestFirst(await getCollection('picks'));
+
+export const prerender = true;
+---
+
+<BaseLayout pageTitle={t.pageTitle} description={t.pageDescription} i18nData={{ currentLang: language }}>
+  <link slot="head" rel="alternate" type="application/rss+xml" title={t.pageTitle} href="/picks/rss.xml" />
+  <BasePicksIndex language={language} issues={issues} />
+</BaseLayout>

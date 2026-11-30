@@ -1,0 +1,37 @@
+# Weekly Picks come from public feeds and are approved by merging
+
+Weekly Picks is a public reading list: each week, the articles from Alessandro's tech
+newsletters that he thinks engineering leaders should read. He signs every issue, so an AI
+may shortlist but never publish. A Tuesday workflow (`.github/workflows/weekly-picks.yml`)
+opens a PR with a draft, and merging it is the approval.
+
+## Decisions
+
+- **Sources are public feeds, never the mailbox.** All subscriptions are readable without
+  logging in (RSS, sitemaps, Software Lead Weekly's web archive). The Hotmail inbox would
+  need OAuth2 with a rotating refresh token (Outlook.com dropped password IMAP in 2024).
+  It is also the spam bin, so an agent allowed to delete mail would be reading untrusted
+  content. Subscribers' tracking links are avoided too.
+- **Collecting is deterministic code; only selection is AI.** `scripts/picks/` fetches the
+  week's candidates, cleans URLs, dedupes and extracts text. An unreachable source goes in
+  the PR body and a workflow warning. It is never silently skipped, and it does not fail
+  the run.
+- **Weeks run Tuesday→Monday**, named after the Monday's ISO week (`2026-w49`). Fixed weeks
+  never overlap, so a manual run and the cron cannot propose the same days twice.
+- **The agent is boxed in.** It gets Read/Write/Edit only, in `dontAsk` mode. It may write
+  only the issue file and the PR digest, and has no shell, no web access and no git
+  credentials (checkout does not persist them). After it runs, a deterministic validator
+  checks the draft before any PR exists:
+  - every link must be a collected candidate;
+  - the bonus must come from the bonus pool, the tiers from subscriptions;
+  - the issue number and dates must match the run;
+  - nothing may look like a token.
+- **The PR is opened with `AUTOMERGE_TOKEN`**, because a PR opened by `GITHUB_TOKEN` does
+  not trigger CI, and the Actions token may not create PRs in this repo anyway.
+- **Merge publishes; anything else expires.** The next run closes an open draft PR and
+  carries nothing over. An issue goes public only once he has read every pick in full.
+- **Tiers are capped at 5 / 5 / 1** (Must read, Nice to read, Bonus). These are limits,
+  not quotas, and the schema enforces them.
+- **Drafts are kept** in `.claude/skills/weekly-picks/drafts/` next to `TASTE.md`. The
+  next run compares each draft with what was published: what he kept, moved, dropped,
+  added and rewrote is the feedback the selection learns from.

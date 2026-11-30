@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BasePicksIssue from '../../components/pages/BasePicksIssue.astro';
+import { formatIssueRange, issueTitle } from '../../utils/picks/issues';
+import { getPicksTranslations } from '../../utils/picks/translations';
+import type { SupportedLanguage } from '../../types/i18n';
+
+export const getStaticPaths = (async () => {
+  const issues = await getCollection('picks');
+  return issues.map((entry) => ({ params: { week: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+export const prerender = true;
+
+const { entry } = Astro.props;
+
+const language: SupportedLanguage = 'en';
+
+const t = getPicksTranslations(language);
+
+const description = `${t.pageTitle}, ${formatIssueRange(entry.data.from, entry.data.to, language)}. ${t.pageDescription}`;
+---
+
+<BaseLayout pageTitle={issueTitle(entry.data.issue)} description={description} i18nData={{ currentLang: language }}>
+  <link slot="head" rel="alternate" type="application/rss+xml" title={t.pageTitle} href="/picks/rss.xml" />
+  <BasePicksIssue language={language} entry={entry} />
+</BaseLayout>

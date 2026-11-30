@@ -1,0 +1,113 @@
+name: Weekly picks
+
+on:
+  schedule:
+    - cron: '17 5 * * 2'
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-picks
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  draft:
+    name: Draft this week's picks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Collect candidates
+        id: collect
+        run: node scripts/picks/collect-cli.ts
+
+      - name: Install Claude Code
+        if: steps.collect.outputs.skip == 'false'
+        run: npm install --global @anthropic-ai/claude-code
+
+      - name: Select picks with Claude
+        if: steps.collect.outputs.skip == 'false'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: >-
+          claude --print "Read .claude/skills/weekly-picks/SKILL.md and follow it to draft the Weekly Picks issue described in .picks-run/index.md."
+          --setting-sources user
+          --tools Read,Write,Edit
+          --permission-mode dontAsk
+          --allowedTools "Read(.picks-run/**)" "Read(.claude/skills/weekly-picks/**)" "Read(src/content/picks/**)" "Edit(src/content/picks/*.yaml)" "Edit(.picks-run/pr-body.md)"
+
+      - name: Validate the draft
+        if: steps.collect.outputs.skip == 'false'
+        run: node scripts/picks/validate-cli.ts
+
+      - name: Push the draft branch
+        if: steps.collect.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+          SLUG: ${{ steps.collect.outputs.slug }}
+          REPO: ${{ github.repository }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "weekly-picks/$SLUG"
+          git add "src/content/picks/$SLUG.yaml" ".claude/skills/weekly-picks/drafts/$SLUG.yaml"
+          git commit --message "$(cat .picks-run/pr-title.txt)"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/weekly-picks/$SLUG"
+
+      - name: Open or update the review pull request
+        id: pr
+        if: steps.collect.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+          SLUG: ${{ steps.collect.outputs.slug }}
+          REPO: ${{ github.repository }}
+        run: |
+          branch="weekly-picks/$SLUG"
+          title="$(cat .picks-run/pr-title.txt)"
+          pr=$(gh pr list --repo "$REPO" --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --repo "$REPO" --title "$title" --body-file .picks-run/pr-body.final.md
+          else
+            url=$(gh pr create --repo "$REPO" --base main --head "$branch" --title "$title" --body-file .picks-run/pr-body.final.md)
+            pr="${url##*/}"
+          fi
+          echo "number=$pr" >> "$GITHUB_OUTPUT"
+
+      - name: Label the pull request
+        if: steps.collect.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.pr.outputs.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh label create weekly-picks --repo "$REPO" --color 5319E7 --description "Weekly Picks review" --force
+          gh pr edit "$PR" --repo "$REPO" --add-label weekly-picks
+
+      - name: Close older drafts
+        if: steps.collect.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+          PR: ${{ steps.pr.outputs.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh pr list --repo "$REPO" --label weekly-picks --state open --json number --jq ".[] | select(.number != $PR) | .number" |
+            while read -r stale; do
+              gh pr close "$stale" --repo "$REPO" --delete-branch --comment "Scaduta: sostituita dalla rassegna #$PR."
+            done
