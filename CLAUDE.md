@@ -41,6 +41,7 @@ Several conventions below are not just guidance — they are **mechanically enfo
 - Every Italian page under `src/pages/it/` delegates to a `Base*` shell from `src/components/pages/`.
 - `src/middleware.ts` guards the `/admin` route prefix — a structural canary in `architecture.test.ts` plus behavioural auth tests in [`src/middleware.test.ts`](src/middleware.test.ts) (401 without/with-wrong credentials, fails closed when unconfigured).
 - Workflows triggered by pull requests carry no `paths`/`paths-ignore` filter (a filtered workflow never reports its required check, so the PR waits forever); skip work inside the job instead.
+- Jobs on self-hosted runners read no secrets and sit in workflows no pull request can trigger (the repo is public; the Weekly Picks `collect` job runs at home).
 
 When you change one of these intentionally, update the test first — it's the gate.
 
