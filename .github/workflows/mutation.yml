@@ -9,9 +9,6 @@ on:
   pull_request:
     branches:
       - main
-    paths-ignore:
-      - 'src/content/picks/**'
-      - '.claude/skills/weekly-picks/drafts/**'
   schedule:
     - cron: '0 4 * * 1' # Mondays 04:00 UTC
   workflow_dispatch:
@@ -26,20 +23,35 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Skip when only Weekly Picks content changed
+        id: scope
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE_SHA" HEAD | grep -qvE '^(src/content/picks/|\.claude/skills/weekly-picks/drafts/)'; then
+            echo "mutate=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "mutate=false" >> "$GITHUB_OUTPUT"
+            echo "Only Weekly Picks content changed: mutation testing skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Set up Node.js
+        if: steps.scope.outputs.mutate != 'false'
         uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
       - name: Install dependencies
+        if: steps.scope.outputs.mutate != 'false'
         run: npm ci
 
       # Reuse the incremental result file across PR runs so only changed mutants
       # are re-tested. Always saves a fresh cache (key includes the SHA) and
       # restores the most recent one via the prefix.
       - name: Restore incremental mutation cache
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.scope.outputs.mutate == 'true'
         uses: actions/cache@v6
         with:
           path: reports/mutation/incremental.json
@@ -48,7 +60,7 @@ jobs:
             stryker-incremental-
 
       - name: Mutation testing (incremental on PRs)
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.scope.outputs.mutate == 'true'
         run: npx stryker run --incremental
 
       - name: Mutation testing (full)

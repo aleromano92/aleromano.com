@@ -1,8 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parse } from 'yaml';
 
 const SRC = import.meta.dirname;
+const WORKFLOWS = path.join(SRC, '..', '.github', 'workflows');
+
+function pullRequestPathFilters(file: string): string[] {
+  const workflow = parse(readFileSync(file, 'utf8')) as { on?: unknown };
+  if (typeof workflow.on !== 'object' || workflow.on === null) return [];
+  const triggers = workflow.on as Record<string, unknown>;
+  return ['pull_request', 'pull_request_target'].flatMap((event) => {
+    const trigger = triggers[event];
+    if (typeof trigger !== 'object' || trigger === null) return [];
+    return ['paths', 'paths-ignore'].filter((key) => key in trigger).map((key) => `on.${event}.${key}`);
+  });
+}
 
 function sourceFiles(dir: string, exts = ['.ts', '.astro']): string[] {
   const root = path.join(SRC, dir);
@@ -101,6 +114,15 @@ describe('architectural fitness functions', () => {
   it('R5: middleware still references the /admin prefix (structural canary)', () => {
     const middleware = readFileSync(path.join(SRC, 'middleware.ts'), 'utf8');
     expect(middleware, 'middleware.ts must reference /admin routes').toMatch(/['"`]\/admin/);
+  });
+
+  it('R6: workflows triggered by pull requests run on every PR, so their required checks always report', () => {
+    const workflows = readdirSync(WORKFLOWS).filter((file) => /\.ya?ml$/.test(file));
+    expect(workflows.length).toBeGreaterThan(0);
+    const offenders = workflows.flatMap((file) =>
+      pullRequestPathFilters(path.join(WORKFLOWS, file)).map((filter) => `${file}: ${filter}`),
+    );
+    expect(offenders).toEqual([]);
   });
 
   it('sanity: the rule scanners actually see source files', () => {

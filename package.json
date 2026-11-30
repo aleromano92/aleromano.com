@@ -25,7 +25,8 @@
     "complexity": "cccc src scripts observability > /dev/null && echo 'cccc: complexity gate passed'",
     "lint:comments": "node scripts/lint-comments.mjs",
     "test:watch": "vitest",
-    "postinstall": "node -e \"if (process.env.CI || process.env.GEOIP_DOWNLOAD === '0') { process.exit(0); } import('geolite2-redist').then(g => g.downloadDbs())\""
+    "postinstall": "node -e \"if (process.env.CI || process.env.GEOIP_DOWNLOAD === '0') { process.exit(0); } import('geolite2-redist').then(g => g.downloadDbs())\"",
+    "smoke": "node scripts/smoke/smoke-cli.ts"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
