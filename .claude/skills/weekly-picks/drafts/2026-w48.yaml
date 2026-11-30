@@ -1,0 +1,60 @@
+issue: 1
+from: 2026-11-17
+to: 2026-11-23
+pubDate: 2026-11-30
+mustRead:
+  - title: "The end of manual code review?"
+    url: https://leaddev.com/software-quality/the-end-of-manual-code-review
+    source: "LeadDev"
+    comment: >
+      A JetBrains CEO bets that within two years humans stop reviewing code line by line. I don't have to agree with the date to take the question seriously: if review moves to guardrails, is our architectural knowledge written down well enough for an agent to follow it?
+  - title: "Lies our engineering metrics tell us"
+    url: https://leaddev.com/reporting/lies-our-engineering-metrics-tell-us
+    source: "LeadDev"
+    comment: >
+      The useful idea here is signal mapping: list the decisions you make regularly, then define what you would need to observe to act. It is a good test of every dashboard we keep only because everyone has one.
+  - title: "Inference engineering for software engineers"
+    url: https://newsletter.pragmaticengineer.com/p/inference-engineering-for-software-engineers
+    source: "The Pragmatic Engineer"
+    comment: >
+      A practical look at when it makes sense to leave frontier lab APIs for open models, and what that costs in evals, caching and latency. AI spend is becoming an architecture decision, and this is a clear map of the options.
+  - title: "We Are All Junior Talent Now"
+    url: https://tomtunguz.com/we-are-all-junior-talent-now/
+    source: "Tomasz Tunguz"
+    via: "Software Lead Weekly"
+    comment: >
+      The argument is that levels built on tenure will age badly in agent-heavy teams, and that we should measure how fast someone learns a new context. I'm not sure it works as stated, but it is worth asking whether our hiring and promotion criteria reward the right thing.
+niceToRead:
+  - title: "Software factories and code reviews with Harjot Gill"
+    url: https://newsletter.pragmaticengineer.com/p/software-factories-and-code-reviews
+    source: "The Pragmatic Engineer"
+    comment: >
+      The CodeRabbit CEO is an extreme case: 5,000 pull requests in a month and a $250,000 monthly AI bill. He also sells code review, so I read it for how the team keeps quality at that speed, not as a recommendation.
+  - title: "How to Talk to Executives: Price It Before You Argue"
+    url: https://www.marian.coach/blog/how-to-talk-to-executives/
+    source: "marian.coach"
+    via: "Software Lead Weekly"
+    comment: >
+      Engineers with the better technical case still lose the room when they argue in technical terms. Putting value or risk in money, even approximately, is advice I'd give to any manager on my team.
+  - title: "AI coding rules matter more than your model"
+    url: https://leaddev.com/software-quality/ai-coding-rules-matter-more-than-your-model
+    source: "LeadDev"
+    comment: >
+      The data comes from a security training vendor, so I take the numbers with caution. The direction is still useful: a line saying "write secure code" does very little, and curated rules do much more.
+  - title: "How to coach engineers from different backgrounds"
+    url: https://leaddev.com/career-development/how-to-coach-engineers-from-different-backgrounds
+    source: "LeadDev"
+    comment: >
+      "Be more visible" is not advice anyone can act on. The piece suggests writing down the career path nobody spells out, which is something managers can do this month.
+  - title: "Working With Designers"
+    url: https://seangoedecke.com/working-with-designers/
+    source: "Sean Goedecke"
+    via: "Software Lead Weekly"
+    comment: >
+      When agents produce ten UI variations a day, someone has to own taste. It is a short, opinionated read on how engineering and design should work together, and I would argue with parts of it.
+bonus:
+  title: "Working with AI"
+  url: https://www.anthropic.com/research/working-with-ai
+  source: "Anthropic"
+  comment: >
+    Interviews with 58 enterprise customers on what actually happens when AI reaches a company: value comes from output more than cost cuts, and review and decision-making become the bottlenecks. The most useful part for me is the finding that the best results come from reorganizing roles, not from handing out tools.
