@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Observability local testing**: `npm run docker:dev:obs` 
 - **Complexity gate**: `npm run complexity` (needs the [`cccc`](https://github.com/moznion/cccc) binary on `PATH` — grab a release binary or `cargo install cccc-cli`)
 - **Comment ratchet**: `npm run lint:comments` (`-- --list [pathspec…]` lists remaining comments, `-- --update` locks in removals)
-- **Weekly Picks**: `node scripts/picks/collect-cli.ts` gathers the week's candidates into `.picks-run/`, `node scripts/picks/validate-cli.ts` checks the agent's draft; the Tuesday workflow `.github/workflows/weekly-picks.yml` runs both around the `weekly-picks` skill ([ADR-0011](docs/adr/0011-weekly-picks-from-public-feeds-approved-by-merge.md))
+- **Weekly Picks**: `node scripts/picks/collect-cli.ts` gathers the week's candidates into `.picks-run/`, `node scripts/picks/agent-cli.ts select` runs Claude on the `weekly-picks` skill in the CI sandbox, `node scripts/picks/validate-cli.ts` checks the draft (on rejection, `agent-cli.ts fix` gets one repair attempt); the Tuesday workflow `.github/workflows/weekly-picks.yml` chains them ([ADR-0011](docs/adr/0011-weekly-picks-from-public-feeds-approved-by-merge.md))
 
 ## Complexity gate (must pass)
 

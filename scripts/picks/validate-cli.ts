@@ -1,5 +1,7 @@
+import { writeFileSync } from 'node:fs';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { VALIDATION_ERRORS_PATH, validationErrorsReport } from './agent.ts';
 import type { Candidate } from './candidates.ts';
 import { checkDraft } from './draft-check.ts';
 import { DRAFTS_DIR, PUBLISHED_DIR, RUN_DIR } from './paths.ts';
@@ -20,6 +22,7 @@ async function readOptional(file: string): Promise<string | null> {
 }
 
 function fail(errors: readonly string[]): never {
+  writeFileSync(VALIDATION_ERRORS_PATH, validationErrorsReport(issuePath, errors));
   for (const error of errors) console.error(`::error title=Weekly picks draft::${error}`);
   process.exit(1);
 }

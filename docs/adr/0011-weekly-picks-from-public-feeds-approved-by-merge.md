@@ -26,6 +26,11 @@ opens a PR with a draft, and merging it is the approval.
   - the bonus must come from the bonus pool, the tiers from subscriptions;
   - the issue number and dates must match the run;
   - nothing may look like a token.
+- **A rejected draft gets one repair attempt.** The validator writes its errors to
+  `.picks-run/validation-errors.md`, and Claude runs again in the same sandbox to fix them.
+  If the second draft is rejected too, the run fails and no PR is opened. The first real run
+  failed on an unquoted title containing `: `. The second pass costs about 20 seconds, while
+  a failed run costs a week's issue.
 - **The PR is opened with `AUTOMERGE_TOKEN`**, because a PR opened by `GITHUB_TOKEN` does
   not trigger CI, and the Actions token may not create PRs in this repo anyway.
 - **Merge publishes; anything else expires.** The next run closes an open draft PR and
