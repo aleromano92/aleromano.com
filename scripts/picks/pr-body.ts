@@ -1,3 +1,4 @@
+import { DRAFTS_DIR, PUBLISHED_DIR } from './paths.ts';
 import type { FailedSource, RunInfo } from './run-files.ts';
 
 export interface PrBodyInput {
@@ -33,7 +34,8 @@ export function finalPrBody({ digest, run, failedSources, candidateCount }: PrBo
     '### Come si approva',
     '',
     '- [ ] Ho letto per intero ogni articolo rimasto nel file',
-    '- [ ] Ho riscritto i commenti con la mia voce',
+    `- [ ] Ho modificato \`${PUBLISHED_DIR}/${run.slug}.yaml\` (non la bozza in \`${DRAFTS_DIR}/${run.slug}.yaml\`), oppure lo accetto così com'è`,
+    '- [ ] I commenti sono nel mio stile: li ho riscritti, o li accetto così',
     '- [ ] Ho tolto tutto quello su cui non metterei la faccia',
     '',
     `**Merge** = pubblicato su \`/picks/${run.slug}\`. **Chiudi** = scartato. Se resta aperta, la rassegna di martedì prossimo la chiude.`,
