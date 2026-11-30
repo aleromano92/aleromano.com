@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { hasPublishedIssues } from './published';
+import { hasPublishedIssues } from './published-issues';
 
 describe('hasPublishedIssues', () => {
   it('is false when no issue file exists', () => {
