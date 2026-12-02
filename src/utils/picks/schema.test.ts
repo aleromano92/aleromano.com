@@ -29,9 +29,10 @@ describe('pickSchema', () => {
     });
   });
 
-  it('accepts a minimal pick and the optional via / paywalled fields', () => {
+  it('accepts a minimal pick and the optional via / paywalled / commentIt fields', () => {
     expect(pickSchema.safeParse(pick(1)).success).toBe(true);
     expect(pickSchema.safeParse({ ...pick(1), via: 'Software Lead Weekly', paywalled: true }).success).toBe(true);
+    expect(pickSchema.safeParse({ ...pick(1), commentIt: 'Vale il tuo tempo.' }).success).toBe(true);
   });
 
   it.each(['javascript:alert(1)', 'ftp://example.com/file', 'not a url', 'data:text/html,hi', 'xhttps://example.com/a', 'httpx://example.com/a'])(
@@ -50,6 +51,7 @@ describe('pickSchema', () => {
     expect(pickSchema.safeParse({ ...pick(1), comment: '   ' }).success).toBe(false);
     expect(pickSchema.safeParse({ ...pick(1), title: '' }).success).toBe(false);
     expect(pickSchema.safeParse({ ...pick(1), via: ' ' }).success).toBe(false);
+    expect(pickSchema.safeParse({ ...pick(1), commentIt: ' ' }).success).toBe(false);
   });
 
   it('rejects unknown fields, so private notes cannot leak into the public issue', () => {

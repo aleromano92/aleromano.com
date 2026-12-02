@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { claudeArgs, FIX_PROMPT, SELECT_PROMPT, VALIDATION_ERRORS_PATH, validationErrorsReport } from './agent.ts';
+import { claudeArgs, FIX_PROMPT, polishArgs, SELECT_PROMPT, VALIDATION_ERRORS_PATH, validationErrorsReport } from './agent.ts';
 
 function flagValues(args: string[], flag: string): string[] {
   const start = args.indexOf(flag) + 1;
@@ -57,5 +57,26 @@ describe('validationErrorsReport', () => {
   it('quotes every error verbatim, multi-line ones included', () => {
     expect(report).toContain('```text\nYAML: Nested mappings are not allowed in compact mappings at line 41, column 12:\n\n  - title: A: B\n           ^\n```');
     expect(report).toContain('```text\nmustRead[0].url is not a collected candidate: https://example.com/x\n```');
+  });
+});
+
+describe('polishArgs', () => {
+  it('points the agent at the polish guide and the one issue file', () => {
+    const [, prompt] = polishArgs('2026-w49');
+    expect(prompt).toContain('.claude/skills/weekly-picks/POLISH.md');
+    expect(prompt).toContain('src/content/picks/2026-w49.yaml');
+  });
+
+  it('lets the agent read the skill and edit only that issue file', () => {
+    expect(flagValues(polishArgs('2026-w49'), '--allowedTools')).toEqual([
+      'Read(.claude/skills/weekly-picks/**)',
+      'Read(src/content/picks/2026-w49.yaml)',
+      'Edit(src/content/picks/2026-w49.yaml)',
+    ]);
+    expect(flagValues(polishArgs('2026-w49'), '--permission-mode')).toEqual(['dontAsk']);
+  });
+
+  it.each(['../secrets', '2026-w49/../../x', '*', ''])('refuses the slug %j', (slug) => {
+    expect(() => polishArgs(slug)).toThrow(/not an issue slug/);
   });
 });

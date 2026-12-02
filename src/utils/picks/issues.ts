@@ -38,3 +38,8 @@ export function pickCredits(pick: IssuePick, t: Pick<PicksTranslations, 'via' | 
   if (pick.paywalled) credits.push(t.paywalled);
   return credits.join(' · ');
 }
+
+export function pickComment(pick: IssuePick, language: SupportedLanguage): { text: string; lang: SupportedLanguage } {
+  if (language === 'it' && pick.commentIt) return { text: pick.commentIt, lang: 'it' };
+  return { text: pick.comment, lang: 'en' };
+}
