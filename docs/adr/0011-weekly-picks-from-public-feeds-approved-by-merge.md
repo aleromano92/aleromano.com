@@ -24,6 +24,13 @@ opens a PR with a draft, and merging it is the approval.
   secrets, and its workflow cannot be triggered by a pull request (architecture rule R7).
   Claude and both tokens stay on GitHub-hosted runners. If the home runner is down, a
   manual run with `collect_on: github` still works, without the Substack feeds.
+- **Stagista starts the run; GitHub's cron is the fallback.** GitHub delays this repo's
+  scheduled runs by 5 to 11 hours, and it never fired the first Tuesday one at all. A
+  systemd timer on stagista (cloudio) calls `gh workflow run` on Tuesdays at 06:17 Rome
+  time, and catches up after downtime. Every week gets one draft: a run stops at the
+  `guard` job when the week already has a Weekly Picks PR, open or closed. A late cron
+  therefore cannot overwrite a draft under review. A manual run with `redraft: true`
+  replaces it on purpose.
 - **Weeks run Tuesday→Monday**, named after the Monday's ISO week (`2026-w49`). Fixed weeks
   never overlap, so a manual run and the cron cannot propose the same days twice.
 - **The agent is boxed in.** It gets Read/Write/Edit only, in `dontAsk` mode. It may write
