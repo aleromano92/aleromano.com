@@ -8,31 +8,44 @@ mustRead:
     source: "LeadDev"
     comment: >
       Measuring individual payoff is hard because measuring an individual engineer's contribution has always been hard.
-      Measuring business outcomes is hard, because too many things are happening at the same time and you can't pinpoint cause and effect.
+      Measuring business outcomes is hard because too many things are happening at the same time and you can't pinpoint cause and effect.
+    commentIt: >
+      Misurare il ritorno a livello individuale è difficile perché misurare il contributo del singolo ingegnere è sempre stato difficile.
+      Misurare i risultati di business è difficile perché succedono troppe cose nello stesso momento e non si riesce a isolare la relazione tra causa ed effetto.
   - title: "No one cares about DevEx anymore"
     url: https://leaddev.com/culture/no-one-cares-about-devex-anymore
     source: "LeadDev"
     comment: >
-      A great DevEx will make your Agentic Software Factory more effective. There is 0 excuse today not to have a great DevEx and consequentially an effective software factory.
+      A great DevEx will make your Agentic Software Factory more effective. There is no excuse today not to have a great DevEx and, consequently, an effective software factory.
+    commentIt: >
+      Una grande DevEx renderà la tua Agentic Software Factory più efficace. Oggi non ci sono scuse per non avere una grande DevEx e, di conseguenza, una software factory efficace.
   - title: "How Anthropic builds software in 2026 with Katelyn Lesse"
     url: https://newsletter.pragmaticengineer.com/p/how-anthropic-builds-software-in
     source: "The Pragmatic Engineer"
     comment: >
-      Picking a language is less of a hard-to-reverse choice now. Pick the right language for the right problem. Don't be afraid to rewrite it. I couldn't believe myself suggesting this only 14 months ago.
+      Picking a language is less of a hard-to-reverse choice now. Pick the right language for the right problem. Don't be afraid to rewrite it. I couldn't have imagined myself suggesting this only 14 months ago.
+    commentIt: >
+      Scegliere un linguaggio è una decisione meno difficile da rimettere in discussione, ormai. Scegli il linguaggio giusto per il problema giusto. Non avere paura di riscrivere. Solo 14 mesi fa non avrei mai immaginato di suggerire una cosa del genere.
   - title: "You Have to Beat the Models at Something"
     url: https://www.seangoedecke.com/you-have-to-beat-the-models-at-something/
     source: "Sean Goedecke"
     via: "Software Lead Weekly"
     comment: >
-      The thing i am asking my Engineers right now is to grasp 100% the GLOSSARY.md (because we use domain-modeling skills from Matt Pocock) and to have a live mental model of how the software is built. As long as you possess that context, you are in control of the agent building for you.
+      The thing I am asking my Engineers right now is to grasp the GLOSSARY.md 100% (because we use domain-modeling skills from Matt Pocock) and to have a live mental model of how the software is built. As long as you possess that context, you are in control of the agent that is building for you.
+    commentIt: >
+      Quello che chiedo ai miei Engineer in questo momento è di padroneggiare al 100% il GLOSSARY.md (perché usiamo le skill di domain modeling di Matt Pocock) e di avere un modello mentale vivo di come è costruito il software. Finché possiedi quel contesto, hai il controllo dell'agent che sta costruendo per te.
 niceToRead:
   - title: "Code ownership is eroding"
     url: https://leaddev.com/software-quality/code-ownership-is-eroding
     source: "LeadDev"
     comment: >
-      In regulated environments, this won't likely happen for a long time. You can't answer an auditor saying Claude built and deployed a feature you don't understand. Who submit the PR (or approve it if the submitter is an agent) is the one accountable for it. Build your harness (aka strong CI with deterministic gates) and let automation help you assess quality continuously.
+      In regulated environments, this is unlikely to happen for a long time. You can't tell an auditor that Claude built and deployed a feature you don't understand. Whoever submits the PR (or approves it if the submitter is an agent) is the one accountable for it. Build your harness (aka strong CI with deterministic gates) and let automation help you assess quality continuously.
+    commentIt: >
+      Negli ambienti regolamentati è improbabile che succeda per molto tempo. Non puoi dire a un auditor che Claude ha costruito e rilasciato una feature che non capisci. Chi apre la PR (o la approva, se chi la apre è un agent) è il responsabile. Costruisci il tuo harness (ovvero una CI solida con gate deterministici) e lascia che l'automazione ti aiuti a valutare la qualità in modo continuo.
   - title: "Your AI coding agent lacks context"
     url: https://leaddev.com/ai/your-ai-coding-agent-lacks-context
     source: "LeadDev"
     comment: >
       Context is king. Always was, always will be.
+    commentIt: >
+      Il contesto è re. Lo è sempre stato e sempre lo sarà.
