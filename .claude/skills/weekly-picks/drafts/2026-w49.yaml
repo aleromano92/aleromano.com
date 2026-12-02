@@ -1,0 +1,78 @@
+issue: 1
+from: 2026-11-24
+to: 2026-11-30
+pubDate: 2026-12-01
+mustRead:
+  - title: "Engineering leaders can’t prove AI is paying off"
+    url: https://leaddev.com/leadership/engineering-leaders-cant-prove-ai-is-paying-off
+    source: "LeadDev"
+    comment: >
+      Most teams count AI usage, very few count outcomes. I'd read it with one question
+      in mind: if we switched our AI tools off tomorrow, what would we actually be able to point to?
+  - title: "AI agents have production access but no manager"
+    url: https://leaddev.com/management/ai-agents-have-production-access-but-no-manager
+    source: "LeadDev"
+    comment: >
+      Treating an agent like a new hire means its own login, scoped access and a named owner.
+      Shared service accounts are the easy default, and this is a good prompt to check
+      whether we have already slipped into it.
+  - title: "No one cares about DevEx anymore"
+    url: https://leaddev.com/culture/no-one-cares-about-devex-anymore
+    source: "LeadDev"
+    comment: >
+      What makes a coding agent effective is the same list DevEx has been working on for years:
+      context, docs, fast feedback. If that investment gets cut now, we lose the people
+      who can judge what the agents produce.
+  - title: "How Anthropic builds software in 2026 with Katelyn Lesse"
+    url: https://newsletter.pragmaticengineer.com/p/how-anthropic-builds-software-in
+    source: "The Pragmatic Engineer"
+    comment: >
+      A real migration story, Python to Rust under a CPU shortage, verified by shadowing production traffic.
+      The shadowing approach is what I'd take away for any rewrite we consider.
+  - title: "You Have to Beat the Models at Something"
+    url: https://www.seangoedecke.com/you-have-to-beat-the-models-at-something/
+    source: "Sean Goedecke"
+    via: "Software Lead Weekly"
+    comment: >
+      Uncomfortable but useful: the bar for an engineer is now value over replacement, and the
+      target keeps moving. It changes what I should be asking of my team and of myself.
+niceToRead:
+  - title: "Code ownership is eroding"
+    url: https://leaddev.com/software-quality/code-ownership-is-eroding
+    source: "LeadDev"
+    comment: >
+      Review and rework time rarely shows up in AI productivity numbers, and juniors trust the output
+      more than seniors do. The open question is who answers for what the agents ship.
+  - title: "Agents write 99% of my code. Here is what I still do."
+    url: https://newsletter.techworld-with-milan.com/p/agents-write-99-of-my-code-here-is
+    source: "Tech World with Milan"
+    comment: >
+      A concrete agent workflow: spec, plan reviewed by a second model, review of the result.
+      Worth comparing with how our own team works.
+  - title: "Contexting vs. Context"
+    url: https://cutlefish.substack.com/p/tbm-452-contexting-vs-context
+    source: "John Cutler"
+    via: "Software Lead Weekly"
+    comment: >
+      Experts often can't explain what they know, so asking them to document it fails. Working through a
+      real decision together is the better way to move context, for people and for agents.
+  - title: "Inside Capital One’s multi-agent system"
+    url: https://leaddev.com/ai/inside-capital-ones-multi-agent-system
+    source: "LeadDev"
+    comment: >
+      Multi-agent AI treated as a platform problem: governed data, controls at the platform layer,
+      and the human edit rate as an accuracy metric. That last one is simple and I'd like to try it.
+  - title: "Your AI coding agent lacks context"
+    url: https://leaddev.com/ai/your-ai-coding-agent-lacks-context
+    source: "LeadDev"
+    comment: >
+      The vendor numbers deserve some skepticism, but the pattern is familiar: agents reimplement
+      what the team already built. Context is something we have to own.
+bonus:
+  title: "1Password Security Incident"
+  url: https://1password.com/blog/update-on-nov-2026-security-incident
+  source: "1Password"
+  comment: >
+    One compromised employee GitHub account reached source code, CI/CD and customer admin data.
+    The root cause analysis is still to come, but it's a prompt to review who can push to our backend
+    services and which secrets live in our pipelines.
