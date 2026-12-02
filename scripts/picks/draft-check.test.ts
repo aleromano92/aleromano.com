@@ -33,13 +33,14 @@ const candidates = [
 const pickYaml = (url: string, title = 'A title') => `    - title: ${title}
       url: ${url}
       source: LeadDev
-      comment: Worth it.`;
+      comment: Worth it.
+      commentIt: Ne vale la pena.`;
 
 const draft = ({
   header = `issue: 3\nfrom: 2026-11-24\nto: 2026-11-30\npubDate: 2026-12-01`,
   mustRead = [pickYaml('https://leaddev.com/calm')],
   niceToRead = [pickYaml('https://newsletter.pragmaticengineer.com/p/deep')],
-  bonus = `bonus:\n  title: Bonus\n  url: https://www.anthropic.com/news/x\n  source: Anthropic\n  comment: Outside my bubble.`,
+  bonus = `bonus:\n  title: Bonus\n  url: https://www.anthropic.com/news/x\n  source: Anthropic\n  comment: Outside my bubble.\n  commentIt: Fuori dalla mia bolla.`,
 } = {}) =>
   `${header}\nmustRead:\n${mustRead.join('\n').replace(/^ {2}/gm, '')}\nniceToRead:\n${niceToRead.join('\n').replace(/^ {2}/gm, '')}\n${bonus}\n`;
 
@@ -53,6 +54,17 @@ describe('checkDraft', () => {
     const result = check();
     expect(result.errors).toEqual([]);
     expect(result.issue?.mustRead[0].url).toBe('https://leaddev.com/calm');
+  });
+
+  it('requires the Italian comment on every pick, naming where it is missing', () => {
+    const englishOnly = draft({
+      niceToRead: [pickYaml('https://newsletter.pragmaticengineer.com/p/deep').replace(/\n.*commentIt.*$/, '')],
+      bonus: `bonus:\n  title: Bonus\n  url: https://www.anthropic.com/news/x\n  source: Anthropic\n  comment: Outside my bubble.`,
+    });
+    expect(check({ yamlText: englishOnly }).errors).toEqual([
+      'niceToRead.0: add commentIt, the Italian translation of comment',
+      'bonus: add commentIt, the Italian translation of comment',
+    ]);
   });
 
   it('reports YAML syntax errors', () => {
@@ -87,7 +99,7 @@ describe('checkDraft', () => {
     const errors = check({
       yamlText: draft({
         mustRead: [pickYaml('https://www.anthropic.com/news/x')],
-        bonus: `bonus:\n  title: B\n  url: https://leaddev.com/calm\n  source: LeadDev\n  comment: c`,
+        bonus: `bonus:\n  title: B\n  url: https://leaddev.com/calm\n  source: LeadDev\n  comment: c\n  commentIt: c`,
       }),
     }).errors;
     expect(errors).toEqual([

@@ -4,7 +4,9 @@ const SKILL_PATH = `${SKILL_DIR}/SKILL.md`;
 const DIGEST_PATH = `${RUN_DIR}/pr-body.md`;
 export const VALIDATION_ERRORS_PATH = `${RUN_DIR}/validation-errors.md`;
 
-const ALLOWED_TOOLS = [
+const SLUG_PATTERN = /^\d{4}-w\d{2}$/;
+
+const DRAFT_TOOLS = [
   `Read(${RUN_DIR}/**)`,
   `Read(${SKILL_DIR}/**)`,
   `Read(${PUBLISHED_DIR}/**)`,
@@ -16,7 +18,7 @@ export const SELECT_PROMPT = `Read ${SKILL_PATH} and follow it to draft the Week
 
 export const FIX_PROMPT = `The validator rejected your Weekly Picks draft. Read ${VALIDATION_ERRORS_PATH} and fix the files it names, following ${SKILL_PATH}. Change only what the errors require.`;
 
-export function claudeArgs(prompt: string): string[] {
+export function claudeArgs(prompt: string, allowedTools: readonly string[] = DRAFT_TOOLS): string[] {
   return [
     '--print',
     prompt,
@@ -27,8 +29,15 @@ export function claudeArgs(prompt: string): string[] {
     '--permission-mode',
     'dontAsk',
     '--allowedTools',
-    ...ALLOWED_TOOLS,
+    ...allowedTools,
   ];
+}
+
+export function polishArgs(slug: string): string[] {
+  if (!SLUG_PATTERN.test(slug)) throw new Error(`${JSON.stringify(slug)} is not an issue slug`);
+  const issuePath = `${PUBLISHED_DIR}/${slug}.yaml`;
+  const prompt = `Read ${SKILL_DIR}/POLISH.md and follow it for ${issuePath}.`;
+  return claudeArgs(prompt, [`Read(${SKILL_DIR}/**)`, `Read(${issuePath})`, `Edit(${issuePath})`]);
 }
 
 export function validationErrorsReport(issuePath: string, errors: readonly string[]): string {

@@ -35,7 +35,7 @@ export const picksTranslations: Record<SupportedLanguage, PicksTranslations> = {
     pageDescription:
       'Gli articoli che secondo me un engineering leader dovrebbe leggere ogni settimana, scelti dalle newsletter che seguo.',
     intro:
-      "Ogni settimana passo in rassegna le newsletter tech che seguo e tengo solo quello che secondo me un engineering leader dovrebbe leggere. Se è qui, l'ho letto. I commenti sono in inglese, come gli articoli.",
+      "Ogni settimana passo in rassegna le newsletter tech che seguo e tengo solo quello che secondo me un engineering leader dovrebbe leggere. Se è qui, l'ho letto. Gli articoli sono in inglese, i miei commenti anche in italiano.",
     tiers: { mustRead: 'Da leggere assolutamente', niceToRead: 'Se hai tempo', bonus: 'Bonus' },
     paywalled: 'A pagamento',
     via: 'via',

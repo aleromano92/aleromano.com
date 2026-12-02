@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatIssueRange, getIssueUrl, getPicksIndexUrl, pickCredits, sortNewestFirst, issueTitle } from './issues';
+import { formatIssueRange, getIssueUrl, getPicksIndexUrl, pickComment, pickCredits, sortNewestFirst, issueTitle } from './issues';
 
 describe('picks URLs', () => {
   it('keeps English at the root and prefixes Italian', () => {
@@ -60,5 +60,22 @@ describe('pickCredits', () => {
 
   it('omits the paywall flag when explicitly false', () => {
     expect(pickCredits({ ...pick, paywalled: false }, t)).toBe('LeadDev');
+  });
+});
+
+describe('pickComment', () => {
+  const pick = { title: 'T', url: 'https://a.com', source: 'LeadDev', comment: 'Worth it.', commentIt: 'Ne vale la pena.' };
+
+  it('gives English readers the English comment', () => {
+    expect(pickComment(pick, 'en')).toEqual({ text: 'Worth it.', lang: 'en' });
+  });
+
+  it('gives Italian readers the Italian comment', () => {
+    expect(pickComment(pick, 'it')).toEqual({ text: 'Ne vale la pena.', lang: 'it' });
+  });
+
+  it('falls back to English, marked as English, when a pick has no Italian comment', () => {
+    const { commentIt: _, ...englishOnly } = pick;
+    expect(pickComment(englishOnly, 'it')).toEqual({ text: 'Worth it.', lang: 'en' });
   });
 });

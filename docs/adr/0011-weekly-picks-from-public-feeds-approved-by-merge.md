@@ -55,3 +55,13 @@ opens a PR with a draft, and merging it is the approval.
 - **Drafts are kept** in `.claude/skills/weekly-picks/drafts/` next to `TASTE.md`. The
   next run compares each draft with what was published: what he kept, moved, dropped,
   added and rewrote is the feedback the selection learns from.
+- **Comments are in English and Italian; the English is his, polished.** Every Pick has
+  `comment` and `commentIt`, and the Italian pages show the Italian one. The drafting agent
+  writes both. He then rewrites the English in his own words. Every push he makes to a
+  `weekly-picks/*` branch starts `weekly-picks-polish.yml`. Claude copy-edits his English
+  and rewrites `commentIt` to match, then pushes a separate commit for him to read before
+  merging. It runs as a workflow, not by hand, because a polish step that he has to
+  remember gets skipped. The polish agent may edit only that week's issue file. A
+  deterministic check rejects the commit if anything except `comment` and `commentIt`
+  changed, or if a Pick has no Italian comment. Commits by `github-actions[bot]` (the
+  draft and the polish itself) do not start the polish, so the workflow cannot loop.
