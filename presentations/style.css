@@ -1,0 +1,250 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+:root {
+  --ale-bg: oklch(0.27 0.08 294.79);
+  --ale-bg-deep: oklch(0.21 0.07 294.79);
+  --ale-surface: oklch(0.34 0.1 294.79);
+  --ale-fg: oklch(0.93 0.11 97.88);
+  --ale-fg-dim: oklch(0.8 0.06 97.88);
+  --ale-accent: oklch(0.86 0.17 88);
+  --ale-good: oklch(0.8 0.18 150);
+  --ale-bad: oklch(0.68 0.2 25);
+  --slidev-theme-primary: var(--ale-accent);
+  --slidev-code-font-size: 16px;
+  --slidev-code-line-height: 24px;
+  --slidev-code-padding: 14px 20px;
+}
+
+.slidev-layout {
+  color: var(--ale-fg);
+  background:
+    radial-gradient(circle at 85% 10%, oklch(0.38 0.13 300 / 0.55), transparent 45%),
+    radial-gradient(circle at 10% 95%, oklch(0.33 0.12 270 / 0.5), transparent 40%),
+    var(--ale-bg);
+}
+
+.slidev-layout h1,
+.slidev-layout h2,
+.slidev-layout h3 {
+  color: var(--ale-fg);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.slidev-layout h2 {
+  font-size: 2.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.slidev-layout h1 + p,
+.slidev-layout p {
+  opacity: 1;
+}
+
+.slidev-layout ul,
+.slidev-layout ol {
+  font-size: 1.75rem;
+  line-height: 1.6;
+}
+
+.slidev-layout li {
+  margin: 0.35rem 0;
+}
+
+.slidev-layout li::marker {
+  color: var(--ale-accent);
+}
+
+.slidev-layout blockquote {
+  border-left: 6px solid var(--ale-accent) !important;
+  background: var(--ale-surface) !important;
+  color: var(--ale-fg) !important;
+  font-size: 1.75rem !important;
+  line-height: 1.6 !important;
+  padding: 1.25rem 1.75rem !important;
+  border-radius: 0 1rem 1rem 0 !important;
+  margin-bottom: 1.5rem !important;
+}
+
+.slidev-layout blockquote p {
+  opacity: 1;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.slidev-layout a {
+  color: var(--ale-accent);
+  border-bottom-color: var(--ale-accent);
+}
+
+.card {
+  background: var(--ale-surface);
+  border: 1px solid oklch(0.45 0.1 294.79);
+  border-radius: 1.25rem;
+  padding: 1.75rem 1.5rem;
+}
+
+.card .emoji {
+  font-size: 3.5rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.card .title {
+  margin-top: 1rem;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.card .caption {
+  margin-top: 0.5rem;
+  font-size: 1.35rem;
+  color: var(--ale-fg-dim);
+}
+
+.slidev-layout.default {
+  display: flex;
+  flex-direction: column;
+}
+
+.slidev-layout.default > h2 + * {
+  margin-top: auto;
+}
+
+.slidev-layout.default > :last-child {
+  margin-bottom: auto;
+}
+
+.slidev-layout.default > h2 {
+  margin-bottom: 0;
+}
+
+.cards-2x2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.cards-2x2 .card {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem 1.75rem;
+}
+
+.cards-2x2 .card .title {
+  margin-top: 0;
+  font-size: 1.75rem;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 1.75rem 2.5rem;
+  align-items: center;
+  font-size: 1.5rem;
+  line-height: 1.5;
+}
+
+.compare .bad {
+  color: var(--ale-fg-dim);
+}
+
+.compare .good {
+  font-weight: 600;
+}
+
+.compare .tag {
+  margin-right: 0.5rem;
+}
+
+.slidev-vclick-target {
+  transition: all 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.slidev-layout li,
+.slidev-layout blockquote p,
+.slidev-layout .beat,
+.slidev-layout .lead,
+.slidev-layout .kicker,
+.slidev-layout h3,
+.compare > div {
+  position: relative;
+}
+
+.slidev-layout .slidev-code {
+  border-radius: 1rem;
+  background: var(--ale-bg-deep) !important;
+  border: 1px solid oklch(0.45 0.1 294.79);
+}
+
+.slidev-layout .lead {
+  font-size: 1.9rem;
+  line-height: 1.5;
+  color: var(--ale-fg-dim);
+}
+
+.slidev-layout .lead strong {
+  color: var(--ale-fg);
+}
+
+.slidev-layout .kicker {
+  margin-top: 2.5rem;
+  font-size: 1.6rem;
+  font-style: italic;
+  color: var(--ale-accent);
+}
+
+.slidev-layout .photo {
+  border-radius: 1rem;
+  box-shadow: 0 1.5rem 3rem oklch(0.1 0.05 294.79 / 0.6);
+}
+
+.slidev-layout .subtitle {
+  margin-top: 1.75rem;
+  font-size: 1.5rem;
+  color: var(--ale-fg-dim);
+}
+
+.slidev-layout .beat {
+  font-size: 2rem;
+  margin: 1.25rem 0;
+}
+
+.slidev-layout .punch {
+  font-weight: 900;
+  color: var(--ale-accent);
+}
+
+.slidev-layout.dense-code {
+  --slidev-code-font-size: 12.5px;
+  --slidev-code-line-height: 18px;
+  --slidev-code-padding: 10px 18px;
+}
+
+.slidev-layout.big h1 {
+  font-size: 4rem;
+  line-height: 1.2;
+}
+
+.slidev-layout.screenshot {
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ale-bg-deep);
+}
+
+.slidev-layout.screenshot.bleed {
+  padding: 0;
+  background: #000;
+}
+
+.slidev-layout.screenshot img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 0.75rem;
+}

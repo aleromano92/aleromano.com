@@ -15,6 +15,8 @@ export const SMOKE_ROUTES = [
   '/rss.xml',
   '/llms.txt',
   '/robots.txt',
+  '/posts/3-career-tips/present/',
+  '/posts/about-this-site/present/',
 ];
 
 const PROBLEM_LINE = /\[(WARN|ERROR)\]/;

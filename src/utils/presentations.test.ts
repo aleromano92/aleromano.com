@@ -1,9 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { 
-  findPresentationByBlogPost, 
-  parseSlides, 
-  getPresentationUrl, 
-  extractBlogPostSlugFromPathname 
+import {
+  findPresentationByBlogPost,
+  extractBlogPostSlugFromPathname
 } from './presentations';
 
 vi.mock('astro:content', () => ({
@@ -27,9 +25,7 @@ describe('presentations utils', () => {
           title: '3 Career Tips for Software Engineers',
           description: 'A presentation about career tips',
           blogPostSlug: '3-career-tips',
-          language: 'en',
-          theme: 'black',
-          transition: 'slide'
+          language: 'en'
         }
       },
       {
@@ -40,62 +36,10 @@ describe('presentations utils', () => {
           title: '3 Consigli di Carriera',
           description: 'Una presentazione sui consigli di carriera',
           blogPostSlug: '3-career-tips',
-          language: 'it',
-          theme: 'white',
-          transition: 'fade'
+          language: 'it'
         }
       }
     ]);
-  });
-
-  describe('parseSlides', () => {
-    it('should parse markdown content into slides using --- delimiters', () => {
-      const content = 'First slide content\n\n---\n\nSecond slide content\n\n---\n\nThird slide content';
-      const result = parseSlides(content);
-      
-      expect(result).toEqual([
-        'First slide content',
-        'Second slide content',
-        'Third slide content'
-      ]);
-    });
-
-    it('should handle empty slides by filtering them out', () => {
-      const content = 'First slide\n\n---\n\n\n\n---\n\nThird slide';
-      const result = parseSlides(content);
-      
-      expect(result).toEqual([
-        'First slide',
-        'Third slide'
-      ]);
-    });
-
-    it('should handle content without delimiters', () => {
-      const content = 'Single slide content';
-      const result = parseSlides(content);
-      
-      expect(result).toEqual(['Single slide content']);
-    });
-
-    it('should handle empty content', () => {
-      const result = parseSlides('');
-      expect(result).toEqual([]);
-    });
-
-    it('should handle whitespace-only content', () => {
-      const result = parseSlides('   \n  \n  ');
-      expect(result).toEqual([]);
-    });
-
-    it('should trim whitespace from slides', () => {
-      const content = '   First slide   \n\n---\n\n   Second slide   ';
-      const result = parseSlides(content);
-      
-      expect(result).toEqual([
-        'First slide',
-        'Second slide'
-      ]);
-    });
   });
 
   describe('extractBlogPostSlugFromPathname', () => {
@@ -135,18 +79,6 @@ describe('presentations utils', () => {
     });
   });
 
-  describe('getPresentationUrl', () => {
-    it('should generate correct URL for English blog post', () => {
-      const result = getPresentationUrl('3-career-tips', 'en');
-      expect(result).toBe('/posts/3-career-tips/present');
-    });
-
-    it('should generate correct URL for Italian blog post', () => {
-      const result = getPresentationUrl('3-career-tips', 'it');
-      expect(result).toBe('/it/posts/3-career-tips/present');
-    });
-  });
-
   describe('findPresentationByBlogPost', () => {
     it('should find presentation by exact blog post pathname and language match', async () => {
       const result = await findPresentationByBlogPost('/posts/3-career-tips', 'en');
@@ -156,9 +88,8 @@ describe('presentations utils', () => {
         title: '3 Career Tips for Software Engineers',
         description: 'A presentation about career tips',
         language: 'en',
-        theme: 'black',
-        transition: 'slide',
-        url: '/posts/3-career-tips/present'
+        url: '/posts/3-career-tips/present/',
+        pdfUrl: '/posts/3-career-tips/present/#/export'
       });
     });
 
@@ -170,9 +101,8 @@ describe('presentations utils', () => {
         title: '3 Consigli di Carriera',
         description: 'Una presentazione sui consigli di carriera',
         language: 'it',
-        theme: 'white',
-        transition: 'fade',
-        url: '/it/posts/3-career-tips/present'
+        url: '/it/posts/3-career-tips/present/',
+        pdfUrl: '/it/posts/3-career-tips/present/#/export'
       });
     });
 
@@ -220,9 +150,8 @@ describe('presentations utils', () => {
         title: 'Minimal Presentation',
         description: undefined,
         language: 'en',
-        theme: undefined,
-        transition: undefined,
-        url: '/posts/minimal-post/present'
+        url: '/posts/minimal-post/present/',
+        pdfUrl: '/posts/minimal-post/present/#/export'
       });
     });
 
