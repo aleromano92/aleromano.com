@@ -1,7 +1,7 @@
 ---
 import type { SupportedLanguage } from '../../types/i18n';
 import type { Pick } from '../../utils/picks/schema';
-import { pickCredits } from '../../utils/picks/issues';
+import { pickComment, pickCredits } from '../../utils/picks/issues';
 import { getPicksTranslations } from '../../utils/picks/translations';
 
 interface Props {
@@ -12,12 +12,13 @@ interface Props {
 const { pick, language } = Astro.props;
 
 const t = getPicksTranslations(language);
+const comment = pickComment(pick, language);
 ---
 
 <li class="pick">
   <a class="pick-title" href={pick.url} target="_blank" rel="noopener noreferrer">{pick.title}</a>
   <p class="pick-credits">{pickCredits(pick, t)}</p>
-  <p class="pick-comment" lang="en">{pick.comment}</p>
+  <p class="pick-comment" lang={comment.lang}>{comment.text}</p>
 </li>
 
 <style>

@@ -24,6 +24,13 @@ opens a PR with a draft, and merging it is the approval.
   secrets, and its workflow cannot be triggered by a pull request (architecture rule R7).
   Claude and both tokens stay on GitHub-hosted runners. If the home runner is down, a
   manual run with `collect_on: github` still works, without the Substack feeds.
+- **Stagista starts the run; GitHub's cron is the fallback.** GitHub delays this repo's
+  scheduled runs by 5 to 11 hours, and it never fired the first Tuesday one at all. A
+  systemd timer on stagista (cloudio) calls `gh workflow run` on Tuesdays at 06:17 Rome
+  time, and catches up after downtime. Every week gets one draft: a run stops at the
+  `guard` job when the week already has a Weekly Picks PR, open or closed. A late cron
+  therefore cannot overwrite a draft under review. A manual run with `redraft: true`
+  replaces it on purpose.
 - **Weeks run Tuesday→Monday**, named after the Monday's ISO week (`2026-w49`). Fixed weeks
   never overlap, so a manual run and the cron cannot propose the same days twice.
 - **The agent is boxed in.** It gets Read/Write/Edit only, in `dontAsk` mode. It may write
@@ -48,3 +55,13 @@ opens a PR with a draft, and merging it is the approval.
 - **Drafts are kept** in `.claude/skills/weekly-picks/drafts/` next to `TASTE.md`. The
   next run compares each draft with what was published: what he kept, moved, dropped,
   added and rewrote is the feedback the selection learns from.
+- **Comments are in English and Italian; the English is his, polished.** Every Pick has
+  `comment` and `commentIt`, and the Italian pages show the Italian one. The drafting agent
+  writes both. He then rewrites the English in his own words. Every push he makes to a
+  `weekly-picks/*` branch starts `weekly-picks-polish.yml`. Claude copy-edits his English
+  and rewrites `commentIt` to match, then pushes a separate commit for him to read before
+  merging. It runs as a workflow, not by hand, because a polish step that he has to
+  remember gets skipped. The polish agent may edit only that week's issue file. A
+  deterministic check rejects the commit if anything except `comment` and `commentIt`
+  changed, or if a Pick has no Italian comment. Commits by `github-actions[bot]` (the
+  draft and the polish itself) do not start the polish, so the workflow cannot loop.

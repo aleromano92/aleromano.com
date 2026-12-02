@@ -38,6 +38,8 @@ export function finalPrBody({ digest, run, failedSources, candidateCount }: PrBo
     '- [ ] I commenti sono nel mio stile: li ho riscritti, o li accetto così',
     '- [ ] Ho tolto tutto quello su cui non metterei la faccia',
     '',
+    "Quando fai push delle tue modifiche, un workflow corregge l'inglese dei commenti e riscrive l'italiano in un commit a parte, *Polish the English…*: rileggilo prima del merge.",
+    '',
     `**Merge** = pubblicato su \`/picks/${run.slug}\`. **Chiudi** = scartato. Se resta aperta, la rassegna di martedì prossimo la chiude.`,
     '',
     `<sub>${candidateCount} candidati raccolti · settimana ${run.from} → ${run.to} · numero #${run.issue}</sub>`,

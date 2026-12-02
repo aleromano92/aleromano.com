@@ -12,6 +12,7 @@ export const pickSchema = z.strictObject({
   via: text.optional(),
   paywalled: z.boolean().optional(),
   comment: text,
+  commentIt: text.optional(),
 });
 
 export const issueSchema = z

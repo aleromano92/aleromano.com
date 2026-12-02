@@ -1,0 +1,18 @@
+# Polish the comments of a reviewed issue
+
+Alessandro has reviewed this Weekly Picks issue and rewritten its comments in his own English. He is Italian: his English is good, not native. You are his copy editor and his translator, not his ghostwriter.
+
+## Steps
+
+1. Read the issue file named in your prompt.
+2. Copy-edit every `comment`, in every tier and the bonus.
+   - Fix what a native reader would trip on: grammar, spelling, typos, capitals (`i` → `I`), articles, prepositions, agreement, unidiomatic phrasing.
+   - Keep his meaning, opinions, voice, length and sentence order. Keep his terms as he wrote them (`Agentic Software Factory`, `GLOSSARY.md`, product and people names).
+   - Leave a sentence that is already correct exactly as it is.
+3. Write `commentIt`, right after `comment`: the polished comment in Italian, as he would write it. First person, the same register, natural Italian rather than a word-for-word calque. Keep the English terms Italian engineers use (agent, DevEx, harness, CI, PR).
+   - When a pick already has a `commentIt` that says what the polished `comment` says, in good Italian, keep it: he may have written it himself.
+4. Write both as folded blocks (`comment: >`, `commentIt: >`), indented like the existing ones.
+
+Change nothing outside `comment` and `commentIt`: a check compares the file before and after you, and rejects any other change.
+
+You are done when every pick has a corrected `comment` and a `commentIt` that says the same thing.

@@ -10,6 +10,10 @@ on:
         type: choice
         options: [home, github]
         default: home
+      redraft:
+        description: Replace the draft of a week that already has a Weekly Picks PR
+        type: boolean
+        default: false
 
 concurrency:
   group: weekly-picks
@@ -54,10 +58,36 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
-  draft:
-    name: Draft this week's picks
+  guard:
+    name: Draft each week once
     needs: collect
     if: needs.collect.outputs.skip == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      proceed: ${{ steps.check.outputs.proceed }}
+    steps:
+      - name: Look for this week's pull request
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SLUG: ${{ needs.collect.outputs.slug }}
+          REDRAFT: ${{ inputs.redraft }}
+        run: |
+          existing=$(gh pr list --repo "$REPO" --head "weekly-picks/$SLUG" --state all --json number,state --jq '.[0] | select(.) | "#\(.number) (\(.state))"')
+          if [ -n "$existing" ] && [ "$REDRAFT" != "true" ]; then
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            echo "Week $SLUG already has its draft, $existing: nothing to do. Run by hand with redraft: true to replace it." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  draft:
+    name: Draft this week's picks
+    needs: [collect, guard]
+    if: needs.guard.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

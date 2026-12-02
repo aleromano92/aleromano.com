@@ -46,7 +46,7 @@ One week of Weekly Picks, covering Tuesday to Monday and named after the Monday'
 _Avoid_: edition, post
 
 **Pick**:
-One article in an Issue, with its source, optional aggregator credit ("via"), paywall flag and Alessandro's comment.
+One article in an Issue, with its source, optional aggregator credit ("via"), paywall flag and Alessandro's comment, in English and in Italian.
 _Avoid_: link, item, entry
 
 **Tier**:
@@ -65,6 +65,10 @@ Sources outside the Subscriptions (Anthropic, Dario Amodei, Simon Willison, Mart
 
 **Draft**:
 The Issue as the agent first wrote it, kept so the next run can learn from how Alessandro edited it.
+
+**Polish**:
+The pass after Alessandro's review that corrects the English of his comments and rewrites their Italian translation, pushed as its own commit on the review PR.
+_Avoid_: translation pass, rewrite
 
 **Digest**:
 The private, Italian PR description that explains each Candidate the agent shortlisted, so Alessandro can decide what to keep.

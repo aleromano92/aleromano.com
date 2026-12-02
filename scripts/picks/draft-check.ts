@@ -23,7 +23,7 @@ export interface DraftCheckResult {
 const SECRET_PATTERNS = [/sk-ant-[A-Za-z0-9_-]{8,}/, /\bgh[pousr]_[A-Za-z0-9]{20,}/, /\bgithub_pat_[A-Za-z0-9_]{20,}/];
 const URL_PATTERN = /https?:\/\/[^\s<>()[\]"'`]+/g;
 
-function parseDraft(yamlText: string): DraftCheckResult {
+export function parseDraft(yamlText: string): DraftCheckResult {
   let data: unknown;
   try {
     data = parse(yamlText);
@@ -78,6 +78,15 @@ function linkErrors(issue: Issue, byUrl: ReadonlyMap<string, Candidate>): string
   return errors;
 }
 
+export function missingItalianComments(issue: Issue): string[] {
+  return picksByTier(issue).flatMap(({ tier, picks }) =>
+    picks
+      .map((pick, index) => ({ pick, where: tier === 'bonus' ? tier : `${tier}.${index}` }))
+      .filter(({ pick }) => pick.commentIt === undefined)
+      .map(({ where }) => `${where}: add commentIt, the Italian translation of comment`),
+  );
+}
+
 function prBodyErrors(prBody: string, candidates: readonly Candidate[]): string[] {
   if (prBody.trim() === '') return ['the PR body is empty'];
   const allowed = new Set(candidates.flatMap((candidate) => [candidate.url, candidate.hackerNews?.discussionUrl ?? '']));
@@ -101,6 +110,12 @@ export function checkDraft({ yamlText, prBody, run, candidates }: DraftCheckInpu
   const byUrl = new Map(candidates.map((candidate) => [candidate.url, candidate]));
   return {
     issue,
-    errors: [...runMismatches(issue, run), ...linkErrors(issue, byUrl), ...prBodyErrors(prBody, candidates), ...secrets],
+    errors: [
+      ...runMismatches(issue, run),
+      ...linkErrors(issue, byUrl),
+      ...missingItalianComments(issue),
+      ...prBodyErrors(prBody, candidates),
+      ...secrets,
+    ],
   };
 }
