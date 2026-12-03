@@ -4,7 +4,3 @@ export function deckUrl(blogPostSlug: string, language: SupportedLanguage): stri
   const langPrefix = language === 'en' ? '' : `/${language}`;
   return `${langPrefix}/posts/${blogPostSlug}/present/`;
 }
-
-export function deckPdfUrl(blogPostSlug: string, language: SupportedLanguage): string {
-  return `${deckUrl(blogPostSlug, language)}#/export`;
-}
