@@ -20,7 +20,7 @@ Blog posts can have an associated talk deck built with [Slidev](https://sli.dev)
 - **Source**: `presentations/<deck>.md`, linked to its post by `blogPostSlug` and `language` in the headmatter; images in `presentations/assets/<deck>/`
 - **URL**: `/posts/[slug]/present/` (the blog post shows a Presentation and a PDF button)
 - **Authoring**: `npm run slides -- presentations/<deck>.md` starts Slidev with hot reload
-- **Speaker notes**: HTML comments at the end of a slide; press `P` or use the nav bar for presenter mode
+- **Speaker notes**: HTML comments at the end of a slide; open presenter mode with the nav bar's *Presenter Mode* button (bottom-left, on hover) or `/posts/[slug]/present/#/presenter/1`
 - **PDF**: open `/posts/[slug]/present/#/export` (or the PDF button), click **PDF**, then *Save as PDF* in Chrome or Firefox
 
 ## 🧞 Essential Commands
