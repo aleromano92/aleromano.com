@@ -88,8 +88,7 @@ describe('presentations utils', () => {
         title: '3 Career Tips for Software Engineers',
         description: 'A presentation about career tips',
         language: 'en',
-        url: '/posts/3-career-tips/present/',
-        pdfUrl: '/posts/3-career-tips/present/#/export'
+        url: '/posts/3-career-tips/present/'
       });
     });
 
@@ -101,8 +100,7 @@ describe('presentations utils', () => {
         title: '3 Consigli di Carriera',
         description: 'Una presentazione sui consigli di carriera',
         language: 'it',
-        url: '/it/posts/3-career-tips/present/',
-        pdfUrl: '/it/posts/3-career-tips/present/#/export'
+        url: '/it/posts/3-career-tips/present/'
       });
     });
 
@@ -150,8 +148,7 @@ describe('presentations utils', () => {
         title: 'Minimal Presentation',
         description: undefined,
         language: 'en',
-        url: '/posts/minimal-post/present/',
-        pdfUrl: '/posts/minimal-post/present/#/export'
+        url: '/posts/minimal-post/present/'
       });
     });
 

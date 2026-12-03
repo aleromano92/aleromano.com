@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { SupportedLanguage } from '../types/i18n';
-import { deckPdfUrl, deckUrl } from './deck-url.ts';
+import { deckUrl } from './deck-url.ts';
 
 export interface PresentationInfo {
   slug: string;
@@ -8,7 +8,6 @@ export interface PresentationInfo {
   description?: string;
   language: SupportedLanguage;
   url: string;
-  pdfUrl: string;
 }
 
 export function extractBlogPostSlugFromPathname(pathname: string): string {
@@ -44,7 +43,6 @@ export async function findPresentationByBlogPost(
       description: presentation.data.description,
       language: presentation.data.language,
       url: deckUrl(blogPostSlug, language),
-      pdfUrl: deckPdfUrl(blogPostSlug, language),
     };
   } catch (error) {
     console.warn(`Error checking for presentation: ${error}`);
