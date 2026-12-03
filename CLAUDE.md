@@ -4,7 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build, Lint & Test Commands
 - **Development**: `npm run dev`
-- **Build**: `npm run build` (runs TypeScript check + Astro build)
+- **Build**: `npm run build` (runs TypeScript check + Astro build + `build:slides`)
+- **Slides**: `npm run slides -- presentations/<deck>.md` (Slidev dev server with hot reload); `npm run build:slides` builds every deck into `dist/client`
 - **TypeScript Check**: `npm run typecheck` (TypeScript 7.1 `tsc` + `@astrojs/ts-content-mapper` for `.astro` files; replaces `astro check`, which does not support TypeScript 7)
 - **Test All**: `npm test`
 - **Test Single File**: `npx vitest run src/path/to/file.test.ts`
@@ -53,7 +54,7 @@ Configured with `prefixDefaultLocale: false` and `strategy: prefix-other-locales
 Content collection IDs follow `{lang}/slug` format (e.g. `en/my-post`, `it/my-post`). When building `getStaticPaths()` for blog posts, the ID must be split to extract language and slug separately for correct URL generation. Italian pages live under `src/pages/it/` and delegate to `Base*` components from `src/components/pages/` (enforced — see *Enforced architecture rules*).
 
 ### Content Collections
-Blog posts in `src/content/blog/{en|it}/`, presentations in `src/content/presentations/` and Weekly Picks issues as YAML in `src/content/picks/` (schema in `src/utils/picks/schema.ts`, shared with the draft validator). Schema defined with Zod in `src/content.config.ts`. Presentations are linked to blog posts via `blogPostSlug` and rendered with reveal.js at `/posts/[slug]/present`.
+Blog posts in `src/content/blog/{en|it}/` and Weekly Picks issues as YAML in `src/content/picks/` (schema in `src/utils/picks/schema.ts`, shared with the draft validator). Schema defined with Zod in `src/content.config.ts`. Presentations are [Slidev](https://sli.dev) decks in `presentations/*.md` ([ADR-0012](docs/adr/0012-slidev-decks-built-as-static-apps.md)): `npm run build:slides` builds each one as a static app into `dist/client/posts/<blogPostSlug>/present/`, and the `presentations` collection reads their headmatter (`blogPostSlug`, `language`) so the blog post shows Presentation and PDF buttons. Images go in `presentations/assets/<deck>/` with relative paths.
 
 ### Database
 SQLite via `better-sqlite3` through a single shared connection in `src/utils/database/connection.ts` ([ADR-0006](docs/adr/0006-sqlite-single-connection-and-in-code-migrations.md)) (driver import is confined to `src/utils/database/` — enforced). Used for:

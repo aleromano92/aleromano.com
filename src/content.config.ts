@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { LANGUAGES } from './types/i18n';
 import { issueSchema } from './utils/picks/schema';
+import { deckSchema, listDecks } from './utils/decks.ts';
 
 const supportedLanguages = Object.keys(LANGUAGES);
 
@@ -28,19 +29,8 @@ const blogCollection = defineCollection({
 });
 
 const presentationsCollection = defineCollection({
-  loader: glob({
-    pattern: '**/*.md',
-    base: './src/content/presentations',
-    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
-  }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string().optional(),
-    blogPostSlug: z.string(),
-    language: z.enum(supportedLanguages as [string, ...string[]]),
-    theme: z.string().optional(),
-    transition: z.string().optional(),
-  })
+  loader: () => listDecks().map(({ file: _file, ...deck }) => deck),
+  schema: deckSchema,
 });
 
 const picksCollection = defineCollection({

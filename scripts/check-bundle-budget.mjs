@@ -5,7 +5,6 @@ import path from 'node:path';
 const ASTRO_DIR = path.join(process.cwd(), 'dist', 'client', '_astro');
 
 const CHUNK_BUDGETS = {
-  'PresentationMode.js': 1_250_000,
   'analytics.js': 235_000,
   'index.js': 95_000,
   'BuiltInAIBottomSheet.js': 56_000,
@@ -53,10 +52,10 @@ for (const [name, size] of [...chunks].sort((a, b) => b[1] - a[1])) {
   rows.push({ name, size, budget, ok });
 }
 
-const appJs = [...chunks].filter(([n]) => n !== 'PresentationMode.js').reduce((s, [, v]) => s + v, 0);
+const appJs = [...chunks].reduce((s, [, v]) => s + v, 0);
 const cssTotal = cssFiles.reduce((s, f) => s + f.size, 0);
 
-if (appJs > APP_JS_BUDGET) failures.push(`app JS (excl. presentation): ${appJs} B > budget ${APP_JS_BUDGET} B`);
+if (appJs > APP_JS_BUDGET) failures.push(`app JS: ${appJs} B > budget ${APP_JS_BUDGET} B`);
 if (cssTotal > CSS_BUDGET) failures.push(`client CSS: ${cssTotal} B > budget ${CSS_BUDGET} B`);
 
 const kb = (b) => (b / 1024).toFixed(1).padStart(8) + ' KB';
@@ -65,7 +64,7 @@ for (const r of rows) {
   console.log(`${r.ok ? '✓' : '✗'} ${kb(r.size)} / ${kb(r.budget)}  ${r.name}`);
 }
 console.log('─'.repeat(54));
-console.log(`  app JS (excl. presentation): ${kb(appJs)} / ${kb(APP_JS_BUDGET)}`);
+console.log(`  app JS:                      ${kb(appJs)} / ${kb(APP_JS_BUDGET)}`);
 console.log(`  client CSS total:            ${kb(cssTotal)} / ${kb(CSS_BUDGET)}`);
 
 if (failures.length) {
