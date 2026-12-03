@@ -17,12 +17,12 @@ drawing. So decks now live in `presentations/` as Slidev Markdown.
 - **The deck file is the single source of truth.** Its headmatter carries `title`,
   `blogPostSlug` and `language` next to Slidev's own options. The `presentations` collection's
   inline loader reads that headmatter (`src/utils/decks.ts`) to decide whether a blog post
-  shows the Presentation and PDF buttons. The loader parses YAML, which is a dev dependency.
+  shows the Presentation button. The loader parses YAML, which is a dev dependency.
   It is only imported at build time, never from runtime code: `presentations.ts` and
   `deck-url.ts` stay free of it.
 - **PDF comes from the browser, not from a build step.** `browserExporter: true` adds an export
-  page (`#/export`) with a PDF button that opens the browser's print dialog. The blog post's PDF
-  button links there. Building PDFs in CI would need Playwright and Chromium in the image build
+  page (`#/export`), reachable from the deck's toolbar, with a PDF button that opens the
+  browser's print dialog. Building PDFs in CI would need Playwright and Chromium in the image build
   for a file that goes stale with every edit. Printing works in Chrome and Firefox; Safari's
   print engine ignores the page size.
 - **Assets are bundled per deck.** Images sit in `presentations/assets/<deck>/` and are
