@@ -1,4 +1,5 @@
 ---
+import LanguageFlag from './LanguageFlag.astro';
 import { LANGUAGES } from '../types/i18n';
 import { getLanguageFromURL } from '../utils/i18n';
 
@@ -9,7 +10,7 @@ const currentLang = i18nData?.currentLang || getLanguageFromURL(pathname);
 
 <div class="language-switcher">
   {
-    Object.values(LANGUAGES).map(({ code, flag }) => (
+    Object.values(LANGUAGES).map(({ code }) => (
       <button
         class:list={['lang-button', { active: currentLang === code }]}
         data-lang={code}
@@ -19,7 +20,7 @@ const currentLang = i18nData?.currentLang || getLanguageFromURL(pathname);
         aria-label={`Switch to ${LANGUAGES[code].name}`}
         title={LANGUAGES[code].name}
       >
-        {flag}
+        <LanguageFlag code={code} />
       </button>
     ))
   }
@@ -35,10 +36,11 @@ const currentLang = i18nData?.currentLang || getLanguageFromURL(pathname);
   .lang-button {
     background: none;
     border: none;
-    font-size: 1.5rem;
     cursor: pointer;
     border-radius: 50%;
     width: 2rem;
+    height: 2rem;
+    padding: 0.25rem;
     opacity: 0.5;
     transition: all 0.3s ease;
   }

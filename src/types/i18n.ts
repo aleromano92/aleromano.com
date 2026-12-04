@@ -5,7 +5,6 @@ export type TranslationKey = string;
 export interface LanguageInfo {
   code: SupportedLanguage;
   name: string;
-  flag: string;
   hreflang: string;
 }
 
@@ -13,13 +12,11 @@ export const LANGUAGES: Record<SupportedLanguage, LanguageInfo> = {
   en: {
     code: 'en',
     name: 'English',
-    flag: '🇺🇸',
     hreflang: 'en-US'
   },
   it: {
     code: 'it',
     name: 'Italiano',
-    flag: '🇮🇹',
     hreflang: 'it-IT'
   }
 } as const;
