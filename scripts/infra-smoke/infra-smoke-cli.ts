@@ -6,11 +6,15 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import tls from 'node:tls';
 import {
+  API_BURST,
+  burstFailures,
+  cachingFailures,
   CLASSICAL_GROUP,
   EDGE_HOST,
   emptyExpectations,
   type Expectations,
   expectationsFrom,
+  firstBuildAsset,
   firstSampleValue,
   HYBRID_GROUP,
   infraFailures,
@@ -20,6 +24,7 @@ import {
   PROMETHEUS_DATASOURCE,
   serviceStates,
   STACK_SERVICES,
+  STATIC_BURST,
   uidsOf,
   upByJob,
 } from './infra-smoke.ts';
@@ -51,6 +56,7 @@ const composeEnv = {
 interface Reply {
   status: number;
   body: string;
+  cacheControl: string;
 }
 
 function run(args: readonly string[]): number {
@@ -123,21 +129,41 @@ function negotiatedGroup(offer: string, ca: string): Promise<string> {
   });
 }
 
-function edgeGet(route: string, ca: string, headers: Record<string, string> = {}): Promise<Reply> {
+function edgeRequest(method: string, route: string, ca: string, headers: Record<string, string> = {}): Promise<Reply> {
   return new Promise((resolve) => {
     const request = https.request(
-      { host: '127.0.0.1', port: 443, servername: EDGE_HOST, path: route, ca, timeout: REQUEST_TIMEOUT_MS, headers: { host: EDGE_HOST, ...headers } },
+      { method, host: '127.0.0.1', port: 443, servername: EDGE_HOST, path: route, ca, timeout: REQUEST_TIMEOUT_MS, headers: { host: EDGE_HOST, ...headers } },
       (response) => {
         let body = '';
         response.setEncoding('utf8');
         response.on('data', (chunk: string) => (body += chunk));
-        response.on('end', () => resolve({ status: response.statusCode ?? 0, body }));
+        response.on('end', () => resolve({ status: response.statusCode ?? 0, body, cacheControl: String(response.headers['cache-control'] ?? '') }));
       },
     );
     request.on('timeout', () => request.destroy(new Error('timeout')));
-    request.on('error', () => resolve({ status: 0, body: '' }));
+    request.on('error', () => resolve({ status: 0, body: '', cacheControl: '' }));
     request.end();
   });
+}
+
+function edgeGet(route: string, ca: string, headers: Record<string, string> = {}): Promise<Reply> {
+  return edgeRequest('GET', route, ca, headers);
+}
+
+function burst(count: number, request: () => Promise<Reply>): Promise<Reply[]> {
+  return Promise.all(Array.from({ length: count }, request));
+}
+
+async function dashboardLoadFailures(ca: string): Promise<string[]> {
+  const asset = firstBuildAsset((await edgeGet('/admin/obs/login', ca)).body);
+  if (asset === undefined) return ['the Grafana login page references no public/build script'];
+  const assets = await burst(STATIC_BURST, () => edgeRequest('HEAD', `/admin/obs/${asset}`, ca));
+  const api = await burst(API_BURST, () => grafanaGet('/api/health', ca));
+  return [
+    ...burstFailures(`static asset ${asset}`, assets.map((reply) => reply.status)),
+    ...cachingFailures(assets[0]?.cacheControl ?? ''),
+    ...burstFailures('Grafana API right after the asset burst', api.map((reply) => reply.status)),
+  ];
 }
 
 function lenientJson(body: string): unknown {
@@ -210,7 +236,8 @@ function finish(failures: readonly string[], expected: Expectations): never {
     console.log(
       `Infra smoke test passed: nginx loads its config without warnings and negotiates ${HYBRID_GROUP}, Grafana serves ${expected.dashboardUids.length} dashboards, ` +
         `${expected.alertRuleUids.length} alert rules and ${expected.datasourceUids.length} healthy datasources, ` +
-        `Prometheus scrapes ${expected.scrapeJobs.join(', ')}, every service is running.`,
+        `Prometheus scrapes ${expected.scrapeJobs.join(', ')}, every service is running, ` +
+        `and a burst of ${STATIC_BURST} asset requests plus ${API_BURST} API calls is served without a 429.`,
     );
   }
   run([...COMPOSE, 'down', '--volumes', '--remove-orphans']);
@@ -224,4 +251,4 @@ const ca = writeThrowawayCertificate();
 if (!(await pullImages())) finish(['docker compose pull failed'], expected);
 if (run([...COMPOSE, 'up', '--detach', '--no-deps', ...STACK_SERVICES]) !== 0) finish(['docker compose up failed'], expected);
 const unsettled = await settle(expected, ca);
-finish([...unsettled, ...nginxConfigProblems(nginxConfigTest())], expected);
+finish([...unsettled, ...nginxConfigProblems(nginxConfigTest()), ...(await dashboardLoadFailures(ca))], expected);
