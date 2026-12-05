@@ -27,10 +27,19 @@ login page open to the internet, sat on a release line that no longer gets fixes
   - Grafana's provisioning: each datasource healthy, each dashboard, alert rule and contact
     point loaded;
   - Prometheus scraping every job, and cAdvisor reporting Docker containers;
-  - every service still running.
+  - every service still running;
+  - a dashboard-sized burst: 200 requests for a Grafana build script, then 60 API calls,
+    none answered with 429, and the script served with Grafana's long cache lifetime.
 
   The expected names are read from the provisioning files, so a new dashboard or scrape job
   is checked without touching the test.
+- **Grafana's static files bypass the admin rate limit.** `/admin/obs/public/` has its own
+  nginx location, with no `limit_req` and no `Cache-Control: no-store`. Grafana 13 loads
+  about 140 files per dashboard. Under the shared limit of 300 requests a minute, nginx
+  answered some of them, and the data queries behind them, with 429, and the panels showed
+  "Loading chunk failed". The files are public and fingerprinted, so they need neither the
+  limit nor the no-store header, which made the browser fetch all of them again on every
+  page. The limit stays on Grafana's pages and API, where the login is.
 - **CI runs it on every pull request and before every deploy** (job `infra-smoke` in
   `deploy.yml`). An image bump that breaks the nginx config, the handshake or the
   provisioning cannot reach production.
