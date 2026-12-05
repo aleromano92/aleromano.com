@@ -37,11 +37,6 @@
   letter-spacing: -0.01em;
 }
 
-.slidev-layout .slidev-code,
-.slidev-layout code {
-  font-variant-ligatures: none;
-}
-
 .slidev-layout h2 {
   font-size: 2.4rem;
   margin-bottom: 1.5rem;
