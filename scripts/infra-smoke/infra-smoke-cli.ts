@@ -4,7 +4,6 @@ import { copyFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import https from 'node:https';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import tls from 'node:tls';
 import {
   API_BURST,
   burstFailures,
@@ -28,6 +27,7 @@ import {
   uidsOf,
   upByJob,
 } from './infra-smoke.ts';
+import { negotiatedGroup, type TlsTarget } from '../tls/negotiated-group.ts';
 
 const SCRATCH = '.infra-smoke';
 const LETSENCRYPT = path.join(SCRATCH, 'letsencrypt');
@@ -117,16 +117,8 @@ async function pullImages(): Promise<boolean> {
   return false;
 }
 
-function negotiatedGroup(offer: string, ca: string): Promise<string> {
-  return new Promise((resolve) => {
-    const socket = tls.connect({ host: '127.0.0.1', port: 443, servername: EDGE_HOST, ca, ecdhCurve: offer, minVersion: 'TLSv1.3' });
-    socket.once('secureConnect', () => {
-      const key = socket.getEphemeralKeyInfo() as { name?: string } | null;
-      socket.destroy();
-      resolve(key?.name ?? 'an unnamed group');
-    });
-    socket.once('error', (error) => resolve(`error: ${error.message}`));
-  });
+function edge(ca: string): TlsTarget {
+  return { host: '127.0.0.1', port: 443, servername: EDGE_HOST, ca };
 }
 
 function edgeRequest(method: string, route: string, ca: string, headers: Record<string, string> = {}): Promise<Reply> {
@@ -202,8 +194,8 @@ async function observe(expected: Expectations, ca: string): Promise<Observation>
   const datasourceStatus: Record<string, string> = {};
   for (const uid of expected.datasourceUids) datasourceStatus[uid] = await datasourceHealth(uid, ca);
   return {
-    hybridGroup: await negotiatedGroup(`${HYBRID_GROUP}:${CLASSICAL_GROUP}`, ca),
-    classicalGroup: await negotiatedGroup(CLASSICAL_GROUP, ca),
+    hybridGroup: await negotiatedGroup(edge(ca), `${HYBRID_GROUP}:${CLASSICAL_GROUP}`),
+    classicalGroup: await negotiatedGroup(edge(ca), CLASSICAL_GROUP),
     grafanaLoginStatus: (await edgeGet('/admin/obs/login', ca)).status,
     grafanaDatabase: await grafanaDatabase(ca),
     datasourceStatus,
