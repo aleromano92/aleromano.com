@@ -131,7 +131,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 768M
 
   loki:
     image: grafana/loki:3.0.0
