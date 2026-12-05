@@ -15,6 +15,7 @@ import {
   HYBRID_GROUP,
   infraFailures,
   namesOf,
+  nginxConfigProblems,
   type Observation,
   PROMETHEUS_DATASOURCE,
   serviceStates,
@@ -58,6 +59,11 @@ function run(args: readonly string[]): number {
 
 function capture(args: readonly string[]): string {
   return spawnSync('docker', args, { env: composeEnv, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).stdout ?? '';
+}
+
+function nginxConfigTest(): string {
+  const tested = spawnSync('docker', [...COMPOSE, 'exec', '-T', 'nginx', 'nginx', '-t'], { env: composeEnv, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return `${tested.stdout ?? ''}${tested.stderr ?? ''}`;
 }
 
 function texts(dir: string, extension: RegExp): string[] {
@@ -117,10 +123,10 @@ function negotiatedGroup(offer: string, ca: string): Promise<string> {
   });
 }
 
-function edgeGet(route: string, ca: string): Promise<Reply> {
+function edgeGet(route: string, ca: string, headers: Record<string, string> = {}): Promise<Reply> {
   return new Promise((resolve) => {
     const request = https.request(
-      { host: '127.0.0.1', port: 443, servername: EDGE_HOST, path: route, ca, timeout: REQUEST_TIMEOUT_MS, headers: { host: EDGE_HOST, authorization: AUTHORIZATION } },
+      { host: '127.0.0.1', port: 443, servername: EDGE_HOST, path: route, ca, timeout: REQUEST_TIMEOUT_MS, headers: { host: EDGE_HOST, ...headers } },
       (response) => {
         let body = '';
         response.setEncoding('utf8');
@@ -142,8 +148,12 @@ function lenientJson(body: string): unknown {
   }
 }
 
+function grafanaGet(route: string, ca: string): Promise<Reply> {
+  return edgeGet(`/admin/obs${route}`, ca, { authorization: AUTHORIZATION });
+}
+
 async function grafana(route: string, ca: string): Promise<unknown> {
-  const reply = await edgeGet(`/admin/obs${route}`, ca);
+  const reply = await grafanaGet(route, ca);
   return reply.status === 200 ? lenientJson(reply.body) : undefined;
 }
 
@@ -153,7 +163,7 @@ async function grafanaDatabase(ca: string): Promise<string> {
 }
 
 async function datasourceHealth(uid: string, ca: string): Promise<string> {
-  const reply = await edgeGet(`/admin/obs/api/datasources/uid/${uid}/health`, ca);
+  const reply = await grafanaGet(`/api/datasources/uid/${uid}/health`, ca);
   const body = lenientJson(reply.body) as { status?: string; message?: string } | undefined;
   return body?.status === 'OK' ? 'OK' : `HTTP ${reply.status} ${body?.message ?? ''}`.trim();
 }
@@ -198,7 +208,7 @@ function finish(failures: readonly string[], expected: Expectations): never {
     run([...COMPOSE, 'logs', '--no-color', '--tail', '60']);
   } else {
     console.log(
-      `Infra smoke test passed: nginx negotiates ${HYBRID_GROUP}, Grafana serves ${expected.dashboardUids.length} dashboards, ` +
+      `Infra smoke test passed: nginx loads its config without warnings and negotiates ${HYBRID_GROUP}, Grafana serves ${expected.dashboardUids.length} dashboards, ` +
         `${expected.alertRuleUids.length} alert rules and ${expected.datasourceUids.length} healthy datasources, ` +
         `Prometheus scrapes ${expected.scrapeJobs.join(', ')}, every service is running.`,
     );
@@ -213,4 +223,5 @@ if (unchecked.length > 0) finish([`nothing to check for: ${unchecked.join(', ')}
 const ca = writeThrowawayCertificate();
 if (!(await pullImages())) finish(['docker compose pull failed'], expected);
 if (run([...COMPOSE, 'up', '--detach', '--no-deps', ...STACK_SERVICES]) !== 0) finish(['docker compose up failed'], expected);
-finish(await settle(expected, ca), expected);
+const unsettled = await settle(expected, ca);
+finish([...unsettled, ...nginxConfigProblems(nginxConfigTest())], expected);

@@ -7,6 +7,7 @@ import {
   firstSampleValue,
   infraFailures,
   namesOf,
+  nginxConfigProblems,
   type Expectations,
   type Observation,
   serviceStates,
@@ -130,6 +131,31 @@ describe('serviceStates', () => {
 
   it('reads empty output as no services', () => {
     expect(serviceStates('\n')).toEqual({});
+  });
+});
+
+describe('nginxConfigProblems', () => {
+  const ok = 'nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful\n';
+
+  it('accepts a clean, successful config test', () => {
+    expect(nginxConfigProblems(ok)).toEqual([]);
+  });
+
+  it('reports a deprecation warning even when the test succeeds', () => {
+    const warning = 'nginx: [warn] the "listen ... http2" directive is deprecated, use the "http2" directive instead in /etc/nginx/conf.d/default.conf:40';
+    expect(nginxConfigProblems(`${warning}\n${ok}`)).toEqual([`nginx -t: ${warning}`]);
+  });
+
+  it('reports a config that fails to load', () => {
+    const fatal = 'nginx: [emerg] unknown directive "ssl_frobnicate" in /etc/nginx/conf.d/default.conf:55';
+    expect(nginxConfigProblems(`${fatal}\nnginx: configuration file /etc/nginx/nginx.conf test failed\n`)).toEqual([
+      `nginx -t: ${fatal}`,
+      'nginx -t did not report a successful test',
+    ]);
+  });
+
+  it('reports a test that produced no output, such as a stopped container', () => {
+    expect(nginxConfigProblems('')).toEqual(['nginx -t did not report a successful test']);
   });
 });
 

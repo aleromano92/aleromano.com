@@ -131,6 +131,16 @@ export function serviceStates(composePs: string): Record<string, string> {
   return Object.fromEntries(composeRows(composePs).map((row) => [String(row.Service), String(row.State)]));
 }
 
+const NGINX_CONFIG_PROBLEM = /\[(warn|error|crit|alert|emerg)\]/;
+
+export function nginxConfigProblems(testOutput: string): string[] {
+  const problems = testOutput
+    .split('\n')
+    .filter((line) => NGINX_CONFIG_PROBLEM.test(line))
+    .map((line) => `nginx -t: ${line.trim()}`);
+  return testOutput.includes('test is successful') ? problems : [...problems, 'nginx -t did not report a successful test'];
+}
+
 function unless(ok: boolean, failure: string): string[] {
   return ok ? [] : [failure];
 }
