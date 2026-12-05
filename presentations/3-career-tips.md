@@ -20,8 +20,9 @@ preloadImages: false
 drawings:
   persist: false
 fonts:
-  sans: Inter Variable
-  mono: JetBrains Mono Variable
+  sans: Nunito Sans Variable
+  serif: Fraunces Variable
+  mono: Fira Code Variable
   provider: none
 agenda:
   - icon: 🏆
@@ -153,6 +154,7 @@ I've seen what gets people promoted across different companies and cultures. Wet
 ---
 class: text-center
 transition: fade-out
+chapter: 1
 ---
 
 # The 3 Tips 🎯
@@ -284,6 +286,7 @@ You first expand your scope and act at next level, then you get promoted.
 ---
 class: text-center
 transition: fade-out
+chapter: 2
 ---
 
 # The 3 Tips 🎯
@@ -398,6 +401,7 @@ Async communication - Update on progress regularly
 ---
 class: text-center
 transition: fade-out
+chapter: 3
 ---
 
 # The 3 Tips 🎯
@@ -463,6 +467,7 @@ Imagine getting to know about a new hire and after googling them, finding out th
 ---
 class: text-center
 clicks: 3
+chapter: 0
 ---
 
 # The 3 Tips 🎯
