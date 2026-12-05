@@ -14,8 +14,14 @@ that nothing stored can identify or follow a visitor over time.
 - **Stored data is coarse by construction.** The User-Agent is reduced to a few browser/OS
   labels, and the raw string is never kept. Referers keep scheme, host and path, but lose the
   query string and fragment, which can carry search terms, tokens or user IDs. Only `http(s)`
-  referers count, and a lone `/` is dropped. Countries come from a local GeoLite2 database
-  (`geolite2-redist`), with no external API.
+  referers count, and a lone `/` is dropped. Countries come from a local GeoLite2 Country
+  database, with no external API. `src/utils/geoip-database.ts` downloads it from the
+  `node-geolite2-redist` mirror into `geoip/` next to the SQLite file (the data volume). It
+  checks the file against the mirror's SHA-384, and refreshes it every 48 hours; the reader
+  reloads when the file changes. It keeps the local copy when the mirror is down. It reads the
+  one database out of the archive in memory and writes no other archive path to disk. The
+  `geolite2-redist` package did this until it pinned `tar` 7, whose fixes for 19 advisories
+  exist only in `tar` 8, which it cannot use.
 - **Retention is bounded** (GDPR storage limitation, Art. 5(1)(e)): a daily job deletes
   records older than the retention window in `analytics.ts`.
 - **Analytics never affect the visitor.** Client sends use `fetch` with `keepalive` and fail

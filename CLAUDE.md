@@ -59,7 +59,7 @@ Blog posts in `src/content/blog/{en|it}/` and Weekly Picks issues as YAML in `sr
 ### Database
 SQLite via `better-sqlite3` through a single shared connection in `src/utils/database/connection.ts` ([ADR-0006](docs/adr/0006-sqlite-single-connection-and-in-code-migrations.md)) (driver import is confined to `src/utils/database/` — enforced). Used for:
 - **Caching**: API responses (Twitter feed, GitHub commits) with a per-source TTL (the `CACHE_TTL` constants in `src/utils/twitter/twitter.ts` and `src/utils/github.ts`)
-- **Analytics**: Custom hit tracking with IP geolocation via `geolite2-redist`
+- **Analytics**: Custom hit tracking with IP geolocation from a GeoLite2 Country database downloaded at runtime (`src/utils/geoip-database.ts`, [ADR-0005](docs/adr/0005-privacy-first-self-hosted-analytics.md))
 
 In tests, the DB is replaced with an in-memory instance via `vitest.setup.ts`.
 
