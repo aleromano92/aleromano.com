@@ -14,7 +14,7 @@ const CONFIG = {
         timeout: 30_000,
     },
 
-    containers: ['app-app-1', 'app-nginx-1', 'app-smtp-relay-1'],
+    containers: ['app-app-1', 'app-nginx-1'],
 
     telegram: {
         botToken: process.env.TELEGRAM_BOT_TOKEN,

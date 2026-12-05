@@ -295,7 +295,7 @@ jobs:
 
             # Stop and remove existing containers
             echo "🛑 Stopping existing containers..."
-            docker-compose -f docker-compose.yml -f docker-compose.prod.yml down
+            docker-compose -f docker-compose.yml -f docker-compose.prod.yml down --remove-orphans
 
             # Start new containers with production configuration
             echo "🚀 Starting new containers..."

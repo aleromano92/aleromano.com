@@ -9,8 +9,10 @@ services:
       - HOST=0.0.0.0
       - PORT=4321
       - DATABASE_PATH=/app/data/main.db
-      - SMTP_HOST=smtp-relay
-      - SMTP_PORT=25 # App connects to smtp-relay container on its internal port 25
+      - SMTP_HOST=smtp.gmail.com
+      - SMTP_PORT=587
+      - SMTP_USER=${GOOGLE_APP_USER}
+      - SMTP_PASS=${GOOGLE_APP_PASSWORD}
       - ALE_PERSONAL_EMAIL=${ALE_PERSONAL_EMAIL}
       - TWITTER_BEARER_TOKEN=${TWITTER_BEARER_TOKEN}
       - PERSONAL_GITHUB_TOKEN=${PERSONAL_GITHUB_TOKEN}
@@ -33,7 +35,6 @@ services:
     # Compose stops a service only after everything that depends on it, so the
     # collector stays up while the app flushes its last spans on shutdown.
     depends_on:
-      - smtp-relay
       - otel-collector
 
   nginx:
@@ -54,17 +55,6 @@ services:
       - app
     environment:
       - ENVIRONMENT=prod
-
-  smtp-relay:
-    image: namshi/smtp:latest
-    restart: unless-stopped
-    # REMOVED: The 'ports' section below was exposing the SMTP relay to the public internet,
-    # which is a security risk and unnecessary for the app to function.
-    # The 'app' container connects to this service via Docker's internal network.
-    environment:
-      - GMAIL_USER=${GOOGLE_APP_USER} # Your Gmail address
-      - GMAIL_PASSWORD=${GOOGLE_APP_PASSWORD} # Your Google App Password
-      - RELAY_DOMAINS=* # Or specify domains if needed, * allows all
 
   prometheus:
     image: prom/prometheus:v2.53.0
@@ -141,7 +131,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 768M
 
   loki:
     image: grafana/loki:3.0.0

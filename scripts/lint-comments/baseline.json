@@ -5,7 +5,7 @@
   ".github/workflows/deploy.yml": 26,
   ".github/workflows/mutation.yml": 8,
   "cccc.toml": 3,
-  "docker-compose.prod.yml": 10,
+  "docker-compose.prod.yml": 7,
   "Dockerfile": 14,
   "nginx/dev.conf": 15,
   "nginx/prod.conf": 39,
