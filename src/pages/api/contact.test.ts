@@ -25,6 +25,8 @@ import { POST } from './contact';
 import { issueToken, TOKEN_MIN_AGE_MS } from '../../utils/contact-token';
 
 const RECIPIENT = 'ale@example.com';
+const SMTP_USER = 'sender@example.com';
+const SMTP_PASS = 'app-password';
 
 function matureToken(): string {
   return issueToken(Date.now() - TOKEN_MIN_AGE_MS);
@@ -60,8 +62,10 @@ beforeEach(() => {
   mockCreateTestAccount.mockResolvedValue({ user: 'ethereal-user', pass: 'ethereal-pass' });
   mockGetTestMessageUrl.mockReturnValue('https://ethereal.email/message/preview');
   mockResolveMx.mockResolvedValue([{ exchange: 'mx.external.com', priority: 10 }]);
-  process.env.SMTP_HOST = 'smtp-relay';
-  process.env.SMTP_PORT = '25';
+  process.env.SMTP_HOST = 'smtp.gmail.com';
+  process.env.SMTP_PORT = '587';
+  process.env.SMTP_USER = SMTP_USER;
+  process.env.SMTP_PASS = SMTP_PASS;
   process.env.ALE_PERSONAL_EMAIL = RECIPIENT;
 });
 
@@ -70,8 +74,8 @@ afterEach(() => {
 });
 
 describe('POST /api/contact', () => {
-  describe('email sending (smtp-relay path)', () => {
-    it('sends the email through the relay transport and returns 200', async () => {
+  describe('email sending (authenticated SMTP submission)', () => {
+    it('submits the email with credentials over mandatory STARTTLS and returns 200', async () => {
       const response = await call(makeRequest(validPayload));
 
       expect(response.status).toBe(200);
@@ -80,9 +84,38 @@ describe('POST /api/contact', () => {
 
       expect(mockCreateTestAccount).not.toHaveBeenCalled();
       expect(mockCreateTransport).toHaveBeenCalledWith(
-        expect.objectContaining({ host: 'smtp-relay', port: 25, secure: false })
+        expect.objectContaining({
+          host: 'smtp.gmail.com',
+          port: 587,
+          secure: false,
+          requireTLS: true,
+          auth: { user: SMTP_USER, pass: SMTP_PASS },
+        })
       );
       expect(mockSendMail).toHaveBeenCalledTimes(1);
+    });
+
+    it('bounds how long a hanging SMTP server can hold the request', async () => {
+      await call(makeRequest(validPayload));
+
+      const [options] = mockCreateTransport.mock.calls[0] as unknown as [Record<string, number>];
+      expect(options.connectionTimeout + options.greetingTimeout + options.socketTimeout).toBeLessThanOrEqual(20_000);
+    });
+
+    it('uses implicit TLS when configured for port 465', async () => {
+      process.env.SMTP_PORT = '465';
+
+      await call(makeRequest(validPayload));
+
+      expect(mockCreateTransport).toHaveBeenCalledWith(expect.objectContaining({ port: 465, secure: true }));
+    });
+
+    it('defaults to the submission port when none is configured', async () => {
+      delete process.env.SMTP_PORT;
+
+      await call(makeRequest(validPayload));
+
+      expect(mockCreateTransport).toHaveBeenCalledWith(expect.objectContaining({ port: 587, secure: false }));
     });
 
     it('builds mail options with recipient, reply-to and subject from the submission', async () => {
@@ -104,12 +137,23 @@ describe('POST /api/contact', () => {
       expect(mailOptions.subject).toBe('Contact Form: blogpost - My Post');
     });
 
-    it('returns 500 and does not leak the error when sendMail rejects', async () => {
+    it('retries once and succeeds when only the first delivery attempt fails', async () => {
+      mockSendMail.mockRejectedValueOnce(Object.assign(new Error('Connection timeout'), { code: 'ETIMEDOUT' }));
+
+      const response = await call(makeRequest(validPayload));
+
+      expect(response.status).toBe(200);
+      expect(mockSendMail).toHaveBeenCalledTimes(2);
+      expect(mockSendMail.mock.calls[1][0]).toEqual(mockSendMail.mock.calls[0][0]);
+    });
+
+    it('returns 500 after two failed attempts and does not leak the error', async () => {
       mockSendMail.mockRejectedValue(new Error('SMTP connection refused'));
 
       const response = await call(makeRequest(validPayload));
 
       expect(response.status).toBe(500);
+      expect(mockSendMail).toHaveBeenCalledTimes(2);
       const json = await response.json();
       expect(json.success).toBe(false);
       expect(json.message).toBe('Failed to send message. Please try again later.');
@@ -117,8 +161,11 @@ describe('POST /api/contact', () => {
   });
 
   describe('Ethereal fallback path', () => {
-    it('creates a test account and uses Ethereal when SMTP_HOST is not the relay', async () => {
-      process.env.SMTP_HOST = '';
+    it('creates a test account and uses Ethereal when no SMTP setting is present', async () => {
+      delete process.env.SMTP_HOST;
+      delete process.env.SMTP_PORT;
+      delete process.env.SMTP_USER;
+      delete process.env.SMTP_PASS;
 
       const response = await call(makeRequest(validPayload));
 
@@ -132,6 +179,24 @@ describe('POST /api/contact', () => {
   });
 
   describe('configuration errors', () => {
+    it.each([
+      ['the password', 'SMTP_PASS'],
+      ['the user', 'SMTP_USER'],
+      ['the host', 'SMTP_HOST'],
+    ])('returns 500 instead of using a test account when only %s is missing', async (_label, variable) => {
+      delete process.env[variable];
+
+      const response = await call(makeRequest(validPayload));
+
+      expect(response.status).toBe(500);
+      const json = await response.json();
+      expect(json.success).toBe(false);
+      expect(json.message).toContain('Server configuration error');
+      expect(mockCreateTestAccount).not.toHaveBeenCalled();
+      expect(mockCreateTransport).not.toHaveBeenCalled();
+      expect(mockSendMail).not.toHaveBeenCalled();
+    });
+
     it('returns 500 without sending when the recipient env var is missing', async () => {
       delete process.env.ALE_PERSONAL_EMAIL;
 

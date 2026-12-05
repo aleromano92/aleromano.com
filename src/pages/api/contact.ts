@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import nodemailer, { type TransportOptions } from 'nodemailer';
+import nodemailer, { type SendMailOptions, type Transporter, type TransportOptions } from 'nodemailer';
 import { verifyToken } from '../../utils/contact-token';
 import { isPlausibleEmail, domainAcceptsMail } from '../../utils/email-validation';
 
@@ -36,46 +36,78 @@ interface MailTransportConfig {
   isEthereal: boolean;
 }
 
-async function getMailTransportConfig(): Promise<MailTransportConfig> {
-  const smtpHost = import.meta.env.SMTP_HOST || process.env.SMTP_HOST;
-  const smtpPortString = import.meta.env.SMTP_PORT || process.env.SMTP_PORT || '1025';
-  const smtpPort = parseInt(smtpPortString, 10);
+interface SmtpSettings {
+  host: string;
+  port: number;
+  user: string;
+  pass: string;
+}
 
-  if (smtpHost === 'smtp-relay') {
-    console.log(`Using internal SMTP relay for email sending: ${smtpHost}:${smtpPort}`);
-    return {
-      transportOptions: {
-        host: smtpHost,
-        port: smtpPort,
-        secure: false,
-      } as TransportOptions,
-      isEthereal: false,
-    };
-  } else {
-    console.warn(
-      `WARNING: SMTP_HOST is configured to '${smtpHost || 'undefined'}' instead of 'smtp-relay'. ` +
-      `The system is intended to use 'smtp-relay' for actual email delivery. ` +
-      `Falling back to an Ethereal test account. Emails sent via this fallback WILL NOT be delivered to actual recipients. ` +
-      `They will go to a test inbox on Ethereal. ` +
-      `For production/real email sending, ensure SMTP_HOST is set to 'smtp-relay' and SMTP_PORT is correctly configured (usually 1025 for the relay).`
-    );
-    const testAccount = await nodemailer.createTestAccount();
-    console.log(
-      `Ethereal fallback: Test account created. User: ${testAccount.user}, Pass: ${testAccount.pass}. ` +
-      `Emails can be previewed at Ethereal if sent successfully.`
-    );
-    return {
-      transportOptions: {
-        host: 'smtp.ethereal.email',
-        port: 587,
-        secure: false,
-        auth: {
-          user: testAccount.user,
-          pass: testAccount.pass,
-        },
-      } as TransportOptions,
-      isEthereal: true,
-    };
+const DEFAULT_SUBMISSION_PORT = '587';
+const IMPLICIT_TLS_PORT = 465;
+const SMTP_CONNECTION_TIMEOUT_MS = 5_000;
+const SMTP_GREETING_TIMEOUT_MS = 5_000;
+const SMTP_SOCKET_TIMEOUT_MS = 10_000;
+
+function readSmtpEnvironment() {
+  return {
+    host: import.meta.env.SMTP_HOST || process.env.SMTP_HOST,
+    port: import.meta.env.SMTP_PORT || process.env.SMTP_PORT || DEFAULT_SUBMISSION_PORT,
+    user: import.meta.env.SMTP_USER || process.env.SMTP_USER,
+    pass: import.meta.env.SMTP_PASS || process.env.SMTP_PASS,
+  };
+}
+
+function submissionTransport({ host, port, user, pass }: SmtpSettings): TransportOptions {
+  return {
+    host,
+    port,
+    secure: port === IMPLICIT_TLS_PORT,
+    requireTLS: true,
+    auth: { user, pass },
+    connectionTimeout: SMTP_CONNECTION_TIMEOUT_MS,
+    greetingTimeout: SMTP_GREETING_TIMEOUT_MS,
+    socketTimeout: SMTP_SOCKET_TIMEOUT_MS,
+  } as TransportOptions;
+}
+
+async function etherealTransport(): Promise<TransportOptions> {
+  console.warn(
+    'No SMTP settings: falling back to an Ethereal test account. Mail sent this way is NOT delivered; it goes to a test inbox on Ethereal.'
+  );
+  const testAccount = await nodemailer.createTestAccount();
+  console.log(`Ethereal fallback: test account created. User: ${testAccount.user}, Pass: ${testAccount.pass}.`);
+  return {
+    host: 'smtp.ethereal.email',
+    port: 587,
+    secure: false,
+    auth: {
+      user: testAccount.user,
+      pass: testAccount.pass,
+    },
+  } as TransportOptions;
+}
+
+async function getMailTransportConfig(): Promise<MailTransportConfig | undefined> {
+  const { host, port, user, pass } = readSmtpEnvironment();
+  if (host && user && pass) {
+    return { transportOptions: submissionTransport({ host, port: parseInt(port, 10), user, pass }), isEthereal: false };
+  }
+  if (host || user || pass) return undefined;
+  return { transportOptions: await etherealTransport(), isEthereal: true };
+}
+
+function failureCode(failure: unknown): string {
+  const code = (failure as { code?: unknown } | null)?.code;
+  return typeof code === 'string' ? code : 'unknown';
+}
+
+async function deliver(transporter: Transporter, mail: SendMailOptions) {
+  try {
+    return await transporter.sendMail(mail);
+  } catch (firstFailure) {
+    console.warn(`Contact mail: first delivery attempt failed (${failureCode(firstFailure)}), retrying once.`);
+    return transporter.sendMail(mail);
   }
 }
 
@@ -206,11 +238,16 @@ async function sendContactEmail(submission: ContactSubmission): Promise<Response
     return createJsonResponse({ success: false, message: "Server configuration error (email recipient not set). Please try again later." }, HTTP_INTERNAL_SERVER_ERROR);
   }
 
-  const { transportOptions, isEthereal } = await getMailTransportConfig();
+  const transport = await getMailTransportConfig();
+  if (!transport) {
+    console.error("SMTP_HOST, SMTP_USER and SMTP_PASS must be set together; refusing to send through a test account.");
+    return createJsonResponse({ success: false, message: "Server configuration error (mail transport not set). Please try again later." }, HTTP_INTERNAL_SERVER_ERROR);
+  }
+  const { transportOptions, isEthereal } = transport;
   const transporter = nodemailer.createTransport(transportOptions);
 
   try {
-    const info = await transporter.sendMail(buildMailOptions(submission, PERSONAL_EMAIL));
+    const info = await deliver(transporter, buildMailOptions(submission, PERSONAL_EMAIL));
     console.log('Message sent: %s', info.messageId);
     if (isEthereal) {
       console.log('Preview URL (Ethereal): %s', nodemailer.getTestMessageUrl(info));

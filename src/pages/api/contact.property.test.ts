@@ -37,8 +37,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockSendMail.mockResolvedValue({ messageId: '<id>' });
   mockCreateTestAccount.mockResolvedValue({ user: 'u', pass: 'p' });
-  process.env.SMTP_HOST = 'smtp-relay';
-  process.env.SMTP_PORT = '25';
+  process.env.SMTP_HOST = 'smtp.gmail.com';
+  process.env.SMTP_PORT = '587';
+  process.env.SMTP_USER = 'sender@example.com';
+  process.env.SMTP_PASS = 'app-password';
   process.env.ALE_PERSONAL_EMAIL = 'ale@example.com';
 });
 
