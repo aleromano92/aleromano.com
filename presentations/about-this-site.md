@@ -20,8 +20,9 @@ preloadImages: false
 drawings:
   persist: false
 fonts:
-  sans: Inter Variable
-  mono: JetBrains Mono Variable
+  sans: Nunito Sans Variable
+  serif: Fraunces Variable
+  mono: Fira Code Variable
   provider: none
 agenda:
   - icon: 🔔
@@ -318,6 +319,7 @@ clicks: 4
 ---
 class: text-center
 transition: fade-out
+chapter: 1
 ---
 
 # 4 pillars
@@ -487,6 +489,7 @@ class: screenshot
 ---
 class: text-center
 transition: fade-out
+chapter: 2
 ---
 
 # 4 pillars
@@ -633,6 +636,7 @@ The database is two tables: analytics_visits and analytics_events. I added a sim
 ---
 class: text-center
 transition: fade-out
+chapter: 3
 ---
 
 # 4 pillars
@@ -820,6 +824,7 @@ The deploy job SSHes into the Hetzner VPS, pulls the freshly built image from GH
 ---
 class: text-center
 transition: fade-out
+chapter: 4
 ---
 
 # 4 pillars
@@ -1026,6 +1031,8 @@ One command. certbot talks to Let's Encrypt, proves you own the domain via an HT
 Cloudflare's DDoS protection and global CDN are world-class. Use them for production. But for a side project? You can implement the basics yourself in an afternoon. And when you do, you understand what Cloudflare is doing for you.
 -->
 
+---
+chapter: 0
 ---
 
 ## What we just built together

@@ -1,5 +1,7 @@
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/nunito-sans';
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/fraunces/opsz-italic.css';
+@import '@fontsource-variable/fira-code';
 
 :root {
   --ale-bg: oklch(0.27 0.08 294.79);
@@ -14,6 +16,7 @@
   --slidev-code-font-size: 16px;
   --slidev-code-line-height: 24px;
   --slidev-code-padding: 14px 20px;
+  --ale-font-display: 'Fraunces Variable', Georgia, serif;
 }
 
 .slidev-layout {
@@ -28,8 +31,15 @@
 .slidev-layout h2,
 .slidev-layout h3 {
   color: var(--ale-fg);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: var(--ale-font-display);
+  font-optical-sizing: auto;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.slidev-layout .slidev-code,
+.slidev-layout code {
+  font-variant-ligatures: none;
 }
 
 .slidev-layout h2 {
@@ -192,7 +202,8 @@
 
 .slidev-layout .kicker {
   margin-top: 2.5rem;
-  font-size: 1.6rem;
+  font-family: var(--ale-font-display);
+  font-size: 1.7rem;
   font-style: italic;
   color: var(--ale-accent);
 }
@@ -214,7 +225,8 @@
 }
 
 .slidev-layout .punch {
-  font-weight: 900;
+  font-family: var(--ale-font-display);
+  font-weight: 800;
   color: var(--ale-accent);
 }
 
