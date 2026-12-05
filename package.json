@@ -27,7 +27,8 @@
     "complexity": "cccc src scripts observability > /dev/null && echo 'cccc: complexity gate passed'",
     "lint:comments": "node scripts/lint-comments.mjs",
     "test:watch": "vitest",
-    "smoke": "node scripts/smoke/smoke-cli.ts"
+    "smoke": "node scripts/smoke/smoke-cli.ts",
+    "smoke:infra": "node scripts/infra-smoke/infra-smoke-cli.ts"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",

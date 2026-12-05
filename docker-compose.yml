@@ -10,7 +10,7 @@ services:
       - app_data:/app/data
 
   nginx:
-    image: nginx:alpine
+    image: nginx:1.31.10-alpine
     restart: unless-stopped
     volumes:
       - nginx_logs:/var/log/nginx

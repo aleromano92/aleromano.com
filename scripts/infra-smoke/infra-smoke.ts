@@ -1,0 +1,177 @@
+import { parse } from 'yaml';
+
+export const EDGE_HOST = 'aleromano.com';
+export const HYBRID_GROUP = 'X25519MLKEM768';
+export const CLASSICAL_GROUP = 'X25519';
+export const PROMETHEUS_DATASOURCE = 'prometheus';
+export const STACK_SERVICES = [
+  'nginx',
+  'grafana',
+  'prometheus',
+  'node_exporter',
+  'cadvisor',
+  'loki',
+  'tempo',
+  'promtail',
+  'otel-collector',
+];
+
+export interface ProvisioningFiles {
+  datasources: readonly string[];
+  dashboards: readonly string[];
+  alerting: readonly string[];
+  prometheus: string;
+}
+
+export interface Expectations {
+  datasourceUids: string[];
+  dashboardUids: string[];
+  alertRuleUids: string[];
+  contactPoints: string[];
+  scrapeJobs: string[];
+}
+
+export interface Observation {
+  hybridGroup: string;
+  classicalGroup: string;
+  grafanaLoginStatus: number;
+  grafanaDatabase: string;
+  datasourceStatus: Record<string, string>;
+  upByJob: Record<string, number>;
+  containersSeen: number;
+  dashboardUids: string[];
+  alertRuleUids: string[];
+  contactPoints: string[];
+  serviceStates: Record<string, string>;
+}
+
+type Loose = Record<string, unknown>;
+
+function isRecord(value: unknown): value is Loose {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function records(value: unknown): Loose[] {
+  return Array.isArray(value) ? value.filter(isRecord) : [];
+}
+
+function strings(items: readonly Loose[], key: string): string[] {
+  return items.map((item) => item[key]).filter((value): value is string => typeof value === 'string');
+}
+
+function yamlList(text: string, key: string): Loose[] {
+  const document: unknown = parse(text);
+  return isRecord(document) ? records(document[key]) : [];
+}
+
+function jsonRecord(text: string): Loose {
+  const document: unknown = JSON.parse(text);
+  return isRecord(document) ? document : {};
+}
+
+export function expectationsFrom(files: ProvisioningFiles): Expectations {
+  return {
+    datasourceUids: files.datasources.flatMap((text) => strings(yamlList(text, 'datasources'), 'uid')),
+    dashboardUids: strings(files.dashboards.map(jsonRecord), 'uid'),
+    alertRuleUids: files.alerting.flatMap((text) =>
+      strings(
+        yamlList(text, 'groups').flatMap((group) => records(group.rules)),
+        'uid',
+      ),
+    ),
+    contactPoints: files.alerting.flatMap((text) => strings(yamlList(text, 'contactPoints'), 'name')),
+    scrapeJobs: strings(yamlList(files.prometheus, 'scrape_configs'), 'job_name'),
+  };
+}
+
+export function emptyExpectations(expected: Expectations): string[] {
+  return Object.entries(expected)
+    .filter(([, values]) => values.length === 0)
+    .map(([name]) => name);
+}
+
+export function uidsOf(payload: unknown): string[] {
+  return strings(records(payload), 'uid');
+}
+
+export function namesOf(payload: unknown): string[] {
+  return strings(records(payload), 'name');
+}
+
+function samples(payload: unknown): Loose[] {
+  const data = isRecord(payload) ? payload.data : undefined;
+  return isRecord(data) ? records(data.result) : [];
+}
+
+function sampleValue(sample: Loose): number {
+  return Array.isArray(sample.value) ? Number(sample.value[1]) : Number.NaN;
+}
+
+function sampleJob(sample: Loose): string {
+  return isRecord(sample.metric) ? String(sample.metric.job) : '';
+}
+
+export function upByJob(payload: unknown): Record<string, number> {
+  return Object.fromEntries(samples(payload).map((sample) => [sampleJob(sample), sampleValue(sample)]));
+}
+
+export function firstSampleValue(payload: unknown): number {
+  const [sample] = samples(payload);
+  return sample === undefined ? 0 : sampleValue(sample);
+}
+
+function composeRows(composePs: string): Loose[] {
+  const trimmed = composePs.trim();
+  if (trimmed === '') return [];
+  if (trimmed.startsWith('[')) return records(JSON.parse(trimmed));
+  return records(trimmed.split('\n').map((line) => JSON.parse(line) as unknown));
+}
+
+export function serviceStates(composePs: string): Record<string, string> {
+  return Object.fromEntries(composeRows(composePs).map((row) => [String(row.Service), String(row.State)]));
+}
+
+function unless(ok: boolean, failure: string): string[] {
+  return ok ? [] : [failure];
+}
+
+function missing(label: string, expected: readonly string[], actual: readonly string[]): string[] {
+  const absent = expected.filter((item) => !actual.includes(item));
+  return unless(absent.length === 0, `${label} missing: ${absent.join(', ')}`);
+}
+
+function edgeFailures(seen: Observation): string[] {
+  return [
+    ...unless(seen.hybridGroup === HYBRID_GROUP, `TLS: a client offering ${HYBRID_GROUP} first negotiated ${seen.hybridGroup}`),
+    ...unless(seen.classicalGroup === CLASSICAL_GROUP, `TLS: a classical-only client negotiated ${seen.classicalGroup}`),
+    ...unless(seen.grafanaLoginStatus === 200, `GET /admin/obs/login through nginx → ${seen.grafanaLoginStatus}`),
+  ];
+}
+
+function grafanaFailures(expected: Expectations, seen: Observation): string[] {
+  const unhealthy = expected.datasourceUids
+    .filter((uid) => seen.datasourceStatus[uid] !== 'OK')
+    .map((uid) => `datasource ${uid} health: ${seen.datasourceStatus[uid] ?? 'no answer'}`);
+  return [
+    ...unless(seen.grafanaDatabase === 'ok', `Grafana database: ${seen.grafanaDatabase}`),
+    ...unhealthy,
+    ...missing('dashboards', expected.dashboardUids, seen.dashboardUids),
+    ...missing('alert rules', expected.alertRuleUids, seen.alertRuleUids),
+    ...missing('contact points', expected.contactPoints, seen.contactPoints),
+  ];
+}
+
+function metricsFailures(expected: Expectations, seen: Observation): string[] {
+  const down = expected.scrapeJobs.filter((job) => seen.upByJob[job] !== 1).map((job) => `Prometheus target ${job} is not up`);
+  return [...down, ...unless(seen.containersSeen > 0, 'cAdvisor reports no Docker containers')];
+}
+
+function serviceFailures(seen: Observation): string[] {
+  return STACK_SERVICES.filter((service) => seen.serviceStates[service] !== 'running').map(
+    (service) => `service ${service} is ${seen.serviceStates[service] ?? 'absent'}`,
+  );
+}
+
+export function infraFailures(expected: Expectations, seen: Observation): string[] {
+  return [...edgeFailures(seen), ...grafanaFailures(expected, seen), ...metricsFailures(expected, seen), ...serviceFailures(seen)];
+}
