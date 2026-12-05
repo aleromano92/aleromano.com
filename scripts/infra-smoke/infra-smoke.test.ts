@@ -1,0 +1,216 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, it, expect } from 'vitest';
+import {
+  emptyExpectations,
+  expectationsFrom,
+  firstSampleValue,
+  infraFailures,
+  namesOf,
+  nginxConfigProblems,
+  type Expectations,
+  type Observation,
+  serviceStates,
+  STACK_SERVICES,
+  uidsOf,
+  upByJob,
+} from './infra-smoke.ts';
+
+const expected: Expectations = {
+  datasourceUids: ['prometheus', 'loki'],
+  dashboardUids: ['vps-usage'],
+  alertRuleUids: ['vps-disk-warning-75'],
+  contactPoints: ['telegram-disk-alerts'],
+  scrapeJobs: ['prometheus', 'cadvisor'],
+};
+
+const healthy: Observation = {
+  hybridGroup: 'X25519MLKEM768',
+  classicalGroup: 'X25519',
+  grafanaLoginStatus: 200,
+  grafanaDatabase: 'ok',
+  datasourceStatus: { prometheus: 'OK', loki: 'OK' },
+  upByJob: { prometheus: 1, cadvisor: 1 },
+  containersSeen: 9,
+  dashboardUids: ['vps-usage', 'extra'],
+  alertRuleUids: ['vps-disk-warning-75'],
+  contactPoints: ['telegram-disk-alerts'],
+  serviceStates: Object.fromEntries(STACK_SERVICES.map((service) => [service, 'running'])),
+};
+
+function texts(dir: string, extension: RegExp): string[] {
+  return readdirSync(dir)
+    .filter((file) => extension.test(file))
+    .map((file) => readFileSync(path.join(dir, file), 'utf8'));
+}
+
+describe('expectationsFrom', () => {
+  it('reads uids, names and jobs out of provisioning files', () => {
+    const files = {
+      datasources: ['datasources:\n  - name: Prometheus\n    uid: prometheus\n', 'datasources:\n  - name: Loki\n    uid: loki\n'],
+      dashboards: ['{"uid":"vps-usage","title":"VPS Usage"}'],
+      alerting: [
+        'contactPoints:\n  - name: telegram-disk-alerts\ngroups:\n  - name: disk\n    rules:\n      - uid: vps-disk-warning-75\n      - uid: vps-disk-error-93\n',
+      ],
+      prometheus: 'scrape_configs:\n  - job_name: prometheus\n  - job_name: cadvisor\n',
+    };
+    expect(expectationsFrom(files)).toEqual({
+      datasourceUids: ['prometheus', 'loki'],
+      dashboardUids: ['vps-usage'],
+      alertRuleUids: ['vps-disk-warning-75', 'vps-disk-error-93'],
+      contactPoints: ['telegram-disk-alerts'],
+      scrapeJobs: ['prometheus', 'cadvisor'],
+    });
+  });
+
+  it('yields nothing for files without the expected keys', () => {
+    const files = { datasources: ['apiVersion: 1\n'], dashboards: ['[]'], alerting: [''], prometheus: 'global: {}\n' };
+    expect(emptyExpectations(expectationsFrom(files))).toEqual([
+      'datasourceUids',
+      'dashboardUids',
+      'alertRuleUids',
+      'contactPoints',
+      'scrapeJobs',
+    ]);
+  });
+
+  it('finds something to check in every part of the real provisioning', () => {
+    const real = expectationsFrom({
+      datasources: texts('observability/grafana/provisioning/datasources', /\.ya?ml$/),
+      dashboards: texts('observability/grafana/dashboards', /\.json$/),
+      alerting: texts('observability/grafana/provisioning/alerting', /\.ya?ml$/),
+      prometheus: readFileSync('observability/prometheus/prometheus.yml', 'utf8'),
+    });
+    expect(emptyExpectations(real)).toEqual([]);
+    expect(real.datasourceUids).toEqual(expect.arrayContaining(['prometheus', 'loki', 'tempo']));
+    expect(real.scrapeJobs).toContain('cadvisor');
+  });
+});
+
+describe('Grafana and Prometheus payloads', () => {
+  it('lists uids and names, ignoring entries without them', () => {
+    expect(uidsOf([{ uid: 'a' }, { title: 'no uid' }, 'junk', { uid: 'b' }])).toEqual(['a', 'b']);
+    expect(namesOf([{ name: 'telegram' }, { uid: 'x' }])).toEqual(['telegram']);
+  });
+
+  it('treats a missing or malformed payload as empty', () => {
+    expect(uidsOf(undefined)).toEqual([]);
+    expect(namesOf({ message: 'Unauthorized' })).toEqual([]);
+    expect(upByJob(undefined)).toEqual({});
+    expect(firstSampleValue({ data: { result: [] } })).toBe(0);
+  });
+
+  it('maps each scrape job to its up value', () => {
+    const payload = {
+      status: 'success',
+      data: {
+        resultType: 'vector',
+        result: [
+          { metric: { job: 'prometheus' }, value: [1765000000, '1'] },
+          { metric: { job: 'cadvisor' }, value: [1765000000, '0'] },
+        ],
+      },
+    };
+    expect(upByJob(payload)).toEqual({ prometheus: 1, cadvisor: 0 });
+  });
+
+  it('reads the value of a single-sample query', () => {
+    expect(firstSampleValue({ data: { result: [{ metric: {}, value: [1765000000, '12'] }] } })).toBe(12);
+  });
+});
+
+describe('serviceStates', () => {
+  it('reads one JSON object per line', () => {
+    const output = '{"Service":"nginx","State":"running"}\n{"Service":"grafana","State":"restarting"}\n';
+    expect(serviceStates(output)).toEqual({ nginx: 'running', grafana: 'restarting' });
+  });
+
+  it('reads a JSON array', () => {
+    expect(serviceStates('[{"Service":"loki","State":"exited"}]')).toEqual({ loki: 'exited' });
+  });
+
+  it('reads empty output as no services', () => {
+    expect(serviceStates('\n')).toEqual({});
+  });
+});
+
+describe('nginxConfigProblems', () => {
+  const ok = 'nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful\n';
+
+  it('accepts a clean, successful config test', () => {
+    expect(nginxConfigProblems(ok)).toEqual([]);
+  });
+
+  it('reports a deprecation warning even when the test succeeds', () => {
+    const warning = 'nginx: [warn] the "listen ... http2" directive is deprecated, use the "http2" directive instead in /etc/nginx/conf.d/default.conf:40';
+    expect(nginxConfigProblems(`${warning}\n${ok}`)).toEqual([`nginx -t: ${warning}`]);
+  });
+
+  it('reports a config that fails to load', () => {
+    const fatal = 'nginx: [emerg] unknown directive "ssl_frobnicate" in /etc/nginx/conf.d/default.conf:55';
+    expect(nginxConfigProblems(`${fatal}\nnginx: configuration file /etc/nginx/nginx.conf test failed\n`)).toEqual([
+      `nginx -t: ${fatal}`,
+      'nginx -t did not report a successful test',
+    ]);
+  });
+
+  it('reports a test that produced no output, such as a stopped container', () => {
+    expect(nginxConfigProblems('')).toEqual(['nginx -t did not report a successful test']);
+  });
+});
+
+describe('infraFailures', () => {
+  it('passes a healthy stack', () => {
+    expect(infraFailures(expected, healthy)).toEqual([]);
+  });
+
+  it('fails when the edge falls back to a classical key exchange', () => {
+    expect(infraFailures(expected, { ...healthy, hybridGroup: 'X25519' })).toEqual([
+      'TLS: a client offering X25519MLKEM768 first negotiated X25519',
+    ]);
+  });
+
+  it('fails when a classical-only client can no longer connect', () => {
+    expect(infraFailures(expected, { ...healthy, classicalGroup: 'error: handshake failure' })).toEqual([
+      'TLS: a classical-only client negotiated error: handshake failure',
+    ]);
+  });
+
+  it('fails when Grafana is not reachable under its nginx sub-path', () => {
+    expect(infraFailures(expected, { ...healthy, grafanaLoginStatus: 502, grafanaDatabase: 'no answer' })).toEqual([
+      'GET /admin/obs/login through nginx → 502',
+      'Grafana database: no answer',
+    ]);
+  });
+
+  it('names each unhealthy or unanswered datasource', () => {
+    expect(infraFailures(expected, { ...healthy, datasourceStatus: { prometheus: 'HTTP 500 connection refused' } })).toEqual([
+      'datasource prometheus health: HTTP 500 connection refused',
+      'datasource loki health: no answer',
+    ]);
+  });
+
+  it('names provisioning that did not load', () => {
+    expect(infraFailures(expected, { ...healthy, dashboardUids: [], alertRuleUids: [], contactPoints: [] })).toEqual([
+      'dashboards missing: vps-usage',
+      'alert rules missing: vps-disk-warning-75',
+      'contact points missing: telegram-disk-alerts',
+    ]);
+  });
+
+  it('fails when a scrape target is down or cAdvisor sees no containers', () => {
+    expect(infraFailures(expected, { ...healthy, upByJob: { prometheus: 1, cadvisor: 0 }, containersSeen: 0 })).toEqual([
+      'Prometheus target cadvisor is not up',
+      'cAdvisor reports no Docker containers',
+    ]);
+  });
+
+  it('names services that are not running', () => {
+    const states: Record<string, string> = { ...healthy.serviceStates, promtail: 'restarting' };
+    delete states['otel-collector'];
+    expect(infraFailures(expected, { ...healthy, serviceStates: states })).toEqual([
+      'service promtail is restarting',
+      'service otel-collector is absent',
+    ]);
+  });
+});

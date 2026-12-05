@@ -36,3 +36,6 @@ reports/
 
 # Weekly picks run scratch space
 .picks-run/
+
+# Infra smoke test scratch space
+.infra-smoke/

@@ -79,8 +79,27 @@ jobs:
           ANALYTICS_SALT: smoke-test-salt
         run: npm run smoke
 
+  infra-smoke:
+    name: Edge TLS & monitoring stack
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Infra smoke test (nginx negotiates ML-KEM, Grafana provisioning loads, every target is scraped)
+        run: npm run smoke:infra
+
   build-and-push:
-    needs: [checks, perf-budget]
+    needs: [checks, perf-budget, infra-smoke]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -179,7 +198,7 @@ jobs:
           fi
 
       - name: Deploy to Hetzner
-        uses: appleboy/ssh-action@master
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.HETZNER_HOST }}
           username: ${{ secrets.HETZNER_USERNAME }}
@@ -265,6 +284,12 @@ jobs:
             echo "⬇️  Pulling latest Docker image..."
             if ! docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest; then
               echo "❌ Failed to pull Docker image"
+              exit 1
+            fi
+
+            echo "⬇️  Pulling service images this host does not have yet, while the site is still up..."
+            if ! docker-compose -f docker-compose.yml -f docker-compose.prod.yml pull --quiet --policy missing; then
+              echo "❌ Failed to pull the service images"
               exit 1
             fi
 

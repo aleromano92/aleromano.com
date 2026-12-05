@@ -11,6 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Test Single File**: `npx vitest run src/path/to/file.test.ts`
 - **Test Watch Mode**: `npm run test:watch`
 - **Smoke test**: `npm run smoke` after `npm run build` (boots `dist/` as production does, requests the EN/IT pages and feeds, fails on any non-200 or `[WARN]`/`[ERROR]` in the server log; CI runs it from a clean content cache, so `rm -rf .astro node_modules/.astro` first to match)
+- **Infra smoke test**: `npm run smoke:infra` (needs Docker and free ports 80/443; boots nginx and the monitoring stack from the production compose files with a throwaway certificate, fails unless nginx negotiates `X25519MLKEM768`, Grafana's provisioning loads and every Prometheus target is up; CI job `infra-smoke`, [ADR-0013](docs/adr/0013-pinned-infrastructure-images-proven-by-an-infra-smoke-test.md))
 - **Docker Dev**: `npm run docker:dev`
 - **Deploy**: no local deploy script; pushing to `main` runs `.github/workflows/deploy.yml` (checks → image pushed to GHCR → SSH deploy to the Hetzner VPS)
 - **Observability local testing**: `npm run docker:dev:obs` 

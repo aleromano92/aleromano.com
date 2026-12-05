@@ -1,0 +1,11 @@
+services:
+  nginx:
+    volumes:
+      - ./.infra-smoke/letsencrypt/live:/etc/letsencrypt/live:ro
+      - ./.infra-smoke/letsencrypt/archive:/etc/letsencrypt/archive:ro
+      - ./.infra-smoke/letsencrypt/renewal:/etc/letsencrypt/renewal:ro
+      - ./.infra-smoke/nginx-logs:/var/log/nginx
+
+  promtail:
+    volumes:
+      - ./.infra-smoke/nginx-logs:/var/log/nginx:ro
