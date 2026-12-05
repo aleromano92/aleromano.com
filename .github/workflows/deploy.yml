@@ -385,3 +385,55 @@ jobs:
             echo "📋 Final logs:"
             docker-compose -f docker-compose.yml -f docker-compose.prod.yml logs
             exit 1
+
+      - name: Install the host monitor when it changed
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.HETZNER_HOST }}
+          username: ${{ secrets.HETZNER_USERNAME }}
+          key: ${{ secrets.HETZNER_SSH_KEY }}
+          script: |
+            set -e
+            source_dir="$HOME/app/scripts/observability"
+            target_dir="$HOME/observability"
+            running_monitor() {
+              pgrep -u "$(id -u)" -f '[n]ode .*observability/monitor.js' | head -n 1 || true
+            }
+
+            changed=0
+            for source in "$source_dir"/*.js; do
+              if ! cmp -s "$source" "$target_dir/$(basename "$source")"; then
+                changed=1
+              fi
+            done
+            if [ "$changed" -eq 0 ]; then
+              echo "✅ Host monitor is up to date"
+              exit 0
+            fi
+
+            echo "📦 Host monitor changed, installing it in $target_dir..."
+            mkdir -p "$target_dir"
+            for source in "$source_dir"/*.js; do
+              target="$target_dir/$(basename "$source")"
+              install -m 755 "$source" "$target.new"
+              mv "$target.new" "$target"
+            done
+
+            old_pid=$(running_monitor)
+            if [ -n "$old_pid" ]; then
+              echo "🔄 Stopping monitor process $old_pid; systemd starts it again with the new code"
+              kill "$old_pid"
+            fi
+
+            for attempt in $(seq 1 12); do
+              sleep 5
+              new_pid=$(running_monitor)
+              if [ -n "$new_pid" ] && [ "$new_pid" != "$old_pid" ]; then
+                echo "✅ Host monitor restarted (pid $new_pid)"
+                exit 0
+              fi
+            done
+
+            echo "❌ Host monitor did not come back within 60 seconds"
+            tail -n 20 /var/log/observability.log || true
+            exit 1

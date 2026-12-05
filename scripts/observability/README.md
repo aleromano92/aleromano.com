@@ -7,6 +7,7 @@ A lightweight monitoring solution for your VPS that watches Docker containers, l
 - **Docker Container Monitoring**: Detects stopped or unhealthy containers
 - **Error Log Detection**: Scans Docker logs for errors, exceptions, and fatal messages
 - **Website Health Checks**: Monitors website availability with response time tracking
+- **Drift Report**: Once a day, reports a reboot pending for 3 days, package lists not refreshed for 3 days, 30 or more upgradable packages, a certificate with under 14 days left, and a new Ubuntu release
 - **Telegram Notifications**: Sends real-time alerts when issues are detected
 - **Runs as a Daemon**: Operates continuously in the background as a systemd service
 
@@ -16,7 +17,7 @@ A lightweight monitoring solution for your VPS that watches Docker containers, l
 - A Telegram bot token (create one via [@BotFather](https://t.me/botfather))
 - Your Telegram chat ID (get it from [@userinfobot](https://t.me/userinfobot))
 
-> Note: Node.js (v20 LTS) will be automatically installed by the installation script if it's not already present on your system.
+> Note: Node.js is installed from Ubuntu's own packages by the installation script if it's not already present on your system.
 
 ## Installation
 
@@ -37,7 +38,8 @@ sudo ./scripts/observability/install.sh
 The script will:
 - Install Node.js if not already present
 - Create a log file at `/var/log/observability.log` with proper permissions
-- Make the monitoring script executable
+- Copy the monitor to `/home/deploy/observability`, owned by the `deploy` user
+- Install a logrotate rule that keeps 90 days of daily, compressed logs
 - Create and configure a systemd service
 - Start the monitoring daemon
 - Send a test notification to your Telegram
@@ -68,11 +70,11 @@ const CONFIG = {
 };
 ```
 
-After making changes, restart the service:
-
-```sh
-sudo systemctl restart observability
-```
+Changes reach the VPS with the next deploy. Its last step compares every `.js` file in
+`scripts/observability` with the copy in `/home/deploy/observability`. When one differs, it
+installs them all and stops the running monitor, and systemd starts it again with the new
+code. The deploy fails if the monitor is not back within a minute. You get the
+"VPS Monitoring Started" message on Telegram each time.
 
 ## Service Management
 
@@ -103,10 +105,8 @@ sudo systemctl restart observability
 
 ## Logs
 
-The daemon logs to two locations:
-
-1. **System Journal**: Access with `journalctl -u observability`
-2. **Log File**: Located at `/var/log/observability.log`
+The daemon logs to `/var/log/observability.log`. logrotate rotates it daily, compresses the
+older files and keeps 90 days (`/etc/logrotate.d/observability`, from `logrotate.conf` here).
 
 ## Uninstallation
 
