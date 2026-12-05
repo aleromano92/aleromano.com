@@ -287,6 +287,12 @@ jobs:
               exit 1
             fi
 
+            echo "⬇️  Pulling service images this host does not have yet, while the site is still up..."
+            if ! docker-compose -f docker-compose.yml -f docker-compose.prod.yml pull --quiet --policy missing; then
+              echo "❌ Failed to pull the service images"
+              exit 1
+            fi
+
             # Stop and remove existing containers
             echo "🛑 Stopping existing containers..."
             docker-compose -f docker-compose.yml -f docker-compose.prod.yml down

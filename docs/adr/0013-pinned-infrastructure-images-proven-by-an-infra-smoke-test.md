@@ -34,7 +34,12 @@ login page open to the internet, sat on a release line that no longer gets fixes
 - **CI runs it on every pull request and before every deploy** (job `infra-smoke` in
   `deploy.yml`). An image bump that breaks the nginx config, the handshake or the
   provisioning cannot reach production.
-- **It starts from empty volumes.** It does not prove that Grafana can migrate the
+- **The deploy pulls missing images before it stops anything** (`pull --policy missing`). A
+  bumped tag is a download of hundreds of megabytes. Pulled after `down`, it would add that
+  time to the outage. Pulled first, a registry failure stops the deploy while the old
+  containers are still serving. Images the host already has are not checked again, so an
+  ordinary deploy does not depend on Docker Hub.
+- **The smoke test starts from empty volumes.** It does not prove that Grafana can migrate the
   production database. Before a Grafana major, back up the `grafana_data` volume: Grafana
   cannot be downgraded after it migrates.
 - **The deploy action follows a release tag.** `appleboy/ssh-action` receives every
