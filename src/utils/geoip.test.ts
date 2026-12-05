@@ -1,28 +1,71 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const mockGet = vi.fn();
-const mockClose = vi.fn();
-const mockReader = { get: mockGet, close: mockClose };
+const mockReader = { get: mockGet };
+const mockOpen = vi.fn();
+const mockEnsure = vi.fn();
 
-vi.mock('geolite2-redist', () => ({
-  open: vi.fn().mockResolvedValue(mockReader),
-  GeoIpDbName: {
-    Country: 'GeoLite2-Country',
-  },
+vi.mock('./geoip-database', () => ({
+  ensureCountryDatabase: mockEnsure,
+  refreshCountryDatabase: vi.fn().mockResolvedValue({ path: '/data/geoip/GeoLite2-Country.mmdb', updated: false }),
 }));
 
 vi.mock('maxmind', () => ({
-  default: {
-    open: vi.fn(),
-  },
-  open: vi.fn(),
-  Reader: vi.fn(),
+  default: { open: mockOpen },
 }));
 
 describe('GeoIP utility', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
+    mockEnsure.mockResolvedValue('/data/geoip/GeoLite2-Country.mmdb');
+    mockOpen.mockResolvedValue(mockReader);
+  });
+
+  describe('geoIpDir', () => {
+    it('uses GEOIP_DIR when it is set', async () => {
+      const { geoIpDir } = await import('./geoip');
+      expect(geoIpDir({ GEOIP_DIR: '/srv/geoip', DATABASE_PATH: '/app/data/main.db' })).toBe('/srv/geoip');
+    });
+
+    it('sits next to the SQLite database otherwise, so it lives on the same volume', async () => {
+      const { geoIpDir } = await import('./geoip');
+      expect(geoIpDir({ DATABASE_PATH: '/app/data/main.db' })).toBe('/app/data/geoip');
+    });
+
+    it('falls back to ./data/geoip', async () => {
+      const { geoIpDir } = await import('./geoip');
+      expect(geoIpDir({})).toBe('data/geoip');
+    });
+  });
+
+  describe('reader', () => {
+    it('opens the downloaded database once, and reloads it when the file changes', async () => {
+      mockGet.mockReturnValue({ country: { iso_code: 'IT' } });
+      const { getCountryFromIP } = await import('./geoip');
+
+      await getCountryFromIP('185.194.81.29');
+      await getCountryFromIP('185.194.81.30');
+
+      expect(mockEnsure).toHaveBeenCalledTimes(1);
+      expect(mockOpen).toHaveBeenCalledTimes(1);
+      expect(mockOpen).toHaveBeenCalledWith('/data/geoip/GeoLite2-Country.mmdb', {
+        watchForUpdates: true,
+        watchForUpdatesNonPersistent: true,
+      });
+    });
+
+    it('tries again on the next request after the database could not be fetched', async () => {
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      mockEnsure.mockRejectedValueOnce(new Error('mirror down'));
+      mockGet.mockReturnValue({ country: { iso_code: 'IT' } });
+      const { getCountryFromIP } = await import('./geoip');
+
+      expect(await getCountryFromIP('185.194.81.29')).toBeNull();
+      expect(await getCountryFromIP('185.194.81.29')).toBe('IT');
+      expect(mockEnsure).toHaveBeenCalledTimes(2);
+      consoleSpy.mockRestore();
+    });
   });
 
   describe('getCountryFromIP', () => {
@@ -104,24 +147,6 @@ describe('GeoIP utility', () => {
         expect.any(Error)
       );
       consoleSpy.mockRestore();
-    });
-  });
-
-  describe('closeGeoIPReader', () => {
-    it('should close the reader when initialized', async () => {
-      mockGet.mockReturnValue({ country: { iso_code: 'US' } });
-      const { getCountryFromIP, closeGeoIPReader } = await import('./geoip');
-      await getCountryFromIP('8.8.8.8');
-
-      await closeGeoIPReader();
-
-      expect(mockClose).toHaveBeenCalled();
-    });
-
-    it('should not throw when no reader is initialized', async () => {
-      const { closeGeoIPReader } = await import('./geoip');
-
-      await expect(closeGeoIPReader()).resolves.not.toThrow();
     });
   });
 });

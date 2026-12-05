@@ -27,7 +27,6 @@
     "complexity": "cccc src scripts observability > /dev/null && echo 'cccc: complexity gate passed'",
     "lint:comments": "node scripts/lint-comments.mjs",
     "test:watch": "vitest",
-    "postinstall": "node -e \"if (process.env.CI || process.env.GEOIP_DOWNLOAD === '0') { process.exit(0); } import('geolite2-redist').then(g => g.downloadDbs())\"",
     "smoke": "node scripts/smoke/smoke-cli.ts"
   },
   "dependencies": {
@@ -47,13 +46,13 @@
     "chartjs-chart-geo": "^4.3.6",
     "cookie": "^2.0.2",
     "es-module-lexer": "^3.0.5",
-    "geolite2-redist": "^4.0.0",
     "import-in-the-middle": "^3.7.0",
     "marked": "^18.3.0",
     "maxmind": "^5.1.0",
     "nodemailer": "^10.6.1",
     "rehype-external-links": "^3.0.0",
     "shiki": "^4.6.0",
+    "tar": "^8.1.3",
     "turndown": "^7.2.5",
     "typescript": "7.1.0-dev.20261126.1"
   },
