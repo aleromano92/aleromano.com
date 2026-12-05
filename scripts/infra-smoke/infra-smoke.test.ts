@@ -2,8 +2,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
+  burstFailures,
+  cachingFailures,
   emptyExpectations,
   expectationsFrom,
+  firstBuildAsset,
   firstSampleValue,
   infraFailures,
   namesOf,
@@ -156,6 +159,40 @@ describe('nginxConfigProblems', () => {
 
   it('reports a test that produced no output, such as a stopped container', () => {
     expect(nginxConfigProblems('')).toEqual(['nginx -t did not report a successful test']);
+  });
+});
+
+describe('a dashboard-sized burst', () => {
+  it('finds the first build script the Grafana page references', () => {
+    const page = '{"jsFiles":[{"filePath":"public/build/runtime.f6bd22711abefe1a.js","integrity":"sha384-x"},{"filePath":"public/build/app.5d4e.js"}]}';
+    expect(firstBuildAsset(page)).toBe('public/build/runtime.f6bd22711abefe1a.js');
+  });
+
+  it('finds nothing in a page without build scripts', () => {
+    expect(firstBuildAsset('<html><body>502 Bad Gateway</body></html>')).toBeUndefined();
+  });
+
+  it('accepts a burst in which every request is served', () => {
+    expect(burstFailures('static asset public/build/runtime.js', [200, 200, 200])).toEqual([]);
+  });
+
+  it('reports how many burst requests were rate limited', () => {
+    expect(burstFailures('static asset public/build/runtime.js', [200, 429, 429, 200, 503])).toEqual([
+      'static asset public/build/runtime.js: 3 of 5 burst requests did not return 200 (got 429, 503)',
+    ]);
+  });
+
+  it('accepts the long-lived caching Grafana asks for', () => {
+    expect(cachingFailures('public, max-age=31536000')).toEqual([]);
+  });
+
+  it('rejects assets that a proxy header makes uncacheable', () => {
+    const both = 'public, max-age=31536000, no-store, no-cache, must-revalidate';
+    expect(cachingFailures(both)).toEqual([`static assets are not cacheable: Cache-Control is "${both}"`]);
+  });
+
+  it('rejects assets without any cache lifetime', () => {
+    expect(cachingFailures('')).toEqual(['static assets are not cacheable: Cache-Control is ""']);
   });
 });
 

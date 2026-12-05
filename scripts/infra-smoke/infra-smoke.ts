@@ -4,6 +4,8 @@ export const EDGE_HOST = 'aleromano.com';
 export const HYBRID_GROUP = 'X25519MLKEM768';
 export const CLASSICAL_GROUP = 'X25519';
 export const PROMETHEUS_DATASOURCE = 'prometheus';
+export const STATIC_BURST = 200;
+export const API_BURST = 60;
 export const STACK_SERVICES = [
   'nginx',
   'grafana',
@@ -143,6 +145,21 @@ export function nginxConfigProblems(testOutput: string): string[] {
 
 function unless(ok: boolean, failure: string): string[] {
   return ok ? [] : [failure];
+}
+
+export function firstBuildAsset(page: string): string | undefined {
+  return /public\/build\/[\w.~-]+\.js/.exec(page)?.[0];
+}
+
+export function burstFailures(label: string, statuses: readonly number[]): string[] {
+  const rejected = statuses.filter((status) => status !== 200);
+  const seen = [...new Set(rejected)].join(', ');
+  return unless(rejected.length === 0, `${label}: ${rejected.length} of ${statuses.length} burst requests did not return 200 (got ${seen})`);
+}
+
+export function cachingFailures(cacheControl: string): string[] {
+  const cacheable = /max-age=[1-9]/.test(cacheControl) && !/no-store|no-cache/.test(cacheControl);
+  return unless(cacheable, `static assets are not cacheable: Cache-Control is "${cacheControl}"`);
 }
 
 function missing(label: string, expected: readonly string[], actual: readonly string[]): string[] {
