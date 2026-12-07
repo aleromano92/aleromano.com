@@ -23,7 +23,7 @@ services:
       - ENVIRONMENT=dev
 
   prometheus:
-    image: prom/prometheus:v2.53.0
+    image: prom/prometheus:v3.16.0
     restart: unless-stopped
     profiles:
       - observability
