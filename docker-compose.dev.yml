@@ -130,7 +130,7 @@ services:
       - tempo_data_dev:/var/tempo
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.102.1
+    image: otel/opentelemetry-collector-contrib:0.166.0
     restart: unless-stopped
     profiles:
       - observability
