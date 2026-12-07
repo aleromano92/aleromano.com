@@ -264,6 +264,28 @@ fi
 
 print_status "fail2ban installed and running."
 
+print_status "Configuring automatic updates..."
+apt-get install -y unattended-upgrades
+cat <<'EOF' > /etc/apt/apt.conf.d/52unattended-upgrades-local
+Unattended-Upgrade::Allowed-Origins {
+    "${distro_id}:${distro_codename}-updates";
+    "Docker:${distro_codename}";
+};
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "03:30";
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+EOF
+cat <<'EOF' > /etc/apt/preferences.d/docker-major
+Package: docker-ce docker-ce-cli docker-ce-rootless-extras
+Pin: version 5:29.*
+Pin-Priority: 900
+
+Package: containerd.io
+Pin: version 2.*
+Pin-Priority: 900
+EOF
+print_status "Automatic updates configured: Ubuntu updates and Docker patches, with a reboot at 03:30 when needed."
+
 # Install Certbot for SSL certificates with Let's Encrypt
 if ! dpkg -s certbot &> /dev/null; then
     print_status "Installing Certbot..."

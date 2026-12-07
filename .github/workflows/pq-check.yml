@@ -1,0 +1,25 @@
+name: Post-quantum check
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Production still negotiates post-quantum key exchange
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Probe HTTPS and SSH on aleromano.com
+        run: node scripts/pq-check/pq-check-cli.ts
