@@ -27,6 +27,7 @@ login page open to the internet, sat on a release line that no longer gets fixes
   - Grafana's provisioning: each datasource healthy, each dashboard, alert rule and contact
     point loaded;
   - Prometheus scraping every job, and cAdvisor reporting Docker containers;
+  - a span sent to the collector from another container, found again in Tempo by its id;
   - every service still running;
   - a dashboard-sized burst: 200 requests for a Grafana build script, then 60 API calls,
     none answered with 429, and the script served with Grafana's long cache lifetime.

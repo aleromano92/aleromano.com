@@ -11,6 +11,7 @@ import {
   infraFailures,
   namesOf,
   nginxConfigProblems,
+  otlpTracePayload,
   type Expectations,
   type Observation,
   serviceStates,
@@ -38,6 +39,8 @@ const healthy: Observation = {
   dashboardUids: ['vps-usage', 'extra'],
   alertRuleUids: ['vps-disk-warning-75'],
   contactPoints: ['telegram-disk-alerts'],
+  collectorSpanStatus: '200',
+  traceInTempo: true,
   serviceStates: Object.fromEntries(STACK_SERVICES.map((service) => [service, 'running'])),
 };
 
@@ -196,6 +199,18 @@ describe('a dashboard-sized burst', () => {
   });
 });
 
+describe('otlpTracePayload', () => {
+  it('wraps one span with the given ids in an OTLP/HTTP JSON body', () => {
+    const body = JSON.parse(otlpTracePayload('0af7651916cd43dd8448eb211c80319c', 'b7ad6b7169203331', 1_796_650_000_000));
+    const [span] = body.resourceSpans[0].scopeSpans[0].spans;
+    expect(span.traceId).toBe('0af7651916cd43dd8448eb211c80319c');
+    expect(span.spanId).toBe('b7ad6b7169203331');
+    expect(span.startTimeUnixNano).toBe('1796650000000000000');
+    expect(span.endTimeUnixNano).toBe('1796650000001000000');
+    expect(body.resourceSpans[0].resource.attributes).toEqual([{ key: 'service.name', value: { stringValue: 'infra-smoke' } }]);
+  });
+});
+
 describe('infraFailures', () => {
   it('passes a healthy stack', () => {
     expect(infraFailures(expected, healthy)).toEqual([]);
@@ -239,6 +254,19 @@ describe('infraFailures', () => {
     expect(infraFailures(expected, { ...healthy, upByJob: { prometheus: 1, cadvisor: 0 }, containersSeen: 0 })).toEqual([
       'Prometheus target cadvisor is not up',
       'cAdvisor reports no Docker containers',
+    ]);
+  });
+
+  it('fails when the collector refuses a span from another container', () => {
+    expect(infraFailures(expected, { ...healthy, collectorSpanStatus: '000', traceInTempo: false })).toEqual([
+      'OTLP span sent to the collector from another container → 000',
+      'the span sent through the collector has not reached Tempo',
+    ]);
+  });
+
+  it('fails when the collector accepts a span that never reaches Tempo', () => {
+    expect(infraFailures(expected, { ...healthy, traceInTempo: false })).toEqual([
+      'the span sent through the collector has not reached Tempo',
     ]);
   });
 

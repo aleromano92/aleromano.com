@@ -31,7 +31,6 @@ fi
 # Check if Node.js is installed
 if ! command -v node &> /dev/null; then
     status "Node.js not found. Installing Node.js..."
-    curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
     apt-get install -y nodejs
     status "Node.js installed: $(node -v)"
 else
@@ -58,19 +57,22 @@ status "Setting up log file at $LOG_FILE"
 touch "$LOG_FILE"
 chmod 644 "$LOG_FILE"
 
-# Determine the location of the monitor script
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MONITOR_SCRIPT="$SCRIPT_DIR/monitor.js"
+INSTALL_DIR="/home/deploy/observability"
+MONITOR_SCRIPT="$INSTALL_DIR/monitor.js"
+
+status "Installing the monitor in $INSTALL_DIR (later deploys keep it current)"
+mkdir -p "$INSTALL_DIR"
+install -m 755 "$SCRIPT_DIR"/*.js "$INSTALL_DIR/"
+chown -R deploy:deploy "$INSTALL_DIR"
 
 # Set proper ownership for the log file
 status "Setting proper permissions for log file"
 chown deploy:deploy "$LOG_FILE"
 status "Log file permissions set"
 
-# Make the script executable
-status "Making the monitor script executable"
-chmod +x "$MONITOR_SCRIPT"
-status "Monitor script is now executable"
+status "Keeping 90 days of daily, compressed logs"
+install -m 644 "$SCRIPT_DIR/logrotate.conf" /etc/logrotate.d/observability
 
 # Create systemd service file
 SERVICE_FILE="/etc/systemd/system/observability.service"
