@@ -20,10 +20,13 @@ import {
   namesOf,
   nginxConfigProblems,
   type Observation,
+  otlpTracePayload,
   PROMETHEUS_DATASOURCE,
   serviceStates,
+  SPAN_ACCEPTED,
   STACK_SERVICES,
   STATIC_BURST,
+  TEMPO_DATASOURCE,
   uidsOf,
   upByJob,
 } from './infra-smoke.ts';
@@ -41,6 +44,9 @@ const PULL_ATTEMPTS = 3;
 const SETTLE_TIMEOUT_MS = 240_000;
 const POLL_INTERVAL_MS = 5_000;
 const REQUEST_TIMEOUT_MS = 10_000;
+const COLLECTOR_TRACES_URL = 'http://otel-collector:4318/v1/traces';
+const TRACE_ID = randomBytes(16).toString('hex');
+const SPAN_ID = randomBytes(8).toString('hex');
 
 const composeEnv = {
   ...process.env,
@@ -190,6 +196,26 @@ function prometheus(query: string, ca: string): Promise<unknown> {
   return grafana(`/api/datasources/proxy/uid/${PROMETHEUS_DATASOURCE}/api/v1/query?query=${encodeURIComponent(query)}`, ca);
 }
 
+function sendSpanFromNginxContainer(): string {
+  const curl = ['curl', '-s', '-o', '/dev/null', '-w', '%{http_code}', '--max-time', '5', '-X', 'POST', COLLECTOR_TRACES_URL];
+  const body = ['-H', 'Content-Type: application/json', '-d', otlpTracePayload(TRACE_ID, SPAN_ID, Date.now())];
+  const sent = spawnSync('docker', [...COMPOSE, 'exec', '-T', 'nginx', ...curl, ...body], { env: composeEnv, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  return (sent.stdout ?? '').trim() || 'no answer';
+}
+
+let spanAccepted = false;
+
+function collectorSpanStatus(): string {
+  if (spanAccepted) return SPAN_ACCEPTED;
+  const status = sendSpanFromNginxContainer();
+  spanAccepted = status === SPAN_ACCEPTED;
+  return status;
+}
+
+async function traceInTempo(ca: string): Promise<boolean> {
+  return (await grafanaGet(`/api/datasources/proxy/uid/${TEMPO_DATASOURCE}/api/traces/${TRACE_ID}`, ca)).status === 200;
+}
+
 async function observe(expected: Expectations, ca: string): Promise<Observation> {
   const datasourceStatus: Record<string, string> = {};
   for (const uid of expected.datasourceUids) datasourceStatus[uid] = await datasourceHealth(uid, ca);
@@ -204,6 +230,8 @@ async function observe(expected: Expectations, ca: string): Promise<Observation>
     dashboardUids: uidsOf(await grafana('/api/search?type=dash-db&limit=100', ca)),
     alertRuleUids: uidsOf(await grafana('/api/v1/provisioning/alert-rules', ca)),
     contactPoints: namesOf(await grafana('/api/v1/provisioning/contact-points', ca)),
+    collectorSpanStatus: collectorSpanStatus(),
+    traceInTempo: await traceInTempo(ca),
     serviceStates: serviceStates(capture([...COMPOSE, 'ps', '--all', '--format', 'json'])),
   };
 }
@@ -228,7 +256,7 @@ function finish(failures: readonly string[], expected: Expectations): never {
     console.log(
       `Infra smoke test passed: nginx loads its config without warnings and negotiates ${HYBRID_GROUP}, Grafana serves ${expected.dashboardUids.length} dashboards, ` +
         `${expected.alertRuleUids.length} alert rules and ${expected.datasourceUids.length} healthy datasources, ` +
-        `Prometheus scrapes ${expected.scrapeJobs.join(', ')}, every service is running, ` +
+        `Prometheus scrapes ${expected.scrapeJobs.join(', ')}, a span sent through the collector reaches Tempo, every service is running, ` +
         `and a burst of ${STATIC_BURST} asset requests plus ${API_BURST} API calls is served without a 429.`,
     );
   }

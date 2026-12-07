@@ -78,7 +78,7 @@ services:
           memory: 512M
 
   node_exporter:
-    image: prom/node-exporter:v1.8.1
+    image: prom/node-exporter:v1.13.1
     restart: unless-stopped
     expose:
       - 9100
@@ -134,7 +134,7 @@ services:
           memory: 768M
 
   loki:
-    image: grafana/loki:3.0.0
+    image: grafana/loki:3.7.11
     restart: unless-stopped
     expose:
       - 3100
@@ -183,7 +183,7 @@ services:
           memory: 384M
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.102.1
+    image: otel/opentelemetry-collector-contrib:0.166.0
     restart: unless-stopped
     expose:
       - 4317

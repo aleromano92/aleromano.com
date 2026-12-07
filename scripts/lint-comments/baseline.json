@@ -10,6 +10,6 @@
   "nginx/dev.conf": 15,
   "nginx/prod.conf": 39,
   "observability/otel/collector.yml": 4,
-  "scripts/observability/install.sh": 16,
+  "scripts/observability/install.sh": 14,
   "scripts/setup-vps.sh": 42
 }
