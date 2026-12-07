@@ -4,6 +4,8 @@ export const EDGE_HOST = 'aleromano.com';
 export const HYBRID_GROUP = 'X25519MLKEM768';
 export const CLASSICAL_GROUP = 'X25519';
 export const PROMETHEUS_DATASOURCE = 'prometheus';
+export const TEMPO_DATASOURCE = 'tempo';
+export const SPAN_ACCEPTED = '200';
 export const STATIC_BURST = 200;
 export const API_BURST = 60;
 export const STACK_SERVICES = [
@@ -44,6 +46,8 @@ export interface Observation {
   dashboardUids: string[];
   alertRuleUids: string[];
   contactPoints: string[];
+  collectorSpanStatus: string;
+  traceInTempo: boolean;
   serviceStates: Record<string, string>;
 }
 
@@ -193,6 +197,32 @@ function metricsFailures(expected: Expectations, seen: Observation): string[] {
   return [...down, ...unless(seen.containersSeen > 0, 'cAdvisor reports no Docker containers')];
 }
 
+export function otlpTracePayload(traceId: string, spanId: string, nowMs: number): string {
+  const span = {
+    traceId,
+    spanId,
+    name: 'infra-smoke probe',
+    kind: 1,
+    startTimeUnixNano: `${nowMs}000000`,
+    endTimeUnixNano: `${nowMs + 1}000000`,
+  };
+  return JSON.stringify({
+    resourceSpans: [
+      {
+        resource: { attributes: [{ key: 'service.name', value: { stringValue: 'infra-smoke' } }] },
+        scopeSpans: [{ scope: { name: 'infra-smoke' }, spans: [span] }],
+      },
+    ],
+  });
+}
+
+function traceFailures(seen: Observation): string[] {
+  return [
+    ...unless(seen.collectorSpanStatus === SPAN_ACCEPTED, `OTLP span sent to the collector from another container → ${seen.collectorSpanStatus}`),
+    ...unless(seen.traceInTempo, 'the span sent through the collector has not reached Tempo'),
+  ];
+}
+
 function serviceFailures(seen: Observation): string[] {
   return STACK_SERVICES.filter((service) => seen.serviceStates[service] !== 'running').map(
     (service) => `service ${service} is ${seen.serviceStates[service] ?? 'absent'}`,
@@ -200,5 +230,11 @@ function serviceFailures(seen: Observation): string[] {
 }
 
 export function infraFailures(expected: Expectations, seen: Observation): string[] {
-  return [...edgeFailures(seen), ...grafanaFailures(expected, seen), ...metricsFailures(expected, seen), ...serviceFailures(seen)];
+  return [
+    ...edgeFailures(seen),
+    ...grafanaFailures(expected, seen),
+    ...metricsFailures(expected, seen),
+    ...traceFailures(seen),
+    ...serviceFailures(seen),
+  ];
 }
