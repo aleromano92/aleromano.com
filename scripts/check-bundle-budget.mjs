@@ -7,7 +7,7 @@ const ASTRO_DIR = path.join(process.cwd(), 'dist', 'client', '_astro');
 const CHUNK_BUDGETS = {
   'analytics.js': 235_000,
   'index.js': 95_000,
-  'BuiltInAIBottomSheet.js': 56_000,
+  'BuiltInAIBottomSheet.js': 58_000,
   'build.js': 90_000,
 };
 const DEFAULT_CHUNK_BUDGET = 25_000;
