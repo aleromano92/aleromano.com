@@ -28,6 +28,7 @@
     "lint:comments": "node scripts/lint-comments.mjs",
     "test:watch": "vitest",
     "smoke": "node scripts/smoke/smoke-cli.ts",
+    "smoke:image": "node scripts/smoke/image-smoke-cli.ts",
     "smoke:infra": "node scripts/infra-smoke/infra-smoke-cli.ts",
     "check:pq": "node scripts/pq-check/pq-check-cli.ts"
   },

@@ -31,7 +31,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
 
       - name: Install dependencies
@@ -61,7 +61,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
 
       - name: Install dependencies
@@ -91,7 +91,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
 
       - name: Install dependencies
@@ -100,8 +100,37 @@ jobs:
       - name: Infra smoke test (nginx negotiates ML-KEM, Grafana provisioning loads, every target is scraped)
         run: npm run smoke:infra
 
+  image-smoke:
+    name: Container image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+
+      - name: Build the image the way the deploy does, without pushing it
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: aleromano.com:smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Image smoke test (the container answers every route on the Dockerfile's Node, log has no WARN/ERROR)
+        run: npm run smoke:image
+
   build-and-push:
-    needs: [checks, perf-budget, infra-smoke]
+    needs: [checks, perf-budget, infra-smoke, image-smoke]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
