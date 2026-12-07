@@ -12,6 +12,12 @@ import {
   namesOf,
   nginxConfigProblems,
   otlpTracePayload,
+  type Seed,
+  seededData,
+  seedIsComplete,
+  touchesTheStack,
+  upgradeFailures,
+  upgradeSummary,
   type Expectations,
   type Observation,
   serviceStates,
@@ -277,5 +283,51 @@ describe('infraFailures', () => {
       'service promtail is restarting',
       'service otel-collector is absent',
     ]);
+  });
+});
+
+describe('upgrading from the previous version', () => {
+  const seed: Seed = { from: 'HEAD^1', at: 1_796_650_000, traceId: '0af7651916cd43dd8448eb211c80319c', hadMetrics: true, hadLogs: true };
+  const kept = { seedTraceFound: true, metricsAtSeed: 3, logsAtSeed: 120 };
+
+  it('is only worth checking when the stack changed', () => {
+    expect(touchesTheStack(['src/pages/index.astro', 'package-lock.json', ''])).toBe(false);
+    expect(touchesTheStack(['docker-compose.prod.yml'])).toBe(true);
+    expect(touchesTheStack(['observability/tempo/config.yml'])).toBe(true);
+    expect(touchesTheStack(['nginx/prod.conf'])).toBe(true);
+  });
+
+  it('waits until the previous version has stored a trace, metrics and logs', () => {
+    expect(seedIsComplete(seed)).toBe(true);
+    expect(seedIsComplete({ ...seed, traceId: undefined })).toBe(false);
+    expect(seedIsComplete({ ...seed, hadLogs: false })).toBe(false);
+  });
+
+  it('passes when everything stored before is still readable', () => {
+    expect(upgradeFailures(seed, kept)).toEqual([]);
+    expect(upgradeSummary(seed)).toBe('an upgrade from HEAD^1 kept a trace, metrics, logs');
+  });
+
+  it('names each kind of data the upgrade lost', () => {
+    expect(upgradeFailures(seed, { seedTraceFound: false, metricsAtSeed: 0, logsAtSeed: 0 })).toEqual([
+      'a trace stored by the version at HEAD^1 is not found after the upgrade',
+      'metrics scraped by the version at HEAD^1 are gone after the upgrade',
+      'logs stored by the version at HEAD^1 are gone after the upgrade',
+    ]);
+  });
+
+  it('does not ask for data the previous version never stored', () => {
+    const partial: Seed = { ...seed, traceId: undefined, hadLogs: false };
+    expect(seededData(partial)).toEqual(['metrics']);
+    expect(upgradeFailures(partial, { seedTraceFound: false, metricsAtSeed: 3, logsAtSeed: 0 })).toEqual([]);
+    expect(upgradeSummary(partial)).toBe('an upgrade from HEAD^1 kept metrics');
+  });
+
+  it('checks nothing when there was no previous version to start', () => {
+    expect(upgradeFailures(undefined, { seedTraceFound: false, metricsAtSeed: 0, logsAtSeed: 0 })).toEqual([]);
+    expect(upgradeSummary(undefined)).toBe('there was no upgrade to check');
+    expect(upgradeSummary({ ...seed, traceId: undefined, hadMetrics: false, hadLogs: false })).toBe(
+      'the version at HEAD^1 stored nothing to check an upgrade against',
+    );
   });
 });

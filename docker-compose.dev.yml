@@ -116,7 +116,7 @@ services:
       - loki
 
   tempo:
-    image: grafana/tempo:2.5.0
+    image: grafana/tempo:3.1.1
     restart: unless-stopped
     profiles:
       - observability

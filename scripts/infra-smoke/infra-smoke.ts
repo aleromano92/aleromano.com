@@ -5,6 +5,7 @@ export const HYBRID_GROUP = 'X25519MLKEM768';
 export const CLASSICAL_GROUP = 'X25519';
 export const PROMETHEUS_DATASOURCE = 'prometheus';
 export const TEMPO_DATASOURCE = 'tempo';
+export const LOKI_DATASOURCE = 'loki';
 export const SPAN_ACCEPTED = '200';
 export const STATIC_BURST = 200;
 export const API_BURST = 60;
@@ -49,6 +50,20 @@ export interface Observation {
   collectorSpanStatus: string;
   traceInTempo: boolean;
   serviceStates: Record<string, string>;
+}
+
+export interface Seed {
+  from: string;
+  at: number;
+  traceId: string | undefined;
+  hadMetrics: boolean;
+  hadLogs: boolean;
+}
+
+export interface AfterUpgrade {
+  seedTraceFound: boolean;
+  metricsAtSeed: number;
+  logsAtSeed: number;
 }
 
 type Loose = Record<string, unknown>;
@@ -237,4 +252,33 @@ export function infraFailures(expected: Expectations, seen: Observation): string
     ...traceFailures(seen),
     ...serviceFailures(seen),
   ];
+}
+
+const STACK_PATHS = /^(docker-compose[^/]*\.ya?ml|observability\/|nginx\/)/;
+
+export function touchesTheStack(changedFiles: readonly string[]): boolean {
+  return changedFiles.some((file) => STACK_PATHS.test(file));
+}
+
+export function seedIsComplete(seed: Seed): boolean {
+  return seed.traceId !== undefined && seed.hadMetrics && seed.hadLogs;
+}
+
+export function seededData(seed: Seed): string[] {
+  return [...(seed.traceId === undefined ? [] : ['a trace']), ...(seed.hadMetrics ? ['metrics'] : []), ...(seed.hadLogs ? ['logs'] : [])];
+}
+
+export function upgradeFailures(seed: Seed | undefined, seen: AfterUpgrade): string[] {
+  if (seed === undefined) return [];
+  return [
+    ...unless(seed.traceId === undefined || seen.seedTraceFound, `a trace stored by the version at ${seed.from} is not found after the upgrade`),
+    ...unless(!seed.hadMetrics || seen.metricsAtSeed >= 1, `metrics scraped by the version at ${seed.from} are gone after the upgrade`),
+    ...unless(!seed.hadLogs || seen.logsAtSeed >= 1, `logs stored by the version at ${seed.from} are gone after the upgrade`),
+  ];
+}
+
+export function upgradeSummary(seed: Seed | undefined): string {
+  if (seed === undefined) return 'there was no upgrade to check';
+  const kept = seededData(seed);
+  return kept.length === 0 ? `the version at ${seed.from} stored nothing to check an upgrade against` : `an upgrade from ${seed.from} kept ${kept.join(', ')}`;
 }

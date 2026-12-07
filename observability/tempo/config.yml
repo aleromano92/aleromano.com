@@ -6,18 +6,9 @@ distributor:
     otlp:
       protocols:
         grpc:
+          endpoint: 0.0.0.0:4317
         http:
-
-ingester:
-  lifecycler:
-    ring:
-      kvstore:
-        store: inmemory
-      replication_factor: 1
-
-compactor:
-  compaction:
-    block_retention: 168h
+          endpoint: 0.0.0.0:4318
 
 storage:
   trace:
@@ -35,7 +26,12 @@ metrics_generator:
 
 overrides:
   defaults:
+    compaction:
+      block_retention: 168h
     metrics_generator:
       processors:
         - service-graphs
         - span-metrics
+
+usage_report:
+  reporting_enabled: false
