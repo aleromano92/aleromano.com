@@ -3,11 +3,16 @@
 const { exec } = require('child_process');
 const https = require('https');
 const fs = require('fs');
+const tls = require('tls');
+const { countUpgradable, newReleaseName, driftFindings, dueFindings } = require('./drift');
 
 const CONFIG = {
     containerCheckInterval: 60_000,
     logCheckInterval: 5 * 60_000,
     websiteCheckInterval: 3 * 60_000,
+    driftCheckInterval: 24 * 60 * 60_000,
+    driftFirstCheckDelay: 60_000,
+    driftCommandTimeout: 120_000,
 
     website: {
         url: 'https://aleromano.com',
@@ -248,15 +253,71 @@ const checkWebsite = () => {
     request.end();
 };
 
+const commandOutput = (command) => new Promise((resolve) => {
+    exec(command, { timeout: CONFIG.driftCommandTimeout }, (_error, stdout) => resolve(String(stdout)));
+});
+
+const modifiedAt = (file) => {
+    try {
+        return fs.statSync(file).mtimeMs;
+    } catch {
+        return null;
+    }
+};
+
+const certificateExpiry = (hostname) => new Promise((resolve) => {
+    const socket = tls.connect({ host: hostname, port: 443, servername: hostname, timeout: CONFIG.website.timeout }, () => {
+        const expiry = Date.parse(socket.getPeerCertificate().valid_to);
+        socket.destroy();
+        resolve(Number.isNaN(expiry) ? null : expiry);
+    });
+    socket.on('timeout', () => {
+        socket.destroy();
+        resolve(null);
+    });
+    socket.on('error', () => resolve(null));
+});
+
+const gatherDriftFacts = async () => ({
+    rebootRequiredSince: modifiedAt('/var/run/reboot-required'),
+    packageListsRefreshedAt: modifiedAt('/var/lib/apt/periodic/update-success-stamp'),
+    upgradablePackages: countUpgradable(await commandOutput('apt-get -s -o Debug::NoLocking=true upgrade')),
+    certificateExpiresAt: await certificateExpiry(new URL(CONFIG.website.url).hostname),
+    newRelease: newReleaseName(await commandOutput('do-release-upgrade -c')),
+});
+
+const lastDriftAlertAt = new Map();
+
+const checkDrift = async () => {
+    log('Checking for drift...');
+    const now = Date.now();
+    const due = dueFindings(driftFindings(await gatherDriftFacts(), now), lastDriftAlertAt, now);
+
+    if (due.length === 0) {
+        log('No drift to report');
+        return;
+    }
+
+    due.forEach(({ key }) => lastDriftAlertAt.set(key, now));
+    log(`Drift found: ${due.map(({ key }) => key).join(', ')}`, 'WARNING');
+    await sendTelegramNotification(`🧭 <b>Server drift</b>\n\n${due.map(({ message }) => `• ${message}`).join('\n')}`);
+};
+
+process.on('unhandledRejection', (reason) => {
+    log(`Unhandled rejection: ${reason}`, 'ERROR');
+});
+
 log('Starting VPS observability daemon...');
 
 sendTelegramNotification(
-    `🚀 <b>VPS Monitoring Started</b>\n\nMonitoring:\n- Docker containers\n- Error logs\n- Website availability`
+    `🚀 <b>VPS Monitoring Started</b>\n\nMonitoring:\n- Docker containers\n- Error logs\n- Website availability\n- Server drift (pending reboot, updates, certificate, new Ubuntu release)`
 );
 
 setInterval(checkContainerStatus, CONFIG.containerCheckInterval);
 setInterval(checkDockerLogs, CONFIG.logCheckInterval);
 setInterval(checkWebsite, CONFIG.websiteCheckInterval);
+setInterval(checkDrift, CONFIG.driftCheckInterval);
+setTimeout(checkDrift, CONFIG.driftFirstCheckDelay);
 
 checkContainerStatus();
 checkDockerLogs();
