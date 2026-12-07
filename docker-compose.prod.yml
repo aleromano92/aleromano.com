@@ -78,7 +78,7 @@ services:
           memory: 512M
 
   node_exporter:
-    image: prom/node-exporter:v1.8.1
+    image: prom/node-exporter:v1.13.1
     restart: unless-stopped
     expose:
       - 9100

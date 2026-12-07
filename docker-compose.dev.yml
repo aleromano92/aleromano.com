@@ -37,7 +37,7 @@ services:
       - cadvisor
 
   node_exporter:
-    image: prom/node-exporter:v1.8.1
+    image: prom/node-exporter:v1.13.1
     restart: unless-stopped
     profiles:
       - observability
