@@ -49,8 +49,15 @@ login page open to the internet, sat on a release line that no longer gets fixes
   time to the outage. Pulled first, a registry failure stops the deploy while the old
   containers are still serving. Images the host already has are not checked again, so an
   ordinary deploy does not depend on Docker Hub.
-- **The smoke test starts from empty volumes.** It does not prove that Grafana can migrate the
-  production database. Before a Grafana major, back up the `grafana_data` volume: Grafana
-  cannot be downgraded after it migrates.
+- **A changed stack is tested as an upgrade, not as a fresh install.** When a compose file,
+  `observability/` or `nginx/` differs from the previous commit, the test first starts the
+  stack as it was there, and waits until it holds a trace, metrics and logs. It asks Tempo to
+  write its traces to storage, stops everything, and starts the new versions on the same
+  volumes. The trace, the metrics and the logs must still be readable. So a new Grafana
+  migrates a database the old one wrote, and a new Tempo, Loki or Prometheus reads the old
+  one's files.
+- **It still never sees production data.** The volumes it upgrades hold a few minutes of
+  the test's own data. Before a major, back up the volume of a service that cannot be
+  downgraded (Grafana, Tempo 3, Prometheus 3).
 - **The deploy action follows a release tag.** `appleboy/ssh-action` receives every
   production secret, so it is pinned like any other dependency instead of tracking `master`.
