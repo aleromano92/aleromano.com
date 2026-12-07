@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { firstPostPath, type RouteResult, SMOKE_ROUTES, smokeFailures } from './smoke.ts';
+import { type RouteResult, smokeFailures, visitRoutes } from './smoke.ts';
 
 const PORT = process.env.SMOKE_PORT ?? '4399';
 const BASE_URL = `http://127.0.0.1:${PORT}`;
@@ -48,22 +48,6 @@ async function waitForBoot(): Promise<boolean> {
   return false;
 }
 
-async function visitAll(): Promise<RouteResult[]> {
-  const results: RouteResult[] = [];
-  const pages = new Map<string, string>();
-  for (const route of SMOKE_ROUTES) {
-    const { status, body } = await get(route);
-    results.push({ path: route, status });
-    pages.set(route, body);
-  }
-  const posts = [firstPostPath(pages.get('/blog') ?? '', '/posts/'), firstPostPath(pages.get('/it/blog') ?? '', '/posts/it/')];
-  for (const post of posts) {
-    if (post === undefined) continue;
-    results.push({ path: post, status: (await get(post)).status });
-  }
-  return results;
-}
-
 function finish(failures: readonly string[], results: readonly RouteResult[]): never {
   server.kill();
   if (failures.length > 0) {
@@ -75,6 +59,6 @@ function finish(failures: readonly string[], results: readonly RouteResult[]): n
 }
 
 if (!(await waitForBoot())) finish([`server did not answer within ${BOOT_TIMEOUT_MS / 1000}s`], []);
-const results = await visitAll();
+const results = await visitRoutes(get);
 await sleep(500);
 finish(smokeFailures(results, log), results);

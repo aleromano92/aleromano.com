@@ -11,6 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Test Single File**: `npx vitest run src/path/to/file.test.ts`
 - **Test Watch Mode**: `npm run test:watch`
 - **Smoke test**: `npm run smoke` after `npm run build` (boots `dist/` as production does, requests the EN/IT pages and feeds, fails on any non-200 or `[WARN]`/`[ERROR]` in the server log; CI runs it from a clean content cache, so `rm -rf .astro node_modules/.astro` first to match)
+- **Image smoke test**: `npm run smoke:image` after `docker build -t aleromano.com:smoke .` (runs the container as production does, requests the same routes as `npm run smoke`, fails on any non-200, on `[WARN]`/`[ERROR]` in the container log, or when the container's Node major is not the Dockerfile's; CI job `image-smoke`)
 - **Infra smoke test**: `npm run smoke:infra` (needs Docker and free ports 80/443; boots nginx and the monitoring stack from the production compose files with a throwaway certificate, fails unless nginx negotiates `X25519MLKEM768`, Grafana's provisioning loads and every Prometheus target is up; CI job `infra-smoke`, [ADR-0013](docs/adr/0013-pinned-infrastructure-images-proven-by-an-infra-smoke-test.md))
 - **Post-quantum check**: `npm run check:pq` (probes production: HTTPS must negotiate `X25519MLKEM768` and SSH must offer `mlkem768x25519-sha256`; the Monday workflow `pq-check.yml` runs it, [ADR-0015](docs/adr/0015-updates-arrive-without-anyone-starting-them.md))
 - **Docker Dev**: `npm run docker:dev`
@@ -45,6 +46,7 @@ Several conventions below are not just guidance — they are **mechanically enfo
 - `src/middleware.ts` guards the `/admin` route prefix — a structural canary in `architecture.test.ts` plus behavioural auth tests in [`src/middleware.test.ts`](src/middleware.test.ts) (401 without/with-wrong credentials, fails closed when unconfigured).
 - Workflows triggered by pull requests carry no `paths`/`paths-ignore` filter (a filtered workflow never reports its required check, so the PR waits forever); skip work inside the job instead.
 - Jobs on self-hosted runners read no secrets and sit in workflows no pull request can trigger (the repo is public; the Weekly Picks `collect` job runs at home).
+- Every workflow's `node-version` is the Node major of the Dockerfile's base image, so tests run on the runtime production ships.
 
 When you change one of these intentionally, update the test first — it's the gate.
 

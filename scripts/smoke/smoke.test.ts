@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { firstPostPath, logProblems, SMOKE_ROUTES, smokeFailures } from './smoke.ts';
+import { dockerfileNodeMajor, firstPostPath, logProblems, nodeVersionFailures, SMOKE_ROUTES, smokeFailures, visitRoutes } from './smoke.ts';
 
 describe('SMOKE_ROUTES', () => {
   it('covers the main pages in both languages and the feeds', () => {
@@ -59,5 +59,45 @@ describe('smokeFailures', () => {
 
   it('passes when every route is 200 and the log is clean', () => {
     expect(smokeFailures([{ path: '/', status: 200 }], '')).toEqual([]);
+  });
+});
+
+describe('visitRoutes', () => {
+  it('visits every smoke route, then the first post each blog index links to', async () => {
+    const visited: string[] = [];
+    const get = async (route: string) => {
+      visited.push(route);
+      const body = route === '/blog' ? '<a href="/posts/first-post">First</a>' : route === '/it/blog' ? '<a href="/posts/it/primo">Primo</a>' : '';
+      return { status: route === '/about' ? 500 : 200, body };
+    };
+
+    const results = await visitRoutes(get);
+
+    expect(visited).toEqual([...SMOKE_ROUTES, '/posts/first-post', '/posts/it/primo']);
+    expect(results.find((result) => result.path === '/about')).toEqual({ path: '/about', status: 500 });
+    expect(results.at(-1)).toEqual({ path: '/posts/it/primo', status: 200 });
+  });
+
+  it('visits only the fixed routes when the blog indexes link to no post', async () => {
+    const results = await visitRoutes(async () => ({ status: 200, body: '' }));
+    expect(results.map((result) => result.path)).toEqual(SMOKE_ROUTES);
+  });
+});
+
+describe('the Node version in the image', () => {
+  it('reads the major from the Dockerfile base image, with or without a registry prefix', () => {
+    expect(dockerfileNodeMajor('# comment\nFROM mirror.gcr.io/library/node:26-alpine AS base\nFROM base AS runtime\n')).toBe('26');
+    expect(dockerfileNodeMajor('FROM node:24.3.0-alpine\n')).toBe('24');
+    expect(dockerfileNodeMajor('FROM alpine:3.24\n')).toBeUndefined();
+  });
+
+  it('accepts a container on the major the Dockerfile asks for', () => {
+    expect(nodeVersionFailures('26', 'v26.14.0\n')).toEqual([]);
+  });
+
+  it('fails when the container runs another major, or none could be read', () => {
+    expect(nodeVersionFailures('26', 'v24.23.0\n')).toEqual(['the container runs Node v24.23.0, the Dockerfile asks for 26']);
+    expect(nodeVersionFailures('26', '')).toEqual(['the container runs Node unknown, the Dockerfile asks for 26']);
+    expect(nodeVersionFailures(undefined, 'v26.14.0')).toEqual(['the Dockerfile names no Node base image']);
   });
 });

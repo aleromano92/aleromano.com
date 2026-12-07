@@ -17,6 +17,14 @@ function pullRequestPathFilters(file: string): string[] {
   });
 }
 
+function nodeMajorsInWorkflows(): string[] {
+  return readdirSync(WORKFLOWS)
+    .filter((file) => /\.ya?ml$/.test(file))
+    .flatMap((file) =>
+      [...readFileSync(path.join(WORKFLOWS, file), 'utf8').matchAll(/node-version:\s*['"]?(\d+)/g)].map((match) => `${file}: ${match[1]}`),
+    );
+}
+
 function sourceFiles(dir: string, exts = ['.ts', '.astro']): string[] {
   const root = path.join(SRC, dir);
   let entries: string[];
@@ -172,6 +180,15 @@ describe('architectural fitness functions', () => {
       selfHostedJobRisks(readFileSync(path.join(WORKFLOWS, file), 'utf8')).map((risk) => `${file}: ${risk}`),
     );
     expect(risks).toEqual([]);
+  });
+
+  it('R8: every workflow runs the Node major the Dockerfile ships, so tests run on what production runs', () => {
+    const dockerfile = readFileSync(path.join(SRC, '..', 'Dockerfile'), 'utf8');
+    const shipped = /^FROM\s+\S*node:(\d+)/m.exec(dockerfile)?.[1];
+    expect(shipped, 'the Dockerfile must name a Node base image').toBeDefined();
+    const majors = nodeMajorsInWorkflows();
+    expect(majors.length).toBeGreaterThan(0);
+    expect(majors.filter((entry) => !entry.endsWith(`: ${shipped}`))).toEqual([]);
   });
 
   it('sanity: the rule scanners actually see source files', () => {
