@@ -65,3 +65,9 @@ opens a PR with a draft, and merging it is the approval.
   deterministic check rejects the commit if anything except `comment` and `commentIt`
   changed, or if a Pick has no Italian comment. Commits by `github-actions[bot]` (the
   draft and the polish itself) do not start the polish, so the workflow cannot loop.
+- **Only he puts links in comments.** A comment may link with Markdown (`[words](https://…)`,
+  HTTPS only); the card and the feed render it. The draft check rejects a drafted comment
+  with a link, and the polish check rejects a link whose URL he did not write, so a
+  prompt-injected candidate cannot plant one. The polish may turn a link he mistyped into
+  Markdown, and `commentIt` must link to the same pages (a page of this site in its Italian
+  version).

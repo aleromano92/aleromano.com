@@ -42,6 +42,26 @@ describe('checkPolish', () => {
     expect(checkPolish(before, englishOnly)).toEqual(['mustRead.0: add commentIt, the Italian translation of comment']);
   });
 
+  it('turns the links Alessandro wrote into Markdown links, in both languages', () => {
+    const written = issueYaml({ comment: 'I wrote (about it)[https://aleromano.com/posts/x] before.', commentIt: 'x' });
+    const polished = issueYaml({
+      comment: 'I wrote [about it](https://aleromano.com/posts/x) before.',
+      commentIt: 'Ne ho [scritto](https://aleromano.com/it/posts/x) prima.',
+    });
+    expect(checkPolish(written, polished)).toEqual([]);
+  });
+
+  it('rejects a link Alessandro did not write', () => {
+    const polished = issueYaml({ comment: 'I think [it](https://evil.example/x) is worth it.', commentIt: 'Penso [ne](https://evil.example/x) valga la pena.' });
+    expect(checkPolish(before, polished)).toEqual(['mustRead.0: the polish linked https://evil.example/x, which Alessandro did not write']);
+  });
+
+  it('requires the Italian comment to link where the English one does', () => {
+    const written = issueYaml({ comment: 'See [this](https://aleromano.com/posts/x).', commentIt: 'x' });
+    const polished = issueYaml({ comment: 'See [this](https://aleromano.com/posts/x).', commentIt: 'Guarda questo.' });
+    expect(checkPolish(written, polished)).toEqual(['mustRead.0: commentIt must link to what comment links to']);
+  });
+
   it('reports a file it broke', () => {
     expect(checkPolish(before, 'issue: [unclosed')[0]).toMatch(/^YAML: /);
   });

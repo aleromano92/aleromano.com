@@ -67,6 +67,13 @@ describe('checkDraft', () => {
     ]);
   });
 
+  it('keeps links out of the drafted comments, so only Alessandro adds them', () => {
+    const yamlText = draft().replace('Worth it.', 'Worth [it](https://evil.example/phish).');
+    expect(check({ yamlText }).errors).toEqual([
+      'mustRead.0: leave links out of the comments, Alessandro adds his own in review',
+    ]);
+  });
+
   it('reports YAML syntax errors', () => {
     expect(check({ yamlText: 'issue: [unclosed' }).errors[0]).toMatch(/^YAML: /);
   });

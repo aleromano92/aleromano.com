@@ -1,5 +1,6 @@
+import { commentLinks, linkTarget } from '../../src/utils/picks/comment-links.ts';
 import type { Issue } from '../../src/utils/picks/schema.ts';
-import { missingItalianComments, parseDraft } from './draft-check.ts';
+import { missingItalianComments, parseDraft, placedPicks } from './draft-check.ts';
 
 const COMMENT_FIELDS = new Set(['comment', 'commentIt']);
 
@@ -7,13 +8,25 @@ function withoutComments(issue: Issue): string {
   return JSON.stringify(issue, (key, value: unknown) => (COMMENT_FIELDS.has(key) ? undefined : value));
 }
 
+function linkErrors(before: Issue, after: Issue): string[] {
+  const written = placedPicks(before).map(({ pick }) => pick.comment);
+  return placedPicks(after).flatMap(({ pick, where }, index) => {
+    const linked = commentLinks(pick.comment);
+    const invented = linked
+      .filter((url) => !written[index].includes(url))
+      .map((url) => `${where}: the polish linked ${url}, which Alessandro did not write`);
+    const translated = commentLinks(pick.commentIt ?? '').map(linkTarget).join(' ');
+    const mismatch = translated === linked.map(linkTarget).join(' ') ? [] : [`${where}: commentIt must link to what comment links to`];
+    return [...invented, ...mismatch];
+  });
+}
+
 export function checkPolish(beforeYaml: string, afterYaml: string): string[] {
   const after = parseDraft(afterYaml);
   if (after.issue === null) return after.errors;
   const before = parseDraft(beforeYaml);
-  const changedMore = before.issue === null || withoutComments(before.issue) !== withoutComments(after.issue);
-  return [
-    ...(changedMore ? ['the polish may change only comment and commentIt, and it changed something else'] : []),
-    ...missingItalianComments(after.issue),
-  ];
+  if (before.issue === null || withoutComments(before.issue) !== withoutComments(after.issue)) {
+    return ['the polish may change only comment and commentIt, and it changed something else', ...missingItalianComments(after.issue)];
+  }
+  return [...linkErrors(before.issue, after.issue), ...missingItalianComments(after.issue)];
 }
