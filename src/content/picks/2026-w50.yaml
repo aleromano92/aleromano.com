@@ -7,66 +7,45 @@ mustRead:
     url: https://newsletter.pragmaticengineer.com/p/inside-ramps-ai-transformation
     source: "The Pragmatic Engineer"
     comment: >
-      A regulated company that built its own coding harness and invested in quality gates before going all-in on agents. The order of those decisions is what I would copy, and the build-vs-buy answer is the one I would challenge.
+      I felt a lot of confirmation bias reading this. I really like Ramp's approach and I think investing in deterministic quality gate so early was the key point here.
     commentIt: >
-      Un'azienda in un settore regolato che si è costruita il proprio coding harness e ha investito nei quality gate prima di andare all-in sugli agenti. L'ordine di quelle decisioni è ciò che copierei, mentre la risposta su build vs buy è quella che metterei in discussione.
+      CLAUDE RECREATE FROM ENGLISH
   - title: "Software engineering must learn from mathematics"
     url: https://leaddev.com/ai/software-engineering-must-learn-from-mathematics
     source: "LeadDev"
     comment: >
-      The bottleneck has moved from producing software to understanding it, and understanding debt builds up even when every test is green. Executable specifications and stated business invariants are the checks I would want in place first.
+      I start to see convergences on things I thought were needed in SOftware Engineering well before AI. Talking about Domain Driven Design and explicit state machines within software systems. If we can borrow from mathematics (which is Nature's language) the formal way to prove our software is working properly, i am all in!
     commentIt: >
-      Il collo di bottiglia si è spostato dal produrre software al capirlo, e il debito di comprensione cresce anche quando tutti i test sono verdi. Specifiche eseguibili e invarianti di business esplicite sono i controlli che vorrei avere per primi.
-  - title: "One engineer, 50 agents: Inside AWS's Kiro team"
-    url: https://leaddev.com/ai/one-engineer-50-agents-inside-awss-kiro-team
-    source: "LeadDev"
-    comment: >
-      With many agents per engineer, the work moves to upfront planning and to deciding which doors are one-way. I like that it tracks rollbacks and re-prompts instead of PR counts.
-    commentIt: >
-      Con tanti agenti per ogni ingegnere, il lavoro si sposta sulla pianificazione iniziale e sul capire quali decisioni sono irreversibili. Mi piace che si misurino rollback e re-prompt invece del numero di PR.
+      CLAUDE RECREATE FROM ENGLISH
   - title: "Thoughts on Ownership"
     url: https://registerspill.thorstenball.com/p/ownership
     source: "Thorsten Ball"
     via: "Software Lead Weekly"
     comment: >
-      A short and clear definition of ownership: from "we have a problem" to "we don't have to think about it again". With agents writing the code, this is the part of the job that stays with the engineer.
+      I am not new (speaking about ownership)[https://aleromano.com/posts/3-career-tips]. CLAUDE MAKE SURE IT IS A LINK. People overlook the power of someone saying "I'm on it". Say that and keep your promise and you'll keep growing as a profesionall and improve your career.
     commentIt: >
-      Una definizione breve e chiara di ownership: da "abbiamo un problema" a "non dobbiamo più pensarci". Con gli agenti che scrivono il codice, questa è la parte del lavoro che resta all'ingegnere.
-  - title: "You're measuring the wrong velocity"
-    url: https://leaddev.com/velocity/youre-measuring-the-wrong-velocity
-    source: "LeadDev"
-    comment: >
-      Deployment frequency and cycle time say how well we deliver, not whether we are building the right thing. Experiment velocity, the time from hypothesis to a decision backed by evidence, is a metric I would like to try.
-    commentIt: >
-      Deployment frequency e cycle time dicono quanto bene consegniamo, non se stiamo costruendo la cosa giusta. L'experiment velocity, il tempo dall'ipotesi a una decisione basata su evidenze, è una metrica che vorrei provare.
+      CLAUDE RECREATE FROM ENGLISH.
 niceToRead:
   - title: "Your AI speed has no direction"
     url: https://leaddev.com/technical-direction/your-ai-speed-has-no-direction
     source: "LeadDev"
     comment: >
-      Pull requests are up 75.5% while time on new capabilities is up 2%. Before claiming a gain from AI, I would ask where the saved hours actually went.
+      The fact we can go faster in a direction, does not mean it is the right one. I think no one could yet answer "What's the ROI of spending 1m in token?", still no one would like to work without AI. In a way i think this is part of the bubble: sooner or later we will realize more speed is not linearly related to more revenues.
     commentIt: >
-      Le pull request sono cresciute del 75,5% mentre il tempo dedicato a nuove capability solo del 2%. Prima di dichiarare un vantaggio dall'AI, chiederei dove sono finite davvero le ore risparmiate.
+      CLAUDE RECREATE FROM ENGLISH.
   - title: "The Man Who Keeps Over 20% of the Internet Running"
     url: https://review.firstround.com/dane-knecht-cloudflare/
     source: "First Round Review"
     via: "Software Lead Weekly"
     comment: >
-      A profile of Cloudflare's CTO, built around patience on strategy and impatience on execution. It is also a useful read on what changes for that style after two outages that took down a large part of the Internet.
+      I love to read about people who made an impressive career without being or acting like the norm would suggest. What a great story!
     commentIt: >
-      Il profilo del CTO di Cloudflare, costruito sulla pazienza nella strategia e sull'impazienza nell'esecuzione. È utile anche per capire cosa cambia per questo stile dopo due outage che hanno fermato una parte enorme di Internet.
-  - title: "How Ramp builds with AI"
-    url: https://newsletter.pragmaticengineer.com/p/how-ramp-builds-with-ai
-    source: "The Pragmatic Engineer"
-    comment: >
-      The podcast companion to the Ramp deepdive, with more on reviewer agents that debate the author agent, model upgrades and AI cost control. Worth it if the article leaves you wanting the operational details.
-    commentIt: >
-      Il podcast che accompagna l'approfondimento su Ramp, con più dettagli sugli agenti reviewer che discutono con l'agente autore, sugli upgrade dei modelli e sul controllo dei costi AI. Utile se l'articolo ti lascia la voglia di entrare nei dettagli operativi.
+      CLAUDE RECREATE FROM ENGLISH
 bonus:
   title: "What to Make of the NSA Advisory"
   url: https://words.filippo.io/nsa-advisory/
   source: "Filippo Valsorda"
   comment: >
-    A clear reading of the NSA advisory: 256-bit elliptic curves look weaker than we thought and the move to ML-KEM and ML-DSA needs to happen sooner. For us the first step is knowing where we use them, and whether we can update those systems.
+    Few people are able to summarize and give practical tips about something. Filippo definitely did it a good job here. By the way, I fear this joint announcement was the first and many will follow. I fear our security mechanism not only should be ready for post-quantum, but maybe it's time to re-think cybersecurity from scratch. CLAUDE PUT LINK TO MY COMMITS SAYING I HAVE ALREADY STARTED
   commentIt: >
-    Una lettura chiara dell'advisory della NSA: le curve ellittiche a 256 bit sembrano più deboli del previsto e il passaggio a ML-KEM e ML-DSA va anticipato. Per noi il primo passo è sapere dove le usiamo e se possiamo aggiornare quei sistemi.
+    CLAUDE RECREATE FROM ENGLISH
