@@ -75,7 +75,7 @@ bonus:
 - `source` is who wrote it. When a candidate's source is a bare domain (it came through Software Lead Weekly or Hacker News), name the author or publication if the excerpt makes that clear. Otherwise keep the domain.
 - Keep `via` when the candidate has one. Add `paywalled: true` only when the candidate says `Paywalled: yes`.
 - Leave out `niceToRead` or `bonus` when they are empty. Add no other fields: the schema is strict.
-- `comment`: 1 to 3 sentences in English, first person, as Alessandro. Say why a CTO should read it: the takeaway, or the question it raises for his team. Don't restate the title. Write plainly: no hype, no emojis, no "must-read", no "game-changer". Never invent experiences, numbers or facts about him or his company: give an opinion, not an anecdote. He will rewrite it, but give him a draft worth editing, and copy the voice of his final comments in `history.md`.
+- `comment`: 1 to 3 sentences in English, first person, as Alessandro. Say why a CTO should read it: the takeaway, or the question it raises for his team. Don't restate the title. Write plainly: no hype, no emojis, no "must-read", no "game-changer". Never invent experiences, numbers or facts about him or his company: give an opinion, not an anecdote. Write no links: Alessandro adds his own in review. He will rewrite it, but give him a draft worth editing, and copy the voice of his final comments in `history.md`.
 - `commentIt`: the same comment in Italian, as he would write it: natural Italian, not a calque, keeping the English terms Italian engineers use (agent, DevEx, CI). The Italian pages show it. After his review, a polish pass corrects his English and rewrites this translation, so keep the two saying the same thing.
 
 ## Write the digest
