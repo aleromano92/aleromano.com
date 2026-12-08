@@ -1,0 +1,51 @@
+issue: 2
+from: 2026-12-01
+to: 2026-12-07
+pubDate: 2026-12-08
+mustRead:
+  - title: "Inside Ramp's AI Transformation"
+    url: https://newsletter.pragmaticengineer.com/p/inside-ramps-ai-transformation
+    source: "The Pragmatic Engineer"
+    comment: >
+      I felt a lot of confirmation bias reading this. I really like Ramp's approach, and I think investing in deterministic quality gates so early was the key point here.
+    commentIt: >
+      Leggendo questo articolo ho sentito un sacco di confirmation bias. Mi piace molto l'approccio di Ramp e penso che investire così presto in quality gate deterministici sia stato il punto chiave.
+  - title: "Software engineering must learn from mathematics"
+    url: https://leaddev.com/ai/software-engineering-must-learn-from-mathematics
+    source: "LeadDev"
+    comment: >
+      I am starting to see convergence on things I thought were needed in Software Engineering well before AI. I am talking about Domain Driven Design and explicit state machines within software systems. If we can borrow from mathematics (which is Nature's language) the formal way to prove that our software is working properly, I am all in!
+    commentIt: >
+      Comincio a vedere una convergenza su cose che secondo me servivano nel Software Engineering già molto prima dell'AI. Parlo di Domain Driven Design e di state machine esplicite all'interno dei sistemi software. Se possiamo prendere in prestito dalla matematica (che è il linguaggio della Natura) il modo formale per dimostrare che il nostro software funziona correttamente, ci sto!
+  - title: "Thoughts on Ownership"
+    url: https://registerspill.thorstenball.com/p/ownership
+    source: "Thorsten Ball"
+    via: "Software Lead Weekly"
+    comment: >
+      I am not new to [speaking about ownership](https://aleromano.com/posts/3-career-tips). People overlook the power of someone saying "I'm on it". Say that and keep your promise, and you'll keep growing as a professional and improve your career.
+    commentIt: >
+      Non è la prima volta che [parlo di ownership](https://aleromano.com/it/posts/3-career-tips). Le persone sottovalutano il potere di qualcuno che dice "ci penso io". Dillo e mantieni la promessa, e continuerai a crescere come professionista e a migliorare la tua carriera.
+niceToRead:
+  - title: "Your AI speed has no direction"
+    url: https://leaddev.com/technical-direction/your-ai-speed-has-no-direction
+    source: "LeadDev"
+    comment: >
+      The fact that we can go faster in a direction does not mean it is the right one. I think no one can yet answer "What's the ROI of spending $1M on tokens?", yet no one would like to work without AI. In a way, I think this is part of the bubble: sooner or later we will realize that more speed is not linearly related to more revenue.
+    commentIt: >
+      Il fatto che possiamo andare più veloci in una direzione non significa che sia quella giusta. Penso che nessuno sappia ancora rispondere a "Qual è il ROI di spendere 1 milione in token?", eppure nessuno vorrebbe lavorare senza AI. In un certo senso penso che questo faccia parte della bolla: prima o poi capiremo che più velocità non è linearmente legata a più ricavi.
+  - title: "The Man Who Keeps Over 20% of the Internet Running"
+    url: https://review.firstround.com/dane-knecht-cloudflare/
+    source: "First Round Review"
+    via: "Software Lead Weekly"
+    comment: >
+      I love reading about people who built an impressive career without being or acting the way the norm would suggest. What a great story!
+    commentIt: >
+      Adoro leggere di persone che hanno costruito una carriera notevole senza essere o comportarsi come suggerirebbe la norma. Che bella storia!
+bonus:
+  title: "What to Make of the NSA Advisory"
+  url: https://words.filippo.io/nsa-advisory/
+  source: "Filippo Valsorda"
+  comment: >
+    Few people are able to summarize something and give practical tips about it. Filippo definitely did a good job here. By the way, I fear this joint announcement is the first of many. Being ready for post-quantum may not be enough for our security mechanisms: maybe it's time to rethink cybersecurity from scratch. I have [already started with this site](https://github.com/aleromano92/aleromano.com/pull/225).
+  commentIt: >
+    Poche persone sanno riassumere un argomento e dare consigli pratici a riguardo. Filippo qui ha fatto davvero un ottimo lavoro. A proposito, temo che questo annuncio congiunto sia il primo di molti. Essere pronti per il post-quantum potrebbe non bastare ai nostri meccanismi di sicurezza: forse è il momento di ripensare la cybersecurity da zero. Io [ho già iniziato con questo sito](https://github.com/aleromano92/aleromano.com/pull/225).
