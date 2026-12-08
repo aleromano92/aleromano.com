@@ -22,15 +22,15 @@ mustRead:
     source: "Thorsten Ball"
     via: "Software Lead Weekly"
     comment: >
-      I am not new to speaking about ownership (https://aleromano.com/posts/3-career-tips). CLAUDE MAKE SURE IT IS A LINK. People overlook the power of someone saying "I'm on it". Say that and keep your promise, and you'll keep growing as a professional and improve your career.
+      I am not new to [speaking about ownership](https://aleromano.com/posts/3-career-tips). People overlook the power of someone saying "I'm on it". Say that and keep your promise, and you'll keep growing as a professional and improve your career.
     commentIt: >
-      Non è la prima volta che parlo di ownership (https://aleromano.com/posts/3-career-tips). Le persone sottovalutano il potere di qualcuno che dice "ci penso io". Dillo e mantieni la promessa, e continuerai a crescere come professionista e a migliorare la tua carriera.
+      Non è la prima volta che [parlo di ownership](https://aleromano.com/it/posts/3-career-tips). Le persone sottovalutano il potere di qualcuno che dice "ci penso io". Dillo e mantieni la promessa, e continuerai a crescere come professionista e a migliorare la tua carriera.
 niceToRead:
   - title: "Your AI speed has no direction"
     url: https://leaddev.com/technical-direction/your-ai-speed-has-no-direction
     source: "LeadDev"
     comment: >
-      The fact that we can go faster in a direction does not mean it is the right one. I think no one can yet answer "What's the ROI of spending 1m on tokens?", yet no one would like to work without AI. In a way, I think this is part of the bubble: sooner or later we will realize that more speed is not linearly related to more revenue.
+      The fact that we can go faster in a direction does not mean it is the right one. I think no one can yet answer "What's the ROI of spending $1M on tokens?", yet no one would like to work without AI. In a way, I think this is part of the bubble: sooner or later we will realize that more speed is not linearly related to more revenue.
     commentIt: >
       Il fatto che possiamo andare più veloci in una direzione non significa che sia quella giusta. Penso che nessuno sappia ancora rispondere a "Qual è il ROI di spendere 1 milione in token?", eppure nessuno vorrebbe lavorare senza AI. In un certo senso penso che questo faccia parte della bolla: prima o poi capiremo che più velocità non è linearmente legata a più ricavi.
   - title: "The Man Who Keeps Over 20% of the Internet Running"
@@ -38,14 +38,14 @@ niceToRead:
     source: "First Round Review"
     via: "Software Lead Weekly"
     comment: >
-      I love to read about people who made an impressive career without being or acting like the norm would suggest. What a great story!
+      I love reading about people who built an impressive career without being or acting the way the norm would suggest. What a great story!
     commentIt: >
-      Adoro leggere di persone che hanno fatto una carriera notevole senza essere o comportarsi come suggerirebbe la norma. Che bella storia!
+      Adoro leggere di persone che hanno costruito una carriera notevole senza essere o comportarsi come suggerirebbe la norma. Che bella storia!
 bonus:
   title: "What to Make of the NSA Advisory"
   url: https://words.filippo.io/nsa-advisory/
   source: "Filippo Valsorda"
   comment: >
-    Few people are able to summarize something and give practical tips about it. Filippo definitely did a good job here. By the way, I fear this joint announcement was the first and many will follow. I fear our security mechanisms should not only be ready for post-quantum, but that maybe it's time to re-think cybersecurity from scratch. CLAUDE PUT LINK TO MY COMMITS SAYING I HAVE ALREADY STARTED
+    Few people are able to summarize something and give practical tips about it. Filippo definitely did a good job here. By the way, I fear this joint announcement is the first of many. Being ready for post-quantum may not be enough for our security mechanisms: maybe it's time to rethink cybersecurity from scratch. I have [already started with this site](https://github.com/aleromano92/aleromano.com/pull/225).
   commentIt: >
-    Poche persone sanno riassumere un argomento e dare consigli pratici a riguardo. Filippo qui ha fatto davvero un ottimo lavoro. A proposito, temo che questo annuncio congiunto sia stato il primo e che ne seguiranno molti altri. Temo che i nostri meccanismi di sicurezza non debbano essere solo pronti per il post-quantum, ma che forse sia il momento di ripensare la cybersecurity da zero.
+    Poche persone sanno riassumere un argomento e dare consigli pratici a riguardo. Filippo qui ha fatto davvero un ottimo lavoro. A proposito, temo che questo annuncio congiunto sia il primo di molti. Essere pronti per il post-quantum potrebbe non bastare ai nostri meccanismi di sicurezza: forse è il momento di ripensare la cybersecurity da zero. Io [ho già iniziato con questo sito](https://github.com/aleromano92/aleromano.com/pull/225).
