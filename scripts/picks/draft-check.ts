@@ -91,10 +91,24 @@ export function missingItalianComments(issue: Issue): string[] {
     .map(({ where }) => `${where}: add commentIt, the Italian translation of comment`);
 }
 
-function draftedLinkErrors(issue: Issue): string[] {
+const INSTRUCTION = /\bCLAUDE\s+[A-Z]/;
+
+export function bothComments(pick: Pick): string {
+  return `${pick.comment} ${pick.commentIt ?? ''}`;
+}
+
+export function picksWithInstructions(issue: Issue): string[] {
   return placedPicks(issue)
-    .filter(({ pick }) => commentLinks(`${pick.comment} ${pick.commentIt ?? ''}`).length > 0)
+    .filter(({ pick }) => INSTRUCTION.test(bothComments(pick)))
+    .map(({ where }) => where);
+}
+
+function draftedCommentErrors(issue: Issue): string[] {
+  const links = placedPicks(issue)
+    .filter(({ pick }) => commentLinks(bothComments(pick)).length > 0)
     .map(({ where }) => `${where}: leave links out of the comments, Alessandro adds his own in review`);
+  const instructions = picksWithInstructions(issue).map((where) => `${where}: CLAUDE instructions are Alessandro's, leave them out`);
+  return [...links, ...instructions];
 }
 
 function prBodyErrors(prBody: string, candidates: readonly Candidate[]): string[] {
@@ -124,7 +138,7 @@ export function checkDraft({ yamlText, prBody, run, candidates }: DraftCheckInpu
       ...runMismatches(issue, run),
       ...linkErrors(issue, byUrl),
       ...missingItalianComments(issue),
-      ...draftedLinkErrors(issue),
+      ...draftedCommentErrors(issue),
       ...prBodyErrors(prBody, candidates),
       ...secrets,
     ],

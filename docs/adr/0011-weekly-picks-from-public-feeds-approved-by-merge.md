@@ -71,3 +71,7 @@ opens a PR with a draft, and merging it is the approval.
   prompt-injected candidate cannot plant one. The polish may turn a link he mistyped into
   Markdown, and `commentIt` must link to the same pages (a page of this site in its Italian
   version).
+- **He steers the polish with `CLAUDE` instructions.** `CLAUDE` followed by capitals inside a
+  comment (`CLAUDE TRANSLATE AGAIN IN ENGLISH`) is an instruction for the polish, which
+  carries it out and deletes it. The polish check rejects an instruction left in place, and
+  the draft check rejects one in a draft, so only he gives them.

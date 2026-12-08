@@ -1,6 +1,6 @@
 import { commentLinks, linkTarget } from '../../src/utils/picks/comment-links.ts';
 import type { Issue } from '../../src/utils/picks/schema.ts';
-import { missingItalianComments, parseDraft, placedPicks } from './draft-check.ts';
+import { bothComments, missingItalianComments, parseDraft, picksWithInstructions, placedPicks } from './draft-check.ts';
 
 const COMMENT_FIELDS = new Set(['comment', 'commentIt']);
 
@@ -9,7 +9,7 @@ function withoutComments(issue: Issue): string {
 }
 
 function linkErrors(before: Issue, after: Issue): string[] {
-  const written = placedPicks(before).map(({ pick }) => pick.comment);
+  const written = placedPicks(before).map(({ pick }) => bothComments(pick));
   return placedPicks(after).flatMap(({ pick, where }, index) => {
     const linked = commentLinks(pick.comment);
     const invented = linked
@@ -28,5 +28,6 @@ export function checkPolish(beforeYaml: string, afterYaml: string): string[] {
   if (before.issue === null || withoutComments(before.issue) !== withoutComments(after.issue)) {
     return ['the polish may change only comment and commentIt, and it changed something else', ...missingItalianComments(after.issue)];
   }
-  return [...linkErrors(before.issue, after.issue), ...missingItalianComments(after.issue)];
+  const leftover = picksWithInstructions(after.issue).map((where) => `${where}: carry out the CLAUDE instruction and delete it`);
+  return [...leftover, ...linkErrors(before.issue, after.issue), ...missingItalianComments(after.issue)];
 }

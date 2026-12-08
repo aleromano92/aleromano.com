@@ -62,6 +62,17 @@ describe('checkPolish', () => {
     expect(checkPolish(written, polished)).toEqual(['mustRead.0: commentIt must link to what comment links to']);
   });
 
+  it('accepts English rewritten from the Italian, with the instruction carried out', () => {
+    const written = issueYaml({ comment: 'Old English.', commentIt: 'Ne vale [la pena](https://x.dev/a). CLAUDE TRANSLATE AGAIN IN ENGLISH' });
+    const polished = issueYaml({ comment: 'It is [worth it](https://x.dev/a).', commentIt: 'Ne vale [la pena](https://x.dev/a).' });
+    expect(checkPolish(written, polished)).toEqual([]);
+  });
+
+  it('rejects a CLAUDE instruction left in place', () => {
+    const polished = issueYaml({ comment: 'Worth it. CLAUDE MAKE IT A LINK', commentIt: 'Ne vale la pena.' });
+    expect(checkPolish(before, polished)).toEqual(['mustRead.0: carry out the CLAUDE instruction and delete it']);
+  });
+
   it('reports a file it broke', () => {
     expect(checkPolish(before, 'issue: [unclosed')[0]).toMatch(/^YAML: /);
   });
