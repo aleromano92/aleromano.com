@@ -1,6 +1,7 @@
 import { parse } from 'yaml';
+import { commentLinks } from '../../src/utils/picks/comment-links.ts';
 import { issueSchema } from '../../src/utils/picks/schema.ts';
-import type { Issue } from '../../src/utils/picks/schema.ts';
+import type { Issue, Pick } from '../../src/utils/picks/schema.ts';
 import { picksByTier } from '../../src/utils/picks/tiers.ts';
 import type { Tier } from '../../src/utils/picks/tiers.ts';
 import { canonicalizeUrl } from './canonical-url.ts';
@@ -78,13 +79,36 @@ function linkErrors(issue: Issue, byUrl: ReadonlyMap<string, Candidate>): string
   return errors;
 }
 
-export function missingItalianComments(issue: Issue): string[] {
+export function placedPicks(issue: Issue): Array<{ pick: Pick; where: string }> {
   return picksByTier(issue).flatMap(({ tier, picks }) =>
-    picks
-      .map((pick, index) => ({ pick, where: tier === 'bonus' ? tier : `${tier}.${index}` }))
-      .filter(({ pick }) => pick.commentIt === undefined)
-      .map(({ where }) => `${where}: add commentIt, the Italian translation of comment`),
+    picks.map((pick, index) => ({ pick, where: tier === 'bonus' ? tier : `${tier}.${index}` })),
   );
+}
+
+export function missingItalianComments(issue: Issue): string[] {
+  return placedPicks(issue)
+    .filter(({ pick }) => pick.commentIt === undefined)
+    .map(({ where }) => `${where}: add commentIt, the Italian translation of comment`);
+}
+
+const INSTRUCTION = /\bCLAUDE\s+[A-Z]/;
+
+export function bothComments(pick: Pick): string {
+  return `${pick.comment} ${pick.commentIt ?? ''}`;
+}
+
+export function picksWithInstructions(issue: Issue): string[] {
+  return placedPicks(issue)
+    .filter(({ pick }) => INSTRUCTION.test(bothComments(pick)))
+    .map(({ where }) => where);
+}
+
+function draftedCommentErrors(issue: Issue): string[] {
+  const links = placedPicks(issue)
+    .filter(({ pick }) => commentLinks(bothComments(pick)).length > 0)
+    .map(({ where }) => `${where}: leave links out of the comments, Alessandro adds his own in review`);
+  const instructions = picksWithInstructions(issue).map((where) => `${where}: CLAUDE instructions are Alessandro's, leave them out`);
+  return [...links, ...instructions];
 }
 
 function prBodyErrors(prBody: string, candidates: readonly Candidate[]): string[] {
@@ -114,6 +138,7 @@ export function checkDraft({ yamlText, prBody, run, candidates }: DraftCheckInpu
       ...runMismatches(issue, run),
       ...linkErrors(issue, byUrl),
       ...missingItalianComments(issue),
+      ...draftedCommentErrors(issue),
       ...prBodyErrors(prBody, candidates),
       ...secrets,
     ],

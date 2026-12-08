@@ -30,6 +30,14 @@ describe('issueFeedContent', () => {
     expect(html).not.toContain('<now>');
   });
 
+  it('links what the comment links to, escaped like the rest', () => {
+    const linked = issueFeedContent(
+      { ...issue, mustRead: [{ ...issue.mustRead[0], comment: 'See [my <post>](https://aleromano.com/posts/a?b=1&c=2).' }] },
+      'en',
+    );
+    expect(linked).toContain('<p>See <a href="https://aleromano.com/posts/a?b=1&amp;c=2">my &lt;post&gt;</a>.</p>');
+  });
+
   it('credits the source, the aggregator and flags paywalls', () => {
     expect(html).toContain('Example · via Software Lead Weekly · Paywalled');
   });

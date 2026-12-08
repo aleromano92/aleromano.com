@@ -1,6 +1,7 @@
 ---
 import type { SupportedLanguage } from '../../types/i18n';
 import type { Pick } from '../../utils/picks/schema';
+import { commentSegments } from '../../utils/picks/comment-links';
 import { pickComment, pickCredits } from '../../utils/picks/issues';
 import { getPicksTranslations } from '../../utils/picks/translations';
 
@@ -13,12 +14,15 @@ const { pick, language } = Astro.props;
 
 const t = getPicksTranslations(language);
 const comment = pickComment(pick, language);
+const segments = commentSegments(comment.text);
 ---
 
 <li class="pick">
   <a class="pick-title" href={pick.url} target="_blank" rel="noopener noreferrer">{pick.title}</a>
   <p class="pick-credits">{pickCredits(pick, t)}</p>
-  <p class="pick-comment" lang={comment.lang}>{comment.text}</p>
+  <p class="pick-comment" lang={comment.lang}>
+    {segments.map(({ text, href }) => (href === undefined ? text : <a href={href} target="_blank" rel="noopener noreferrer">{text}</a>))}
+  </p>
 </li>
 
 <style>
@@ -47,6 +51,16 @@ const comment = pickComment(pick, language);
     margin-top: 0.25rem;
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+  }
+
+  .pick-comment a {
+    color: inherit;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 0.2em;
+  }
+
+  .pick-comment a:hover {
+    color: var(--color-accent);
   }
 
   .pick-comment {
