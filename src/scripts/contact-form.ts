@@ -19,22 +19,6 @@ export function getReasonView(reason: string): ReasonView {
     };
 }
 
-function escapeHtml(text: string): string {
-    return text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-
-export function linkifyUrls(text: string): string {
-    return escapeHtml(text).replace(
-        /https?:\/\/[^\s)]+/g,
-        (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`
-    );
-}
-
 export function buildSubmissionPayload(
     formData: Record<string, FormDataEntryValue>
 ): Record<string, FormDataEntryValue> {

@@ -1,10 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { http, HttpResponse } from 'msw';
-import { server } from '../../mocks/server';
+import { server } from '../mocks/server';
 import {
     MESSAGE_REASONS,
     getReasonView,
-    linkifyUrls,
     buildSubmissionPayload,
     parseReasonPreselection,
     submitContactForm,
@@ -48,30 +47,6 @@ describe('getReasonView', () => {
         const view = getReasonView('not-a-real-reason');
         expect(view.enableForm).toBe(false);
         expect(view.showForm).toBe(true);
-    });
-});
-
-describe('linkifyUrls', () => {
-    it('turns bare URLs into safe external links', () => {
-        expect(linkifyUrls('See https://example.com/profile for details')).toBe(
-            'See <a href="https://example.com/profile" target="_blank" rel="noopener noreferrer">https://example.com/profile</a> for details'
-        );
-    });
-
-    it('leaves text without URLs untouched', () => {
-        expect(linkifyUrls('Just tell me why.')).toBe('Just tell me why.');
-    });
-
-    it('does not swallow a closing parenthesis wrapping the URL', () => {
-        const html = linkifyUrls('my profile (https://example.com/p).');
-        expect(html).toContain('href="https://example.com/p"');
-        expect(html).toContain('</a>).');
-    });
-
-    it('escapes HTML so translations can never inject markup', () => {
-        expect(linkifyUrls('<script>alert("x")</script> & <b>bold</b>')).toBe(
-            '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &lt;b&gt;bold&lt;/b&gt;'
-        );
     });
 });
 

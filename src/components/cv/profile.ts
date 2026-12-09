@@ -53,7 +53,7 @@ export const profile = {
     { year: 2018, event: 'Devoxx (Lugano)' },
   ] satisfies Talk[],
   links: [
-    { label: 'LinkedIn', href: 'https://linkedin.com/in/alessandroromano92' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/alessandroromano92' },
     { label: 'GitHub', href: 'https://github.com/aleromano92' },
   ],
   website: 'https://aleromano.com',
@@ -66,6 +66,6 @@ export const profile = {
   },
 };
 
-export function withoutProtocol(address: string): string {
-  return address.replace(/^https?:\/\//, '');
+export function printedAddress(address: string): string {
+  return address.replace(/^https?:\/\/(www\.)?/, '');
 }

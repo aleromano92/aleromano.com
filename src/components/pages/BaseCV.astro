@@ -8,7 +8,7 @@ import type { SupportedLanguage } from '../../types/i18n';
 import { newestRoleFirst, rolePeriod } from '../../utils/cv';
 import { formatPeriod } from '../../utils/dates';
 import { getLocalizedPathname } from '../../utils/i18n';
-import { profile, withoutProtocol } from '../cv/profile';
+import { printedAddress, profile } from '../cv/profile';
 import { cvStrings } from '../cv/strings';
 
 interface Props {
@@ -57,7 +57,7 @@ const printed = [profile.website, ...profile.links.map((link) => link.href), `${
         }
       </div>
       <ul class="cv-contact" aria-label={t.contactLabel}>
-        {printed.map((address) => <li>{withoutProtocol(address)}</li>)}
+        {printed.map((address) => <li>{printedAddress(address)}</li>)}
       </ul>
     </div>
   </header>

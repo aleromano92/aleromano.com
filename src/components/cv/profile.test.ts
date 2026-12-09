@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatPeriod } from '../../utils/dates';
-import { profile, withoutProtocol } from './profile';
+import { printedAddress, profile } from './profile';
 import { cvStrings } from './strings';
 
 describe('the CV profile', () => {
@@ -17,10 +17,12 @@ describe('the CV profile', () => {
     expect(years).toEqual([...years].sort((a, b) => b - a));
   });
 
-  it('prints an address without its protocol', () => {
-    expect(withoutProtocol('https://aleromano.com')).toBe('aleromano.com');
-    expect(withoutProtocol('http://example.com/a')).toBe('example.com/a');
-    expect(withoutProtocol('aleromano.com/https://')).toBe('aleromano.com/https://');
+  it('prints an address without its protocol and without www', () => {
+    expect(printedAddress('https://aleromano.com')).toBe('aleromano.com');
+    expect(printedAddress('http://example.com/a')).toBe('example.com/a');
+    expect(printedAddress('https://www.linkedin.com/in/someone')).toBe('linkedin.com/in/someone');
+    expect(printedAddress('aleromano.com/https://www.')).toBe('aleromano.com/https://www.');
+    expect(printedAddress('https://wwwx.example.com')).toBe('wwwx.example.com');
   });
 });
 
