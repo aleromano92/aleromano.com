@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { between, canvasScale, clamp, pick, rgba, shedLoad } from './canvas';
+import { describe, expect, it, vi } from 'vitest';
+import { afterFirstPaint, between, canvasScale, clamp, pick, rgba, shedLoad } from './canvas';
 
 describe('clamp', () => {
   it('keeps a value inside its range', () => {
@@ -62,5 +62,27 @@ describe('shedLoad', () => {
     const guard = shedLoad({ load: 0.03, count: 90 }, 0.04, 90);
     expect(guard.count).toBe(90);
     expect(guard.load).toBeGreaterThan(0.024);
+  });
+});
+
+describe('afterFirstPaint', () => {
+  it('starts the work in a task of its own after the next frame, so that frame is painted first', () => {
+    const frames: (() => void)[] = [];
+    const tasks: { run: () => void; delay: number }[] = [];
+    const start = vi.fn();
+
+    afterFirstPaint(start, {
+      requestAnimationFrame: (callback) => frames.push(callback),
+      setTimeout: (run, delay) => tasks.push({ run, delay }),
+    });
+    expect(frames).toHaveLength(1);
+    expect(tasks).toHaveLength(0);
+
+    frames[0]();
+    expect(start).not.toHaveBeenCalled();
+    expect(tasks.map((task) => task.delay)).toEqual([0]);
+
+    tasks[0].run();
+    expect(start).toHaveBeenCalledTimes(1);
   });
 });

@@ -52,3 +52,12 @@ export function shedLoad(guard: LoadGuard, frameSeconds: number, floor: number):
 }
 
 export const CALM_LOAD = CALM_FRAME;
+
+export interface PaintClock {
+  requestAnimationFrame(callback: () => void): unknown;
+  setTimeout(callback: () => void, delay: number): unknown;
+}
+
+export function afterFirstPaint(start: () => void, clock: PaintClock = window): void {
+  clock.requestAnimationFrame(() => clock.setTimeout(start, 0));
+}

@@ -19,6 +19,7 @@
 }
 
 .hero-ring {
+  display: none;
   position: absolute;
   left: calc(var(--hz-cx) - var(--hz-r));
   top: calc(var(--hz-cy) - var(--hz-r));
@@ -30,8 +31,14 @@
   box-shadow: var(--halo-ring);
 }
 
-.hero[data-live] .hero-ring {
-  display: none;
+.hero[data-flat] .hero-ring {
+  display: block;
+}
+
+@media (scripting: none) {
+  .hero-ring {
+    display: block;
+  }
 }
 
 .hero-stars {
@@ -180,7 +187,7 @@
   }
 
   .hero-ring,
-  .hero-band {
+  .hero[data-live] .hero-band {
     animation: ignite var(--dur-ignite) var(--ease) backwards;
   }
 
@@ -192,7 +199,7 @@
 
   @keyframes portrait-in {
     from {
-      opacity: 0;
+      opacity: 0.01;
       translate: 0 2.5rem;
     }
   }

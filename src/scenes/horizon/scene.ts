@@ -51,7 +51,10 @@ function measure(surface: Surfaces): { layout: HorizonLayout; bandScale: number 
 
 export function mountHorizon(hero: HTMLElement): void {
   const surface = surfaces(hero);
-  if (!surface) return;
+  if (!surface) {
+    hero.setAttribute('data-flat', '');
+    return;
+  }
   const random = Math.random;
   let layout: HorizonLayout;
   let tones: HorizonTones;
@@ -99,7 +102,7 @@ export function mountHorizon(hero: HTMLElement): void {
   };
 
   rebuild();
-  void document.fonts?.ready.then(rebuild);
+  if (document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(rebuild);
   window.addEventListener('resize', rebuild);
   document.addEventListener('visibilitychange', start);
   motion().subscribe(start);

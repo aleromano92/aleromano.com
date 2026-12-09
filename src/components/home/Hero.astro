@@ -51,8 +51,9 @@ const [first, second, third] = t.title;
 </section>
 
 <script>
+  import { afterFirstPaint } from '../../scenes/canvas';
   import { mountHorizon } from '../../scenes/horizon/scene';
 
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  if (hero) mountHorizon(hero);
+  if (hero) afterFirstPaint(() => mountHorizon(hero));
 </script>

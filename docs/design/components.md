@@ -267,10 +267,12 @@ talk" (link). The cut-out portrait stands on the right, on the Horizon.
 
 - The portrait is `reference/assets/portrait-cutout.webp`, loaded with `fetchpriority="high"`
   and explicit dimensions, with alt text "Alessandro Romano, smiling, arms crossed". It never
-  reacts to the pointer.
-- The Horizon is described in [Motion](#the-horizon). Without script, or before it runs, a CSS
-  ring (`.hero-ring`) draws a static band in the same place; the canvas replaces it
-  (`data-live`).
+  reacts to the pointer. Its fade starts at 1% opacity, not at 0: a browser times the largest
+  paint of an element that starts fully transparent at the end of its fade, 1.4 seconds late.
+- The Horizon is described in [Motion](#the-horizon). It starts right after the first paint,
+  so the text and the portrait never wait for it, and its band fades in from that moment
+  (`data-live`). Without script, or where a canvas cannot be drawn (`data-flat`), a CSS ring
+  (`.hero-ring`) draws a static band in the same place.
 - The hero follows the Theme: light ground in the light Theme, Stage in the dark Theme. The
   band of light is equally bright in both.
 - At `58rem` the text comes first and the portrait is centred below it, 25.5rem high.
