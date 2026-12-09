@@ -1,0 +1,132 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import portrait from '../../assets/portrait-head.jpg';
+import Button from '../ui/Button.astro';
+import TextLink from '../ui/TextLink.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { newestRoleFirst, rolePeriod } from '../../utils/cv';
+import { formatPeriod } from '../../utils/dates';
+import { getLocalizedPathname } from '../../utils/i18n';
+import { profile, withoutProtocol } from '../cv/profile';
+import { cvStrings } from '../cv/strings';
+
+interface Props {
+  language: SupportedLanguage;
+}
+
+const DOCUMENT_LANGUAGE: SupportedLanguage = 'en';
+const { language } = Astro.props;
+const t = cvStrings(language);
+const contact = `${getLocalizedPathname('/contact', language)}?reason=job`;
+const roles = await Promise.all(
+  newestRoleFirst(await getCollection('cv')).map(async (entry) => ({
+    ...entry.data,
+    Content: (await render(entry)).Content,
+  })),
+);
+const printed = [profile.website, ...profile.links.map((link) => link.href), `${profile.website}/contact`];
+---
+
+<article class="cv wrap" lang={DOCUMENT_LANGUAGE}>
+  <header class="cv-head">
+    <Image
+      class="cv-photo"
+      src={portrait}
+      alt={profile.name}
+      width={352}
+      height={469}
+      densities={[1, 2]}
+      quality="high"
+      loading="eager"
+    />
+    <div>
+      <p class="eyebrow" lang={language}>{t.eyebrow}</p>
+      <h1>{profile.name}</h1>
+      <p class="cv-tag">{profile.tagline}</p>
+      <p class="cv-facts">{profile.facts.map((fact) => <span>{fact}</span>)}</p>
+      <div class="actions" lang={language}>
+        <Button data-print>{t.download}</Button>
+        <Button href={contact} variant="secondary">{t.write}</Button>
+        {
+          profile.links.map((link) => (
+            <TextLink href={link.href} tap external>
+              {link.label}
+            </TextLink>
+          ))
+        }
+      </div>
+      <ul class="cv-contact" aria-label={t.contactLabel}>
+        {printed.map((address) => <li>{withoutProtocol(address)}</li>)}
+      </ul>
+    </div>
+  </header>
+  <div class="cv-grid">
+    <div class="cv-main">
+      <section aria-labelledby="cv-summary">
+        <h2 id="cv-summary">{profile.sections.summary}</h2>
+        <div class="prose"><p>{profile.summary.join(' ')}</p></div>
+      </section>
+      <section aria-labelledby="cv-work">
+        <h2 id="cv-work">{profile.sections.work}</h2>
+        <ul class="jobs">
+          {
+            roles.map((role) => (
+              <li class="job">
+                <div class="job-when">
+                  <p class="label">{formatPeriod(rolePeriod(role), DOCUMENT_LANGUAGE)}</p>
+                  <p class="job-place">{role.place}</p>
+                </div>
+                <div class="job-body">
+                  <h3>{role.role}</h3>
+                  <role.Content />
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+    <aside class="cv-side" data-tall-sticky>
+      <section aria-labelledby="cv-skills">
+        <h2 id="cv-skills">{profile.sections.skills}</h2>
+        <ul>
+          {profile.skills.map((skill) => <li>{skill}</li>)}
+        </ul>
+      </section>
+      <section aria-labelledby="cv-education">
+        <h2 id="cv-education">{profile.sections.education}</h2>
+        <ul>
+          {
+            profile.education.map((study) => (
+              <li>
+                <strong>{study.degree}</strong>, {study.field}
+                <span class="why">
+                  {study.school} · {formatPeriod(study.period, DOCUMENT_LANGUAGE)}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+      <section aria-labelledby="cv-talks">
+        <h2 id="cv-talks">{profile.sections.talks}</h2>
+        <ul>
+          {
+            profile.talks.map((talk) => (
+              <li>
+                <strong>{talk.year}</strong> - {talk.event}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </aside>
+  </div>
+</article>
+
+<script>
+  import { initCv } from '../../scripts/cv';
+
+  initCv();
+</script>

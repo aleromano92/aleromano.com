@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { LANGUAGES } from './types/i18n';
+import { roleSchema } from './utils/cv';
 import { issueSchema } from './utils/picks/schema';
 import { deckSchema, listDecks } from './utils/decks.ts';
 
@@ -38,8 +39,14 @@ const picksCollection = defineCollection({
   schema: issueSchema,
 });
 
+const cvCollection = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/cv' }),
+  schema: roleSchema,
+});
+
 export const collections = {
   'blog': blogCollection,
   'presentations': presentationsCollection,
   'picks': picksCollection,
+  'cv': cvCollection,
 }; 

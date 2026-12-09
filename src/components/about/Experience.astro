@@ -2,7 +2,6 @@
 import Button from '../ui/Button.astro';
 import type { SupportedLanguage } from '../../types/i18n';
 import { formatPeriod } from '../../utils/dates';
-import { getLocalizedPathname } from '../../utils/i18n';
 import { relevantJobs, type Company } from './experience';
 import { aboutStrings } from './strings';
 
@@ -72,7 +71,7 @@ const t = aboutStrings(language);
     }
   </ul>
   <div class="actions">
-    <Button href={getLocalizedPathname('/aleromano-cv', language)} arrow>{t.viewCv}</Button>
+    <Button href="/aleromano-cv" arrow>{t.viewCv}</Button>
     <Button href={LINKEDIN} variant="secondary" external>{t.linkedIn}</Button>
   </div>
 </section>

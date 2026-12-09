@@ -49,7 +49,7 @@ function shortMonth(year: number, month: number, language: SupportedLanguage): s
 
 function formatPoint(text: string, language: SupportedLanguage): string {
   if (PRESENT_WORDS.includes(text.toLowerCase())) return PRESENT[language];
-  const numeric = /^(\d{4})\/(\d{1,2})$/.exec(text);
+  const numeric = /^(\d{4})[/-](\d{1,2})$/.exec(text);
   if (numeric) return shortMonth(Number(numeric[1]), Number(numeric[2]) - 1, language);
   const named = /^(\p{L}+) (\d{4})$/u.exec(text);
   if (named && monthIndex(named[1]) !== -1) return shortMonth(Number(named[2]), monthIndex(named[1]), language);

@@ -43,6 +43,11 @@ describe('formatPeriod', () => {
     expect(formatPeriod('Dicembre 2023 - Febbraio 2025', 'it')).toBe('dic 2023 – feb 2025');
   });
 
+  it('reads a year and month written with a dash, as content files store them', () => {
+    expect(formatPeriod('2019-11 - 2023-11', 'en')).toBe('Nov 2019 – Nov 2023');
+    expect(formatPeriod('2025-03 - present', 'en')).toBe('Mar 2025 – Present');
+  });
+
   it('accepts any dash between the two points', () => {
     expect(formatPeriod('2019/11 – 2023/11', 'en')).toBe('Nov 2019 – Nov 2023');
     expect(formatPeriod('2019/11 — 2023/11', 'en')).toBe('Nov 2019 – Nov 2023');

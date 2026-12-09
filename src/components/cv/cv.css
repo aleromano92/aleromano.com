@@ -118,9 +118,26 @@
   }
 }
 
+.cv-contact {
+  display: none;
+}
 @media print {
   .cv-head .actions {
     display: none;
+  }
+  .cv-head {
+    grid-template-columns: var(--sp-112) minmax(0, 1fr);
+    gap: var(--sp-24);
+  }
+  .cv-photo {
+    width: 100%;
+  }
+  .cv-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-24);
+    margin-top: var(--sp-12);
+    font: var(--text-sm);
   }
 
   .cv {
