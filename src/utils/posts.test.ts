@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import type { CollectionEntry } from 'astro:content';
-import { getLocalizedPostUrl, parsePostSlug, findPostBySlug } from './posts';
+import {
+  findPostBySlug,
+  getLocalizedPostUrl,
+  newestFirst,
+  parsePostSlug,
+  postReadingMinutes,
+  postsInLanguage,
+} from './posts';
 
 const post = (id: string) => ({ id }) as CollectionEntry<'blog'>;
 
@@ -64,5 +71,36 @@ describe('findPostBySlug', () => {
   it('returns undefined when there is no match for the target language', () => {
     expect(findPostBySlug(posts, 'hello', 'en' as const)).toBe(posts[0]);
     expect(findPostBySlug(posts, 'missing', 'en')).toBeUndefined();
+  });
+});
+
+describe('postsInLanguage', () => {
+  it('keeps the posts whose id starts with the language', () => {
+    const posts = [post('en/one'), post('it/one'), post('en/two')];
+    expect(postsInLanguage(posts, 'en').map((entry) => entry.id)).toEqual(['en/one', 'en/two']);
+    expect(postsInLanguage(posts, 'it').map((entry) => entry.id)).toEqual(['it/one']);
+  });
+});
+
+describe('newestFirst', () => {
+  it('sorts by publication date without changing the input', () => {
+    const dated = (day: string) => ({ data: { pubDate: new Date(day) } });
+    const posts = [dated('2025-01-01'), dated('2026-06-24'), dated('2025-08-10')];
+    expect(newestFirst(posts).map((entry) => entry.data.pubDate.toISOString().slice(0, 10))).toEqual([
+      '2026-06-24',
+      '2025-08-10',
+      '2025-01-01',
+    ]);
+    expect(posts[0].data.pubDate.toISOString().slice(0, 10)).toBe('2025-01-01');
+  });
+});
+
+describe('postReadingMinutes', () => {
+  it('reads the minutes from the post body', () => {
+    expect(postReadingMinutes({ body: Array(400).fill('word').join(' ') })).toBe(3);
+  });
+
+  it('never goes below one minute', () => {
+    expect(postReadingMinutes({})).toBe(1);
   });
 });
