@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BlogPostLayout from '../../../layouts/BlogPostLayout.astro';
+import { postReadingMinutes } from '../../../utils/posts';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -30,11 +31,17 @@ export async function getStaticPaths() {
 }
 
 const { post, originalPost } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 export const prerender = true;
 const currentLang = post.id.split('/')[0];
 ---
 
-<BlogPostLayout frontmatter={post.data} currentLang={currentLang} originalPost={originalPost}>
+<BlogPostLayout
+  frontmatter={post.data}
+  currentLang={currentLang}
+  originalPost={originalPost}
+  headings={headings}
+  readingMinutes={postReadingMinutes(post)}
+>
   <Content />
 </BlogPostLayout>

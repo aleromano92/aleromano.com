@@ -1,9 +1,9 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
-import rehypeExternalLinks from 'rehype-external-links';
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
+import { rehypeProse } from './src/markdown/prose.ts';
 
 if (import.meta.env.DEV || process.env.NODE_ENV === 'development') {
   await import('./src/mocks/node.ts');
@@ -88,7 +88,7 @@ export default defineConfig({
 
   markdown: {
     shikiConfig: {
-      theme: 'night-owl',
+      theme: 'css-variables',
       langs: [
         'typescript',
         'javascript',
@@ -99,11 +99,9 @@ export default defineConfig({
         'diff',
         'plaintext'
       ],
-      wrap: true
+      wrap: false
     },
-    rehypePlugins: [
-      [rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] }]
-    ]
+    rehypePlugins: [rehypeProse]
   },
 
   site: 'https://aleromano.com',

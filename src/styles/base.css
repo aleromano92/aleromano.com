@@ -198,10 +198,6 @@ main:focus {
   white-space: nowrap;
 }
 
-section[id] {
-  scroll-margin-top: var(--sp-96);
-}
-
 @media print {
   .skip {
     display: none;

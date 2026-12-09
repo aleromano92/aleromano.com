@@ -55,3 +55,81 @@ const STRINGS: Record<SupportedLanguage, BlogStrings> = {
 export function blogStrings(language: SupportedLanguage): BlogStrings {
   return STRINGS[language];
 }
+
+export interface PostStrings {
+  backToBlog: string;
+  presentation: string;
+  presentationTitle: string;
+  tldr: string;
+  keyPoints: string;
+  translate: string;
+  translateTo: string;
+  translation: string;
+  aiNote: string;
+  learnMore: string;
+  learnMoreUrl: string;
+  downloading: string;
+  sheetError: string;
+  sheetFoot: string;
+  close: string;
+  onThisPage: string;
+  topics: string;
+  enlarge: string;
+  enlargedImage: string;
+  end: (contactUrl: string) => string;
+}
+
+const POST_STRINGS: Record<SupportedLanguage, PostStrings> = {
+  en: {
+    backToBlog: 'Blog',
+    presentation: 'Presentation',
+    presentationTitle: 'View as presentation',
+    tldr: 'TL;DR',
+    keyPoints: 'Key Points',
+    translate: 'Translate',
+    translateTo: 'Translate to {language}',
+    translation: 'Translation',
+    aiNote:
+      'Experimental: summarize or translate this post using AI running entirely on your device. No data leaves your browser.',
+    learnMore: 'Learn more about Built-in AI APIs',
+    learnMoreUrl: '/posts/built-in-browser-ai',
+    downloading: 'Downloading AI model to your device…',
+    sheetError: 'Something went wrong. The AI model may not be ready yet. Please try again.',
+    sheetFoot: 'runs on your device',
+    close: 'Close',
+    onThisPage: 'On this page',
+    topics: 'Topics',
+    enlarge: 'Enlarge image',
+    enlargedImage: 'Enlarged image',
+    end: (contactUrl) =>
+      `If this article was useful to you, share it with whoever might benefit from it. And if you want <strong>to discuss</strong> these topics, <a href="${contactUrl}">write to me</a>.`,
+  },
+  it: {
+    backToBlog: 'Blog',
+    presentation: 'Presentazione',
+    presentationTitle: 'Visualizza come presentazione',
+    tldr: 'In breve',
+    keyPoints: 'Punti chiave',
+    translate: 'Traduci',
+    translateTo: 'Traduci in {language}',
+    translation: 'Traduzione',
+    aiNote:
+      'Sperimentale: riassumi o traduci questo articolo con AI che gira interamente sul tuo dispositivo. Nessun dato lascia il tuo browser.',
+    learnMore: 'Scopri le Built-in AI APIs',
+    learnMoreUrl: '/posts/it/built-in-browser-ai',
+    downloading: 'Download del modello AI in corso…',
+    sheetError: 'Qualcosa è andato storto. Il modello AI potrebbe non essere ancora pronto. Riprova.',
+    sheetFoot: 'gira sul tuo dispositivo',
+    close: 'Chiudi',
+    onThisPage: 'In questa pagina',
+    topics: 'Argomenti',
+    enlarge: 'Ingrandisci immagine',
+    enlargedImage: 'Immagine ingrandita',
+    end: (contactUrl) =>
+      `Se questo articolo ti è stato utile, condividilo con chi potrebbe beneficiarne. E se vuoi <strong>discutere</strong> di questi temi, <a href="${contactUrl}">scrivimi</a>.`,
+  },
+};
+
+export function postStrings(language: SupportedLanguage): PostStrings {
+  return POST_STRINGS[language];
+}

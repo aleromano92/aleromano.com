@@ -29,7 +29,6 @@
   border-top: var(--bw-1) solid var(--line-strong);
   font: var(--text-h3);
   letter-spacing: var(--track-heading);
-  scroll-margin-top: var(--sp-96);
 }
 
 .prose h3 {
@@ -137,6 +136,28 @@
 
 .prose pre code {
   font: inherit;
+}
+
+.prose pre {
+  --astro-code-foreground: var(--ink);
+  --astro-code-background: var(--code-bg);
+  --astro-code-token-comment: var(--ink-2);
+  --astro-code-token-punctuation: var(--ink-2);
+  --astro-code-token-keyword: var(--code-kw);
+  --astro-code-token-string: var(--code-add);
+  --astro-code-token-string-expression: var(--code-add);
+  --astro-code-token-constant: var(--code-del);
+  --astro-code-token-parameter: var(--ink);
+  --astro-code-token-function: var(--ink);
+  --astro-code-token-link: var(--code-kw);
+  --astro-code-token-inserted: var(--code-add);
+  --astro-code-token-deleted: var(--code-del);
+  --astro-code-token-changed: var(--code-kw);
+}
+
+.prose .zoom-btn {
+  width: auto;
+  max-width: 100%;
 }
 
 .del {

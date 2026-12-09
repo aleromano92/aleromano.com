@@ -1,0 +1,27 @@
+---
+import Dialog from '../ui/Dialog.astro';
+import Icon from '../ui/Icon.astro';
+import IconButton from '../ui/IconButton.astro';
+import TextLink from '../ui/TextLink.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { postStrings } from '../posts/strings';
+
+interface Props {
+  language: SupportedLanguage;
+}
+
+const t = postStrings(Astro.props.language);
+---
+
+<Dialog class="sheet" data-sheet aria-labelledby="sheet-title" data-error={t.sheetError}>
+  <div class="sheet-head">
+    <h2 id="sheet-title" data-sheet-title></h2>
+    <IconButton label={t.close} data-close><Icon name="close" /></IconButton>
+  </div>
+  <div class="sheet-body" data-sheet-body aria-live="polite" tabindex="0"></div>
+  <p class="fine sheet-foot">
+    Powered by <TextLink href="https://developer.chrome.com/docs/ai/built-in" external>Chrome Built-in AI</TextLink>: {
+      t.sheetFoot
+    }
+  </p>
+</Dialog>

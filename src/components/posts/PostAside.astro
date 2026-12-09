@@ -1,0 +1,45 @@
+---
+import Chip from '../ui/Chip.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { topicUrl } from '../../utils/topics';
+import { postStrings } from './strings';
+
+interface Props {
+  language: SupportedLanguage;
+  sections: { slug: string; text: string }[];
+  topics: string[];
+}
+
+const { language, sections, topics } = Astro.props;
+const t = postStrings(language);
+---
+
+<aside class="art-aside">
+  {
+    sections.length > 0 && (
+      <nav class="toc" aria-labelledby="toc-title" data-toc>
+        <h2 class="toc-title" id="toc-title">
+          {t.onThisPage}
+        </h2>
+        <ol>
+          {sections.map((section) => (
+            <li>
+              <a class="tlink" href={`#${section.slug}`}>
+                {section.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+  <ul class="tags" aria-label={t.topics}>
+    {
+      topics.map((topic) => (
+        <li>
+          <Chip href={topicUrl(topic, language)}>{topic}</Chip>
+        </li>
+      ))
+    }
+  </ul>
+</aside>

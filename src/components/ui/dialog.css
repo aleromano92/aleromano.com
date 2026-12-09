@@ -45,14 +45,41 @@ dialog::backdrop {
   letter-spacing: var(--track-heading);
 }
 
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
 .sheet-body {
+  flex: 1 1 auto;
   min-height: 9rem;
   margin-top: var(--sp-12);
+  overflow-y: auto;
   font: var(--text-sm);
   white-space: pre-line;
 }
 
+.sheet-body[aria-busy='true']::after {
+  content: '…';
+  color: var(--ink-2);
+}
+
+.sheet-body > * + * {
+  margin-top: var(--sp-12);
+}
+
+.sheet-body ul,
+.sheet-body ol {
+  padding-left: var(--sp-24);
+  list-style: square;
+}
+
+.sheet-body li::marker {
+  color: var(--accent);
+}
+
 .sheet-foot {
+  flex: none;
   padding-top: var(--sp-12);
   border-top: var(--bw-1) solid var(--line);
 }

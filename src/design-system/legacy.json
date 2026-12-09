@@ -1,8 +1,6 @@
 [
   "presentations/style.css",
-  "src/components/BuiltInAIBottomSheet.astro",
   "src/components/GitHubCommits.astro",
-  "src/components/ImageModal.astro",
   "src/components/SocialLink.astro",
   "src/components/TwitterFeed.astro",
   "src/components/TwitterPostCard.astro",
@@ -14,9 +12,6 @@
   "src/components/pages/BasePicksIssue.astro",
   "src/components/picks/IssueContent.astro",
   "src/components/picks/PickCard.astro",
-  "src/components/posts/BuiltInAICallout.astro",
-  "src/components/posts/Tags.astro",
-  "src/layouts/BlogPostLayout.astro",
   "src/layouts/CVLayout.astro",
   "src/pages/404.astro",
   "src/pages/admin/analytics.astro",
