@@ -70,7 +70,7 @@ When you change one of these intentionally, update the test first — it's the g
 - `src/scenes/`: the canvas Scenes (the Horizon and the 404 Scene) and the geometry of the Mark.
 - `src/scripts/`: client behaviour as TypeScript modules; an `.astro` file only imports one and starts it.
 
-Content that changes by hand: jobs in `src/components/about/experience.ts` (shown on About and on the CV), studies and talks in `src/components/cv/profile.ts`, the NOW section in `src/components/about/now.ts` (use `/update-now`).
+Content that changes by hand: each role on the CV is a Markdown file in `src/content/cv/` (see *Content Collections*); the CV's summary, skills, studies and talks are in `src/components/cv/profile.ts`; the roles told on About are in `src/components/about/experience.ts`; the NOW section is in `src/components/about/now.ts` (use `/update-now`).
 
 ### i18n Routing
 Configured with `prefixDefaultLocale: false` and `strategy: prefix-other-locales`:
@@ -80,7 +80,7 @@ Configured with `prefixDefaultLocale: false` and `strategy: prefix-other-locales
 Content collection IDs follow `{lang}/slug` format (e.g. `en/my-post`, `it/my-post`). When building `getStaticPaths()` for blog posts, the ID must be split to extract language and slug separately for correct URL generation. Italian pages live under `src/pages/it/` and delegate to `Base*` components from `src/components/pages/` (enforced — see *Enforced architecture rules*).
 
 ### Content Collections
-Blog posts in `src/content/blog/{en|it}/` and Weekly Picks issues as YAML in `src/content/picks/` (schema in `src/utils/picks/schema.ts`, shared with the draft validator). Schema defined with Zod in `src/content.config.ts`. Presentations are [Slidev](https://sli.dev) decks in `presentations/*.md` ([ADR-0012](docs/adr/0012-slidev-decks-built-as-static-apps.md)): `npm run build:slides` builds each one as a static app into `dist/client/posts/<blogPostSlug>/present/`, and the `presentations` collection reads their headmatter (`blogPostSlug`, `language`) so the blog post shows a Presentation button. Images go in `presentations/assets/<deck>/` with relative paths.
+Blog posts in `src/content/blog/{en|it}/` and Weekly Picks issues as YAML in `src/content/picks/` (schema in `src/utils/picks/schema.ts`, shared with the draft validator). The CV's roles are Markdown files in `src/content/cv/`, one per role, named `<from>-<company>-<role>.md` with `role`, `place`, `from` and `to` in the frontmatter (schema in `src/utils/cv.ts`; leave `to` out for the current role) and the description as the body; the page lists them newest first. Schema defined with Zod in `src/content.config.ts`. Presentations are [Slidev](https://sli.dev) decks in `presentations/*.md` ([ADR-0012](docs/adr/0012-slidev-decks-built-as-static-apps.md)): `npm run build:slides` builds each one as a static app into `dist/client/posts/<blogPostSlug>/present/`, and the `presentations` collection reads their headmatter (`blogPostSlug`, `language`) so the blog post shows a Presentation button. Images go in `presentations/assets/<deck>/` with relative paths.
 
 ### Database
 SQLite via `better-sqlite3` through a single shared connection in `src/utils/database/connection.ts` ([ADR-0006](docs/adr/0006-sqlite-single-connection-and-in-code-migrations.md)) (driver import is confined to `src/utils/database/` — enforced). Used for:
