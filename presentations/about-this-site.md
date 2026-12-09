@@ -70,7 +70,7 @@ This is the empowerment promise. Say it clearly and slowly. Pause on each item. 
 
 ---
 
-<div style="padding-right: 23rem">
+<div class="beside-portrait">
 
 ## Who Am I? 👋
 
@@ -97,20 +97,20 @@ This is the empowerment promise. Say it clearly and slowly. Pause on each item. 
 
 <style>
 .slidev-layout ul {
-  font-size: 1.5rem;
+  font-size: var(--fs-deck-5);
 }
 .name {
-  font-size: 1.6rem;
+  font-size: var(--fs-deck-6);
   font-weight: 700;
-  color: var(--ale-accent);
-  margin: -0.5rem 0 1.5rem;
+  color: var(--accent);
+  margin: calc(-1 * var(--sp-8)) 0 var(--sp-24);
 }
 .portrait {
   position: absolute;
-  right: 2rem;
+  right: var(--sp-32);
   bottom: 0;
   height: 88%;
-  filter: drop-shadow(0 0 2.5rem oklch(0.5 0.15 300 / 0.6));
+  filter: drop-shadow(0 0 var(--sp-40) var(--stage-glow));
 }
 </style>
 
@@ -1119,8 +1119,8 @@ The engineers who will thrive are not the ones who only know how to prompt. They
 
 <style>
 .contacts {
-  margin-top: 2.5rem;
-  font-size: 1.3rem;
+  margin-top: var(--sp-40);
+  font-size: var(--fs-deck-4);
   text-align: center;
 }
 </style>

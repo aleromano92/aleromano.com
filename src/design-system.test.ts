@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { checkAstro, checkCss, checkScript, checkThemeParity } from './design-system/checker.ts';
-import { scan } from './design-system/scan.ts';
+import { checkAstro, checkCss, checkDeck, checkScript, checkThemeParity } from './design-system/checker.ts';
+import { checkFile, scan, scannedFiles } from './design-system/scan.ts';
 
 const ROOT = process.cwd();
 const LEGACY_FILE = path.join(ROOT, 'src/design-system/legacy.json');
@@ -103,6 +103,56 @@ describe('design system gate: Astro files', () => {
   it('accepts Tokens and paint keywords', () => {
     const source = '<svg><path fill="var(--mk-core)" stroke="none" /><use fill="url(#glow)" /></svg>\n<style>.a { color: var(--ink); }</style>';
     expect(checkAstro('x.astro', source)).toEqual([]);
+  });
+});
+
+describe('design system gate: slide decks', () => {
+  const fence = '```';
+
+  it('checks the style blocks and style attributes of a deck', () => {
+    const deck = ['---', 'title: Talk', '---', '', '# Slide', '<div style="padding-right: 23rem">x</div>', '', '<style>', '.name { font-size: 1.6rem; color: var(--accent); }', '</style>'].join('\n');
+
+    expect(checkDeck('presentations/talk.md', deck).map((violation) => violation.rule).sort()).toEqual([
+      'font-size-token',
+      'spacing-token',
+    ]);
+  });
+
+  it('leaves the code a slide shows alone, also inside a longer fence', () => {
+    const shown = [`${fence}css`, '.a { color: #fff; margin: 4px; }', fence].join('\n');
+    const nested = [`${fence}${fence[0]}md magic-move`, shown, `${fence}html`, '<p style="margin: 4px">x</p>', fence, `${fence}${fence[0]}`].join('\n');
+    const deck = ['# Slide', shown, '', nested, '', '<style>', '.a { color: var(--ink); }', '</style>'].join('\n');
+
+    expect(checkDeck('presentations/talk.md', deck)).toEqual([]);
+  });
+
+  it('still checks what comes after a fence', () => {
+    const deck = [`${fence}css`, '.a { color: #fff; }', fence, '', '<style>', '.a { color: #fff; }', '</style>'].join('\n');
+
+    expect(checkDeck('presentations/talk.md', deck).map((violation) => violation.rule)).toEqual(['color-literal']);
+  });
+
+  it('checks a deck component like any other component', () => {
+    const component = '<template><p>x</p></template>\n<style scoped>.a { border-radius: 1rem; }</style>';
+
+    expect(checkFile('presentations/components/Thing.vue', component).map((violation) => violation.rule)).toEqual([
+      'radius-token',
+    ]);
+    expect(checkFile('presentations/talk.md', '<style>.a { gap: 1rem; }</style>').map((violation) => violation.rule)).toEqual([
+      'spacing-token',
+    ]);
+  });
+
+  it('scans every deck, deck component and the deck stylesheet', () => {
+    const scanned = scannedFiles(ROOT);
+
+    expect(scanned).toContain('presentations/style.css');
+    expect(scanned).toContain('presentations/global-bottom.vue');
+    expect(scanned).toContain('presentations/components/Agenda.vue');
+    expect(scanned).toContain('presentations/setup/main.ts');
+    expect(scanned.filter((file) => /^presentations\/[^/]+\.md$/.test(file)).length).toBeGreaterThan(0);
+    expect(scanned.some((file) => file.startsWith('src/content/'))).toBe(false);
+    expect(scanned.some((file) => /^src\/.*\.md$/.test(file))).toBe(false);
   });
 });
 

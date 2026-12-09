@@ -1,15 +1,16 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { checkAstro, checkCss, checkScript, checkThemeParity, type Violation } from './checker.ts';
+import { checkAstro, checkCss, checkDeck, checkScript, checkThemeParity, type Violation } from './checker.ts';
 
 export const TOKEN_FILE = 'src/styles/theme.css';
 
-const SCANNED_ROOTS = ['src'];
-const SCANNED_FILES = ['presentations/style.css'];
+const SCANNED_ROOTS = ['src', 'presentations'];
 const SKIPPED = [/^src\/content\//, /^src\/mocks\//, /^src\/design-system\//, /\.test\.ts$/, /\.d\.ts$/];
+const STYLED_SOURCE = /\.(css|astro|ts)$/;
+const DECK_SOURCE = /^presentations\/.*\.(vue|md)$/;
 
 function isScanned(file: string): boolean {
-  return /\.(css|astro|ts)$/.test(file) && !SKIPPED.some((pattern) => pattern.test(file));
+  return (STYLED_SOURCE.test(file) || DECK_SOURCE.test(file)) && !SKIPPED.some((pattern) => pattern.test(file));
 }
 
 export function scannedFiles(root: string): string[] {
@@ -18,14 +19,14 @@ export function scannedFiles(root: string): string[] {
       path.posix.join(directory, entry.split(path.sep).join('/')),
     ),
   );
-  const single = SCANNED_FILES.filter((file) => existsSync(path.join(root, file)));
-  return [...walked, ...single].filter(isScanned).sort();
+  return walked.filter(isScanned).sort();
 }
 
 export function checkFile(file: string, source: string): Violation[] {
   if (file === TOKEN_FILE) return checkThemeParity(file, source);
   if (file.endsWith('.css')) return checkCss(file, source);
-  if (file.endsWith('.astro')) return checkAstro(file, source);
+  if (file.endsWith('.astro') || file.endsWith('.vue')) return checkAstro(file, source);
+  if (file.endsWith('.md')) return checkDeck(file, source);
   return checkScript(file, source);
 }
 

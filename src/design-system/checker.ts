@@ -195,3 +195,9 @@ export function checkAstro(file: string, source: string): Violation[] {
     ...checkPaintAttributes(file, markup),
   ];
 }
+
+const CODE_FENCE = /^(`{3,})[^\n]*\n[\s\S]*?\n\1[ \t]*$/gm;
+
+export function checkDeck(file: string, source: string): Violation[] {
+  return checkAstro(file, source.replace(CODE_FENCE, ''));
+}

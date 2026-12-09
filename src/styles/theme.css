@@ -67,6 +67,23 @@
   --fs-800: 1.875rem;
   --fs-arrow: 0.85em;
 
+  --fs-deck-1: 0.8rem;
+  --fs-deck-2: 1rem;
+  --fs-deck-3: 1.15rem;
+  --fs-deck-4: 1.35rem;
+  --fs-deck-5: 1.5rem;
+  --fs-deck-6: 1.6rem;
+  --fs-deck-7: 1.75rem;
+  --fs-deck-8: 1.9rem;
+  --fs-deck-9: 2rem;
+  --fs-deck-10: 2.4rem;
+  --fs-deck-11: 3.5rem;
+  --fs-deck-12: 4rem;
+  --fs-deck-code: 1rem;
+  --fs-deck-code-dense: 0.78125rem;
+  --lh-deck-code: 1.5rem;
+  --lh-deck-code-dense: 1.125rem;
+
   --text-hero: 900 clamp(3.25rem, 8.8vw, 7.75rem) / 0.9 var(--font-display);
   --text-h1: 900 clamp(2.6rem, 6vw, 4.5rem) / 0.98 var(--font-display);
   --text-h1-long: 900 clamp(2.4rem, 5.4vw, 4.1rem) / 0.98 var(--font-display);
@@ -130,6 +147,10 @@
   --page-top: calc(var(--hd-h) + var(--sp-32));
   --wrap: 72rem;
   --measure: 40rem;
+  --deck-measure: 46rem;
+  --deck-measure-dense: 34rem;
+  --deck-portrait-room: 23rem;
+  --deck-rule: 0.375rem;
 
   --r-xs: 0.3rem;
   --r-sm: 0.5rem;
