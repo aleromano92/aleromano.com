@@ -66,6 +66,17 @@ const DATABASE = path.join(SRC, 'utils', 'database');
 
 const isUnder = (target: string, dir: string) => target === dir || target.startsWith(dir + path.sep);
 
+const PRIMITIVES = path.join(COMPONENTS, 'ui');
+
+function rawControls(astroSource: string): string[] {
+  const markup = astroSource.replace(/^---\n[\s\S]*?\n---/, '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+  return [...new Set([...markup.matchAll(/<(button|dialog|input|textarea|select)\b/g)].map((match) => match[1]))];
+}
+
+function hasStyleBlock(astroSource: string): boolean {
+  return /<style\b/.test(astroSource.replace(/^---\n[\s\S]*?\n---/, ''));
+}
+
 function selfHostedJobRisks(workflowYaml: string): string[] {
   const workflow = parse(workflowYaml) as { on?: unknown; jobs?: Record<string, Record<string, unknown>> };
   const on = workflow.on;
@@ -104,6 +115,32 @@ describe('selfHostedJobRisks', () => {
 
   it('ignores GitHub-hosted jobs, secrets or not', () => {
     expect(selfHostedJobRisks('on: pull_request\njobs:\n  ci:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ${{ secrets.X }}\n')).toEqual([]);
+  });
+});
+
+describe('rawControls', () => {
+  it('finds form controls and dialogs written as markup', () => {
+    expect(rawControls('---\nconst a = 1;\n---\n<form><input name="q" /><button>Go</button></form>')).toEqual(['input', 'button']);
+    expect(rawControls('<dialog open><textarea></textarea><select></select></dialog>')).toEqual(['dialog', 'textarea', 'select']);
+  });
+
+  it('accepts Primitives, and ignores code in the frontmatter and in scripts', () => {
+    const source = [
+      '---',
+      "const hint = '<button>';",
+      '---',
+      '<Button>Go</Button><Dialog /><ButtonGroup />',
+      "<script>document.querySelector('button'); const markup = '<input>';</script>",
+    ].join('\n');
+    expect(rawControls(source)).toEqual([]);
+  });
+});
+
+describe('hasStyleBlock', () => {
+  it('sees a style block in the markup, not the word in the frontmatter', () => {
+    expect(hasStyleBlock('---\nconst a = 1;\n---\n<p>x</p>\n<style>p { margin: 0; }</style>')).toBe(true);
+    expect(hasStyleBlock('<style is:global>p { margin: 0; }</style>')).toBe(true);
+    expect(hasStyleBlock("---\nconst note = '<style>';\n---\n<p>x</p>")).toBe(false);
   });
 });
 
@@ -191,10 +228,26 @@ describe('architectural fitness functions', () => {
     expect(majors.filter((entry) => !entry.endsWith(`: ${shipped}`))).toEqual([]);
   });
 
+  it('R9: raw form controls and dialogs live only in components/ui; everything else composes Primitives', () => {
+    const violations = sourceFiles('.', ['.astro'])
+      .filter((file) => !isUnder(file, PRIMITIVES))
+      .flatMap((file) => rawControls(readFileSync(file, 'utf8')).map((tag) => `${path.relative(SRC, file)}: <${tag}>`));
+    expect(violations, `Use a Primitive from src/components/ui instead:\n${violations.join('\n')}`).toEqual([]);
+  });
+
+  it('R10: pages carry no style block; styles live with components and use Tokens', () => {
+    const violations = sourceFiles('pages', ['.astro'])
+      .filter((file) => hasStyleBlock(readFileSync(file, 'utf8')))
+      .map((file) => path.relative(SRC, file));
+    expect(violations, `Move these styles next to a component:\n${violations.join('\n')}`).toEqual([]);
+  });
+
   it('sanity: the rule scanners actually see source files', () => {
     expect(sourceFiles('components').length).toBeGreaterThan(0);
     expect(sourceFiles('utils').length).toBeGreaterThan(0);
     expect(sourceFiles('pages/it', ['.astro']).length).toBeGreaterThan(0);
+    expect(sourceFiles('components/ui', ['.astro']).length).toBeGreaterThan(0);
+    expect(sourceFiles('pages', ['.astro']).length).toBeGreaterThan(0);
     expect(COMPONENT_PAGES).toContain('components');
   });
 });

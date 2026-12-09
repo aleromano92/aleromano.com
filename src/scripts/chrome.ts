@@ -1,4 +1,5 @@
 import { motion } from './motion';
+import { initCardSpotlight } from './spotlight';
 import { readStored, writeStored } from './storage';
 import { currentTheme, otherTheme, THEME_CHANGE_EVENT, THEME_KEY, type Theme } from './theme';
 
@@ -163,4 +164,5 @@ export function initChrome(): void {
   initDialogs();
   initLanguageLinks();
   initSkipLink();
+  initCardSpotlight();
 }

@@ -1,0 +1,67 @@
+---
+import PrimitiveSamples from '../../components/admin/PrimitiveSamples.astro';
+import ProseSample from '../../components/admin/ProseSample.astro';
+import AiSheet from '../../components/overlays/AiSheet.astro';
+import PhotoZoom from '../../components/overlays/PhotoZoom.astro';
+import Button from '../../components/ui/Button.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout page="admin" pageTitle="Primitives" description="Every Primitive of the design system">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+
+  <PageHeader
+    title="Primitives"
+    lede="Every Primitive in every variant and state: once on the page, once on the Stage. Switch the Theme in the header to see the other one."
+  >
+    <Fragment slot="eyebrow">Admin · design system</Fragment>
+  </PageHeader>
+
+  <div class="showcase">
+    <section class="wrap" aria-labelledby="on-page">
+      <h2 class="adm-title" id="on-page">On the page</h2>
+      <PrimitiveSamples prefix="page" />
+    </section>
+
+    <section class="stage showcase-stage" aria-labelledby="on-stage">
+      <div class="wrap">
+        <h2 class="adm-title" id="on-stage">On the Stage</h2>
+        <PrimitiveSamples prefix="stage" />
+      </div>
+    </section>
+
+    <section class="wrap samples" aria-labelledby="overlays">
+      <h2 class="adm-title" id="overlays">Overlays</h2>
+      <div class="sample-row">
+        <Button variant="secondary" data-demo-sheet>Open the sheet</Button>
+        <Button variant="secondary" data-demo-sheet="slow">Open the sheet while it loads</Button>
+        <Button variant="secondary" data-demo-sheet="error">Open the sheet with an error</Button>
+      </div>
+    </section>
+
+    <section class="wrap samples" aria-labelledby="prose">
+      <h2 class="adm-title" id="prose">Prose</h2>
+      <ProseSample />
+    </section>
+  </div>
+
+  <Fragment slot="overlays">
+    <AiSheet language="en" />
+    <PhotoZoom language="en" />
+  </Fragment>
+</BaseLayout>
+
+<script>
+  import { demoSheet } from '../../scripts/showcase';
+  import { initSheet } from '../../scripts/sheet';
+  import { initToc } from '../../scripts/toc';
+  import { initZoom } from '../../scripts/zoom';
+
+  initSheet();
+  initZoom();
+  initToc();
+  document.querySelectorAll<HTMLElement>('[data-demo-sheet]').forEach((button) => {
+    button.addEventListener('click', () => demoSheet(button));
+  });
+</script>

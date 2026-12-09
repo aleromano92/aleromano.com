@@ -15,6 +15,8 @@
   --glow-1: oklch(0.985 0.08 102 / 0.95);
   --glow-2: oklch(0.9 0.12 84 / 0.5);
   --shadow: oklch(0.29 0.08 294.79 / 0.18);
+  --chart-1: oklch(0.44 0.22 294.79);
+  --chart-2: oklch(0.62 0.15 70);
 
   --stage: oklch(0.19 0.07 294.79);
   --stage-2: oklch(0.25 0.09 294.79);
@@ -100,6 +102,7 @@
   --text-sm: 400 var(--fs-200) / 1.5 var(--font-body);
   --text-xs: 400 var(--fs-100) / 1.5 var(--font-body);
   --text-ui: 800 var(--fs-200) / 1.2 var(--font-body);
+  --text-figure: 800 var(--fs-800) / 1.1 var(--font-body);
   --text-label: 500 var(--fs-75) / 1.4 var(--font-mono);
   --text-micro: 500 var(--fs-50) / 1.5 var(--font-mono);
   --text-code: 400 var(--fs-100) / 1.6 var(--font-mono);
@@ -151,6 +154,9 @@
   --deck-measure-dense: 34rem;
   --deck-portrait-room: 23rem;
   --deck-rule: 0.375rem;
+  --chart-h: 18.75rem;
+  --tile-min: 11rem;
+  --table-min: 20rem;
 
   --r-xs: 0.3rem;
   --r-sm: 0.5rem;
@@ -247,6 +253,8 @@
     --glow-1: oklch(0.38 0.13 300 / 0.55);
     --glow-2: oklch(0.33 0.12 270 / 0.5);
     --shadow: oklch(0.1 0.05 294.79 / 0.5);
+    --chart-1: oklch(0.66 0.19 300);
+    --chart-2: oklch(0.69 0.145 85);
     --stage: oklch(0.16 0.06 294.79);
     --stage-2: oklch(0.22 0.08 294.79);
     --mk-void: oklch(0.06 0.02 294.79);
@@ -286,6 +294,8 @@
   --glow-1: oklch(0.38 0.13 300 / 0.55);
   --glow-2: oklch(0.33 0.12 270 / 0.5);
   --shadow: oklch(0.1 0.05 294.79 / 0.5);
+  --chart-1: oklch(0.66 0.19 300);
+  --chart-2: oklch(0.69 0.145 85);
   --stage: oklch(0.16 0.06 294.79);
   --stage-2: oklch(0.22 0.08 294.79);
   --mk-void: oklch(0.06 0.02 294.79);

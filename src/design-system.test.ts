@@ -1,12 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkAstro, checkCss, checkDeck, checkScript, checkThemeParity } from './design-system/checker.ts';
 import { checkFile, scan, scannedFiles } from './design-system/scan.ts';
 
 const ROOT = process.cwd();
-const LEGACY_FILE = path.join(ROOT, 'src/design-system/legacy.json');
-const legacy: string[] = JSON.parse(readFileSync(LEGACY_FILE, 'utf8'));
 
 function rulesBroken(css: string): string[] {
   return checkCss('sample.css', css).map((violation) => violation.rule);
@@ -181,14 +177,19 @@ describe('design system gate: the repository', () => {
   const violations = scan(ROOT);
 
   it('has no raw visual value outside the Token file', () => {
-    const offenders = [...violations]
-      .filter(([file]) => !legacy.includes(file))
-      .flatMap(([, found]) => found.map((v) => `${v.file}: ${v.rule}: ${v.declaration} <- ${v.where}`));
+    const offenders = [...violations.values()].flatMap((found) =>
+      found.map((v) => `${v.file}: ${v.rule}: ${v.declaration} <- ${v.where}`),
+    );
     expect(offenders).toEqual([]);
   });
 
-  it('keeps the legacy list shrinking: every listed file still exists and still has violations', () => {
-    const stale = legacy.filter((file) => !existsSync(path.join(ROOT, file)) || !violations.has(file));
-    expect(stale).toEqual([]);
+  it('scans the styles, components, pages and scripts of the site', () => {
+    const scanned = scannedFiles(ROOT);
+
+    expect(scanned).toContain('src/styles/base.css');
+    expect(scanned).toContain('src/components/ui/Button.astro');
+    expect(scanned).toContain('src/pages/index.astro');
+    expect(scanned).toContain('src/scenes/canvas.ts');
+    expect(scanned).toContain('src/styles/theme.css');
   });
 });

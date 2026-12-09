@@ -1,0 +1,28 @@
+---
+import { count, type Meter } from './dashboard';
+
+interface Props {
+  meters: Meter[];
+  empty: string;
+}
+
+const { meters, empty } = Astro.props;
+---
+
+{
+  meters.length === 0 ? (
+    <p class="empty">{empty}</p>
+  ) : (
+    <ol class="meters">
+      {meters.map((meter) => (
+        <li>
+          <span class="meter-name">{meter.name}</span>
+          <span class="meter-value">{count(meter.value)}</span>
+          <span class="meter-bar" aria-hidden="true">
+            <span style={`--share: ${meter.share}%`} />
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}

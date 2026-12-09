@@ -19,16 +19,6 @@ function initTicker(): void {
   }
 }
 
-function initCardSpotlight(): void {
-  for (const card of document.querySelectorAll<HTMLElement>('[data-spot]')) {
-    card.addEventListener('pointermove', (event) => {
-      const box = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${event.clientX - box.left}px`);
-      card.style.setProperty('--my', `${event.clientY - box.top}px`);
-    });
-  }
-}
-
 function revealLines(terminal: Element): void {
   terminal.querySelectorAll('.log li').forEach((line, index) => {
     window.setTimeout(() => line.classList.add('on'), index * BETWEEN_LINES);
@@ -66,10 +56,7 @@ function initTerminal(): void {
   for (const terminal of document.querySelectorAll('[data-term]')) once.observe(terminal);
 }
 
-export { initCardSpotlight };
-
 export function initHome(): void {
   initTicker();
-  initCardSpotlight();
   initTerminal();
 }

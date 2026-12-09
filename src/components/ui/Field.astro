@@ -9,6 +9,7 @@ type Props = {
   required?: boolean;
   autocomplete?: string;
   reportsErrors?: boolean;
+  error?: string;
   hidden?: boolean;
 } & Record<`data-${string}`, string | boolean | undefined>;
 
@@ -22,9 +23,11 @@ const {
   required = false,
   autocomplete,
   reportsErrors = false,
+  error,
   ...rest
 } = Astro.props;
 const errorId = `${id}-error`;
+const describesErrors = reportsErrors || error !== undefined;
 ---
 
 <div class="field" {...rest}>
@@ -39,9 +42,16 @@ const errorId = `${id}-error`;
         type={type}
         autocomplete={autocomplete}
         required={required}
-        aria-describedby={reportsErrors ? errorId : undefined}
+        aria-describedby={describesErrors ? errorId : undefined}
+        aria-invalid={error === undefined ? undefined : 'true'}
       />
     )
   }
-  {reportsErrors && <p class="field-error" id={errorId} data-field-error hidden />}
+  {
+    describesErrors && (
+      <p class="field-error" id={errorId} data-field-error hidden={error === undefined}>
+        {error}
+      </p>
+    )
+  }
 </div>

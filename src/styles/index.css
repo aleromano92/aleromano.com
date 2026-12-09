@@ -14,6 +14,7 @@
 @import '../components/ui/fold.css';
 @import '../components/ui/snap.css';
 @import '../components/ui/dialog.css';
+@import '../components/ui/table.css';
 @import '../components/chrome/header.css';
 @import '../components/chrome/footer.css';
 @import '../components/chrome/notice.css';
@@ -30,3 +31,4 @@
 @import '../components/cv/cv.css';
 @import '../components/contact/contact.css';
 @import '../components/lost/lost.css';
+@import '../components/admin/admin.css';

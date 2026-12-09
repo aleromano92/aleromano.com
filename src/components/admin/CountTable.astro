@@ -1,0 +1,35 @@
+---
+import DataTable from '../ui/DataTable.astro';
+import { count } from './dashboard';
+
+interface Row {
+  name: string;
+  count: number;
+}
+
+interface Props {
+  title: string;
+  first: string;
+  counted: string;
+  rows: Row[];
+  code?: boolean;
+  empty?: string;
+}
+
+const { title, first, counted, rows, code = false, empty = 'No data yet' } = Astro.props;
+const columns = [{ label: first }, { label: counted, numeric: true }];
+---
+
+<section class="adm-panel">
+  <h3>{title}</h3>
+  <DataTable caption={title} columns={columns} rows={rows.length} empty={empty}>
+    {
+      rows.map((row) => (
+        <tr>
+          <td class="cell-path">{code ? <code>{row.name}</code> : row.name}</td>
+          <td class="cell-num">{count(row.count)}</td>
+        </tr>
+      ))
+    }
+  </DataTable>
+</section>
