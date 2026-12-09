@@ -1,0 +1,45 @@
+---
+import markFull from '../../assets/brand/mark-full.svg?raw';
+import Button from '../ui/Button.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { getLocalizedPathname } from '../../utils/i18n';
+import { lostStrings } from '../lost/strings';
+
+interface Props {
+  language: SupportedLanguage;
+  address: string;
+}
+
+const { language, address } = Astro.props;
+const t = lostStrings(language);
+---
+
+<section class="lost stage" data-lost>
+  <div class="lost-far" aria-hidden="true"></div>
+  <div class="lost-stage" aria-hidden="true">
+    <canvas class="lost-sky"></canvas>
+    <div class="lost-hole" set:html={markFull} />
+    <canvas class="lost-flow"></canvas>
+    <p class="lost-code"></p>
+  </div>
+  <div class="wrap lost-in">
+    <p class="label">{t.label}</p>
+    <h1>{t.title}</h1>
+    <p class="lost-text">{t.text}</p>
+    <div class="actions">
+      <Button href={getLocalizedPathname('/', language)} arrow>{t.home}</Button>
+      <Button href={getLocalizedPathname('/blog', language)} variant="secondary">{t.blog}</Button>
+    </div>
+    <p class="lost-path">
+      {t.lastSignal}{' '}
+      <span class="sr">{address}</span><span data-stretch aria-hidden="true">{address}</span>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { mountLost } from '../../scenes/lost/scene';
+
+  const scene = document.querySelector<HTMLElement>('[data-lost]');
+  if (scene) mountLost(scene);
+</script>

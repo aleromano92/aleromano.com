@@ -1,5 +1,6 @@
 ---
 import { getAlternateLinks } from '../utils/i18n';
+import { publicAddress, SITE_ORIGIN } from '../utils/site-address';
 import type { ImageMetadata } from 'astro';
 
 export interface Props {
@@ -28,11 +29,11 @@ const {
     structuredData,
 } = Astro.props;
 
-const canonicalUrl = new URL(currentUrl, 'https://aleromano.com').href;
+const canonicalUrl = publicAddress(currentUrl);
 
 const alternateLinks = getAlternateLinks(new URL(currentUrl).pathname);
 
-const imageUrl = image ? new URL(image.src, 'https://aleromano.com').href : undefined;
+const imageUrl = image ? new URL(image.src, SITE_ORIGIN).href : undefined;
 ---
 
 <meta name="description" content={description} />

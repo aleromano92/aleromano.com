@@ -1,7 +1,6 @@
 [
   "presentations/style.css",
   "src/components/SocialLink.astro",
-  "src/pages/404.astro",
   "src/pages/admin/analytics.astro",
   "src/styles/buttons.css"
 ]
