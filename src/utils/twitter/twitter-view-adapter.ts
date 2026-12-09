@@ -62,6 +62,7 @@ export interface TwitterPost {
   relativeTime: string;
   author_name: string;
   author_username: string;
+  language?: string;
   public_metrics: {
     retweet_count: number;
     like_count: number;

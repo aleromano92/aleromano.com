@@ -13,6 +13,7 @@ vi.mock('./20260710-tweets.json', () => {
       id_str: '100',
       created_at: 'Mon Mar 02 09:30:00 +0000 2026',
       full_text: 'Pinned with media https://t.co/abc123',
+      lang: 'it',
       retweet_count: 5,
       favorite_count: 10,
       reply_count: 2,
@@ -195,5 +196,11 @@ describe('getTombstoneTweets', () => {
 
     expect(newest.relativeTime).toBe('10 lug 2026');
     expect(newest.formattedDate).toBe('10 lug 2026, 14:00');
+  });
+
+  it('keeps the language a post was written in, and drops tags that are not a language', () => {
+    const posts = getTombstoneTweets('en', 10);
+    expect(posts.find((post) => post.id === '100')?.language).toBe('it');
+    expect(posts.filter((post) => post.id !== '100').every((post) => post.language === undefined)).toBe(true);
   });
 });

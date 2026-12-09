@@ -1,0 +1,26 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  sections: { slug: string; text: string }[];
+}
+
+const { id, title, sections } = Astro.props;
+---
+
+<nav class="toc" aria-labelledby={id} data-toc>
+  <h2 class="toc-title" id={id}>
+    {title}
+  </h2>
+  <ol>
+    {
+      sections.map((section) => (
+        <li>
+          <a class="tlink" href={`#${section.slug}`}>
+            {section.text}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>

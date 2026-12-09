@@ -1,9 +1,9 @@
 ---
-import { Image } from 'astro:assets';
 import onePiece from '../../assets/one-piece.jpg';
 import rpg from '../../assets/rpg.webp';
 import running from '../../assets/running.png';
 import speaking from '../../assets/speaking.png';
+import Snap from '../ui/Snap.astro';
 import TextLink from '../ui/TextLink.astro';
 import type { SupportedLanguage } from '../../types/i18n';
 import { getLocalizedPathname } from '../../utils/i18n';
@@ -32,19 +32,7 @@ const about = getLocalizedPathname('/about', language);
   <ul class="snaps rv" aria-label={t.snapsLabel}>
     {
       t.snaps.map((snap) => (
-        <li class="snap">
-          <Image
-            src={IMAGES[snap.image]}
-            alt={snap.alt}
-            width={640}
-            height={480}
-            fit="cover"
-            densities={[1, 2]}
-            quality="mid"
-            loading="lazy"
-          />
-          <p>{snap.caption}</p>
-        </li>
+        <Snap image={IMAGES[snap.image]} alt={snap.alt} caption={snap.caption} />
       ))
     }
   </ul>

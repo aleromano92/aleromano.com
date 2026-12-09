@@ -129,6 +129,14 @@
   display: block;
   margin-bottom: var(--sp-8);
 }
+.tweet img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: top;
+  margin-top: var(--sp-12);
+  border-radius: var(--r-sm);
+}
 
 @media (max-width: 58rem) {
   .now,

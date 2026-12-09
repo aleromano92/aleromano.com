@@ -36,6 +36,15 @@
   margin-bottom: var(--sp-16);
 }
 
+.job-logo[data-company='mollie'] {
+  --h: var(--logo-h-mollie);
+}
+.job-logo[data-company='aidexa'] {
+  --h: var(--logo-h-aidexa);
+}
+.job-logo[data-company='lastminute'] {
+  --h: var(--logo-h-lastminute);
+}
 .logo-d,
 :root[data-theme='dark'] .logo-l {
   display: none;

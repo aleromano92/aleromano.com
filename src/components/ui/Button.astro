@@ -5,18 +5,29 @@ type Props = {
   variant?: 'primary' | 'secondary';
   size?: 'sm';
   arrow?: boolean;
+  external?: boolean;
   href?: string;
   type?: 'button' | 'submit';
 } & Omit<HTMLAttributes<'a'>, 'href' | 'type'> &
   Omit<HTMLAttributes<'button'>, 'type'>;
 
-const { variant = 'primary', size, arrow = false, href, type = 'button', class: className, ...rest } = Astro.props;
-const classes = ['btn', `btn-${variant}`, size === 'sm' && 'btn-sm', className];
+const {
+  variant = 'primary',
+  size,
+  arrow = false,
+  external = false,
+  href,
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+const classes = ['btn', `btn-${variant}`, size === 'sm' && 'btn-sm', external && 'ext', className];
+const outbound = external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 ---
 
 {
   href ? (
-    <a class:list={classes} href={href} {...rest}>
+    <a class:list={classes} href={href} {...outbound} {...rest}>
       <slot name="icon" />
       <slot />
       {arrow && (

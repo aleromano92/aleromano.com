@@ -122,6 +122,9 @@
 
   --hd-h: 4.5rem;
   --mark-h: 4.25rem;
+  --logo-h-mollie: 1.9rem;
+  --logo-h-aidexa: 1.05rem;
+  --logo-h-lastminute: 1.7rem;
   --tap: 2.75rem;
   --control: 3rem;
   --page-top: calc(var(--hd-h) + var(--sp-32));

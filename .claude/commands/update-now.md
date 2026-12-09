@@ -8,15 +8,15 @@ allowed-tools:
 
 # Update NOW Section
 
-Guide Alessandro through updating the NOW section in `src/components/pages/BaseAbout.astro`.
+Guide Alessandro through updating the NOW section in `src/components/about/now.ts`.
 
-The NOW section tracks what Alessandro is currently learning, reading, working on, and doing personally. It lives in the `aboutTranslations` object for both `en` and `it`.
+The NOW section tracks what Alessandro is currently learning, reading, working on, and doing personally. It lives in the `content` object for both `en` and `it`.
 
 ## Step 1: Read the current state
 
-Read `src/components/pages/BaseAbout.astro`. Extract and display:
-- The current `nowSubtitle` (EN)
-- The current `nowLearning`, `nowReading`, `nowSideProjects`, `nowPersonal` arrays (EN)
+Read `src/components/about/now.ts`. Extract and display:
+- The current `updated` line (EN)
+- The current `learning`, `reading`, `sideProjects`, `personal` arrays (EN)
 
 ## Step 2: Determine the quarter being archived
 
@@ -49,15 +49,15 @@ For entries that are not book/game titles (which stay the same) or proper nouns,
 
 Entries marked `ongoing` will appear in both the new section and history — just carry the EN text forward and note you'll use the same IT text already in the file.
 
-## Step 6: Update `nowSubtitle`
+## Step 6: Update `updated`
 
-Ask: "What month and year should the subtitle say? (e.g., April 2026 / Aprile 2026)"
+Ask: "What month and year should the \"Last updated\" line say? (e.g., April 2026 / Aprile 2026)"
 
 ## Step 7: Write the changes
 
-Edit `src/components/pages/BaseAbout.astro`:
+Edit `src/components/about/now.ts`:
 
-1. **Archive old quarter to `nowHistory`**: Prepend a new `NowHistoryQuarter` object to the `nowHistory` array (for both `en` and `it`). Format:
+1. **Archive old quarter to `history`**: Prepend a new `NowHistoryQuarter` object to the `history` array (for both `en` and `it`). Format:
    ```ts
    {
      quarter: 'Q1 2026',
@@ -72,14 +72,16 @@ Edit `src/components/pages/BaseAbout.astro`:
    ```
    Omit `comment` when there is none.
 
-2. **Replace current NOW entries**: Update `nowLearning`, `nowReading`, `nowSideProjects`, `nowPersonal` for both `en` and `it`.
+2. **Replace current NOW entries**: Update `learning`, `reading`, `sideProjects`, `personal` for both `en` and `it`.
 
-3. **Update subtitles**: Set `nowSubtitle` (EN) and `nowSubtitle` (IT) with the new month/year.
+3. **Update the date line**: Set `updated` (EN, "Last updated: April 2026") and `updated` (IT, "Ultimo aggiornamento: Aprile 2026") with the new month/year.
+
+4. **Run the checks**: `npx vitest run src/components/about/now.test.ts` proves both languages archive the same quarters and statuses.
 
 ## Rules
 
 - Never use em dashes (—) in text content; use parentheses or colons instead
 - Keep HTML anchor tags exactly as provided
-- `nowHistory` is an array — prepend the new quarter at index 0 so most recent appears first
-- For the `it` history: if an item has `status: 'ongoing'` and the Italian text is already in the current `it.nowLearning` (etc.), carry it forward. If it's a new IT entry for a `completed` or `dropped` item that wasn't in IT, ask for the translation
+- `history` is an array — prepend the new quarter at index 0 so most recent appears first
+- For the `it` history: if an item has `status: 'ongoing'` and the Italian text is already in the current `it.learning` (etc.), carry it forward. If it's a new IT entry for a `completed` or `dropped` item that wasn't in IT, ask for the translation
 - Book/manga/game titles don't need translation (same in both languages)

@@ -1,76 +1,25 @@
 ---
+import portrait from '../assets/portrait.jpg';
+import { aboutStrings } from '../components/about/strings';
+import { personStructuredData } from '../components/about/person';
+import PhotoZoom from '../components/overlays/PhotoZoom.astro';
+import BaseAbout from '../components/pages/BaseAbout.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BaseAbout, { getAboutTranslations } from '../components/pages/BaseAbout.astro';
-import { getLanguageFromURL } from '../utils/i18n';
 import type { SupportedLanguage } from '../types/i18n';
 
-const pageTitle = 'About';
-
-const language = (getLanguageFromURL(Astro.url.pathname) || 'en') as SupportedLanguage;
-
-const t = getAboutTranslations(language);
-
-const pageDescription = t.pageDescription;
-
-const i18nData = {
-  currentLang: language,
-};
-
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Alessandro Romano',
-  alternateName: 'Ale Romano',
-  description:
-    'Senior Engineering Manager at Mollie, father of two amazing kids, and funny lovely husband. Addicted to details and obsessed with how things work: from Cloud services to human relationships.',
-  url: 'https://aleromano.com',
-  image: 'https://aleromano.com/alepro.png',
-  sameAs: [
-    'https://twitter.com/_aleromano',
-    'https://github.com/aleromano92',
-    'https://linkedin.com/in/alessandroromano92',
-    'https://aleromano.com',
-  ],
-  jobTitle: 'Senior Engineering Manager',
-  worksFor: {
-    '@type': 'Organization',
-    name: 'Mollie',
-    url: 'https://mollie.com',
-  },
-  knowsAbout: [
-    'Software Engineering',
-    'Engineering Management',
-    'Cloud Architecture',
-    'Team Leadership',
-    'TypeScript',
-    'JavaScript',
-    'Azure',
-    'System Design',
-  ],
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Busto Arsizio',
-    addressRegion: 'Lombardy',
-    addressCountry: 'IT',
-  },
-  nationality: 'Italian',
-  speaks: [
-    {
-      '@type': 'Language',
-      name: 'Italian',
-      alternateName: 'it',
-    },
-    {
-      '@type': 'Language',
-      name: 'English',
-      alternateName: 'en',
-    },
-  ],
-};
-
 export const prerender = true;
+
+const language: SupportedLanguage = 'en';
+const t = aboutStrings(language);
 ---
 
-<BaseLayout page="about" pageTitle={pageTitle} description={pageDescription} i18nData={i18nData} structuredData={structuredData}>
+<BaseLayout
+  page="about"
+  pageTitle={t.pageTitle}
+  description={t.description}
+  i18nData={{ currentLang: language }}
+  structuredData={personStructuredData(language, t.description, portrait.src)}
+>
   <BaseAbout language={language} />
+  <PhotoZoom slot="overlays" language={language} />
 </BaseLayout>

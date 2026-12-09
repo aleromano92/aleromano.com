@@ -1,11 +1,6 @@
 [
   "presentations/style.css",
-  "src/components/GitHubCommits.astro",
   "src/components/SocialLink.astro",
-  "src/components/TwitterFeed.astro",
-  "src/components/TwitterPostCard.astro",
-  "src/components/TwitterTombstone.astro",
-  "src/components/pages/BaseAbout.astro",
   "src/components/pages/BaseContact.astro",
   "src/layouts/CVLayout.astro",
   "src/pages/404.astro",

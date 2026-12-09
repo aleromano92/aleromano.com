@@ -1,0 +1,59 @@
+---
+import blackHole from '../../assets/black-hole.jpg';
+import family from '../../assets/family.png';
+import finalFantasy from '../../assets/final-fantasies.jpg';
+import logo from '../../assets/logo-programming-language.jpg';
+import onePiece from '../../assets/one-piece.jpg';
+import pentium from '../../assets/pentium-ii.jpeg';
+import pokemon from '../../assets/poke-yellow.jpg';
+import portrait from '../../assets/portrait.jpg';
+import rpg from '../../assets/rpg.webp';
+import running from '../../assets/running.png';
+import speaking from '../../assets/speaking.png';
+import tennis from '../../assets/tennis.jpg';
+import Snap from '../ui/Snap.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { biographyChapters, type BiographyImage } from './biography';
+import { aboutStrings } from './strings';
+
+interface Props {
+  language: SupportedLanguage;
+}
+
+const IMAGES: Record<BiographyImage, ImageMetadata> = {
+  rpg,
+  pentium,
+  logo,
+  pokemon,
+  onePiece,
+  finalFantasy,
+  running,
+  blackHole,
+  tennis,
+  speaking,
+  family,
+  portrait,
+};
+const { language } = Astro.props;
+const t = aboutStrings(language);
+---
+
+<section class="block" id="biography" aria-labelledby="h-biography">
+  <h2 class="h-rule" id="h-biography">{t.biographyTitle}</h2>
+  {
+    biographyChapters(language).map((chapter) => (
+      <>
+        <div class="prose">
+          {chapter.paragraphs.map((paragraph) => (
+            <p set:html={paragraph} />
+          ))}
+        </div>
+        <ul class="snaps trio">
+          {chapter.photos.map((photo) => (
+            <Snap image={IMAGES[photo.image]} alt={photo.alt} caption={photo.caption} enlargeLabel={t.enlarge} />
+          ))}
+        </ul>
+      </>
+    ))
+  }
+</section>

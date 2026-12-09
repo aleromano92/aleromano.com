@@ -1,0 +1,78 @@
+---
+import Button from '../ui/Button.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { formatPeriod } from '../../utils/dates';
+import { getLocalizedPathname } from '../../utils/i18n';
+import { relevantJobs, type Company } from './experience';
+import { aboutStrings } from './strings';
+
+interface Props {
+  language: SupportedLanguage;
+}
+
+interface Logo {
+  light: string;
+  dark: string;
+  width: number;
+  height: number;
+}
+
+const LOGOS: Record<Company, Logo> = {
+  mollie: { light: '/Mollie-Logo-Black-2023.svg', dark: '/Mollie-Logo-White-2023.svg', width: 320, height: 94 },
+  aidexa: { light: '/aidexa-black.svg', dark: '/aidexa-white.svg', width: 796, height: 75 },
+  lastminute: { light: '/lastminute.svg', dark: '/lastminute-white.svg', width: 169, height: 40 },
+};
+const LINKEDIN = 'https://www.linkedin.com/in/alessandroromano92';
+const { language } = Astro.props;
+const t = aboutStrings(language);
+---
+
+<section class="block" id="experience" aria-labelledby="h-experience">
+  <h2 class="h-rule" id="h-experience">{t.experienceTitle}</h2>
+  <p class="sec-intro">{t.experienceIntro}</p>
+  <ul class="jobs">
+    {
+      relevantJobs(language).map((job) => (
+        <li class="job">
+          <div class="job-when">
+            <p class="label">{formatPeriod(job.period, language)}</p>
+            {job.current && <span class="badge">{t.currentPosition}</span>}
+          </div>
+          <div class="job-body">
+            <img
+              class="job-logo logo-l"
+              data-company={job.company}
+              src={LOGOS[job.company].light}
+              width={LOGOS[job.company].width}
+              height={LOGOS[job.company].height}
+              alt={job.name}
+              loading="lazy"
+            />
+            <img
+              class="job-logo logo-d"
+              data-company={job.company}
+              src={LOGOS[job.company].dark}
+              width={LOGOS[job.company].width}
+              height={LOGOS[job.company].height}
+              alt={job.name}
+              loading="lazy"
+            />
+            <h3>{job.role}</h3>
+            {job.description.map((paragraph) => (
+              <p set:html={paragraph} />
+            ))}
+            <ul>
+              {job.achievements.map((achievement) => (
+                <li>{achievement}</li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="actions">
+    <Button href={getLocalizedPathname('/aleromano-cv', language)} arrow>{t.viewCv}</Button>
+    <Button href={LINKEDIN} variant="secondary" external>{t.linkedIn}</Button>
+  </div>
+</section>
