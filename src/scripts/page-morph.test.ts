@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { closePage, openPage, settled, type PageOptions, type TestPage } from '../mocks/page';
-import { inView, linkTo, pagePath } from './page-morph';
+import { armPageMorph, inView, linkTo, pageMorphScript, pagePath } from './page-morph';
 
 const HERE = 'https://aleromano.com/blog';
 
@@ -51,63 +51,72 @@ describe('a Card in view', () => {
   });
 });
 
-describe('initPageMorph', () => {
-  const LIST = `
-    <ul>
-      <li class="card">
-        <div class="card-img"><img src="/first.webp" alt=""></div>
-        <h3 class="card-title"><a class="tlink" href="/posts/first">First</a></h3>
-      </li>
-      <li class="card">
-        <div class="card-img"><img src="/second.webp" alt=""></div>
-        <h3 class="card-title"><a class="tlink" href="/posts/second">Second</a></h3>
-      </li>
-    </ul>
-    <a class="elsewhere" href="/about">About</a>
-    <p class="plain">Text</p>`;
+const LIST = `
+  <ul>
+    <li class="card">
+      <div class="card-img"><img src="/first.webp" alt=""></div>
+      <h3 class="card-title"><a class="tlink" href="/posts/first">First</a></h3>
+    </li>
+    <li class="card">
+      <div class="card-img"><img src="/second.webp" alt=""></div>
+      <h3 class="card-title"><a class="tlink" href="/posts/second">Second</a></h3>
+    </li>
+  </ul>
+  <a class="elsewhere" href="/about">About</a>
+  <p class="plain">Text</p>`;
 
-  beforeEach(() => {
-    vi.resetModules();
+function openList(options: PageOptions = {}): TestPage {
+  const page = openPage(LIST, { address: 'https://aleromano.com/blog', ...options });
+  page.place('.card:nth-child(1)', { top: 100, bottom: 500 });
+  page.place('.card:nth-child(2)', { top: 100, bottom: 500 });
+  return page;
+}
+
+function transition() {
+  let finish = (): void => undefined;
+  const finished = new Promise<void>((resolve) => {
+    finish = resolve;
   });
+  return { finish, viewTransition: { finished, ready: Promise.resolve(), skipTransition: vi.fn() } };
+}
 
+function leaveFor(page: TestPage, url: string | null, given = transition()) {
+  page.window.fire('pageswap', { viewTransition: given.viewTransition, activation: url ? { entry: { url } } : null });
+  return given;
+}
+
+function arriveFrom(page: TestPage, from: { browser?: string; referrer?: string }, given = transition()) {
+  Object.assign(page.window, { navigation: from.browser ? { activation: { from: { url: from.browser } } } : undefined });
+  Object.defineProperty(page.document, 'referrer', { value: from.referrer ?? '', configurable: true });
+  page.window.fire('pagereveal', { viewTransition: given.viewTransition });
+  return given;
+}
+
+function marked(page: TestPage): string[] {
+  return [...page.document.querySelectorAll('[data-morph]')].map(
+    (part) => `${part.getAttribute('data-morph')}: ${part.getAttribute('src') ?? part.textContent}`,
+  );
+}
+
+describe('armPageMorph, when a page is left', () => {
   afterEach(closePage);
 
-  async function start(options: PageOptions = {}): Promise<TestPage> {
-    const page = openPage(LIST, { address: 'https://aleromano.com/blog', ...options });
-    (await import('./page-morph')).initPageMorph();
-    page.place('.card:nth-child(1)', { top: 100, bottom: 500 });
-    page.place('.card:nth-child(2)', { top: 100, bottom: 500 });
+  function start(options: PageOptions = {}): TestPage {
+    const page = openList(options);
+    armPageMorph();
     return page;
   }
 
-  function transition() {
-    let finish = (): void => undefined;
-    const finished = new Promise<void>((resolve) => {
-      finish = resolve;
-    });
-    return { finish, viewTransition: { finished, ready: Promise.resolve(), skipTransition: vi.fn() } };
-  }
-
-  const leaveFor = (page: TestPage, url: string | null, given = transition()) => {
-    page.window.fire('pageswap', { viewTransition: given.viewTransition, activation: url ? { entry: { url } } : null });
-    return given;
-  };
-
-  const marked = (page: TestPage) =>
-    [...page.document.querySelectorAll('[data-morph]')].map(
-      (part) => `${part.getAttribute('data-morph')}: ${part.getAttribute('src') ?? part.textContent}`,
-    );
-
-  it('marks the image and the title of the Card that leads to the page being opened', async () => {
-    const page = await start();
+  it('marks the image and the title of the Card that leads to the page being opened', () => {
+    const page = start();
 
     leaveFor(page, 'https://aleromano.com/posts/second');
 
     expect(marked(page)).toEqual(['image: /second.webp', 'title: Second']);
   });
 
-  it('falls back to the link just followed when the browser does not name the destination', async () => {
-    const page = await start();
+  it('falls back to the link just followed when the browser does not name the destination', () => {
+    const page = start();
 
     page.click('.card:nth-child(1) a');
     leaveFor(page, null);
@@ -115,8 +124,8 @@ describe('initPageMorph', () => {
     expect(marked(page)).toEqual(['image: /first.webp', 'title: First']);
   });
 
-  it('forgets the link once something that is not a link is clicked', async () => {
-    const page = await start();
+  it('forgets the link once something that is not a link is clicked', () => {
+    const page = start();
     page.click('.card:nth-child(1) a');
 
     page.click('.plain');
@@ -125,8 +134,8 @@ describe('initPageMorph', () => {
     expect(marked(page)).toEqual([]);
   });
 
-  it('marks one Card at a time', async () => {
-    const page = await start();
+  it('marks one Card at a time', () => {
+    const page = start();
     leaveFor(page, 'https://aleromano.com/posts/first');
 
     leaveFor(page, 'https://aleromano.com/posts/second');
@@ -134,8 +143,8 @@ describe('initPageMorph', () => {
     expect(marked(page)).toEqual(['image: /second.webp', 'title: Second']);
   });
 
-  it('marks nothing when no Card leads to the page, clearing earlier marks', async () => {
-    const page = await start();
+  it('marks nothing when no Card leads to the page, clearing earlier marks', () => {
+    const page = start();
     leaveFor(page, 'https://aleromano.com/posts/first');
 
     leaveFor(page, 'https://aleromano.com/about');
@@ -143,8 +152,8 @@ describe('initPageMorph', () => {
     expect(marked(page)).toEqual([]);
   });
 
-  it('does not mark a Card that is out of view', async () => {
-    const page = await start();
+  it('does not mark a Card that is out of view', () => {
+    const page = start();
     page.place('.card:nth-child(2)', { top: 900, bottom: 1300 });
 
     leaveFor(page, 'https://aleromano.com/posts/second');
@@ -152,32 +161,82 @@ describe('initPageMorph', () => {
     expect(marked(page)).toEqual([]);
   });
 
-  it('leaves a navigation without a transition alone', async () => {
-    const page = await start();
+  it('leaves a navigation without a transition alone', () => {
+    const page = start();
 
     page.window.fire('pageswap', { viewTransition: null, activation: { entry: { url: 'https://aleromano.com/posts/first' } } });
 
     expect(marked(page)).toEqual([]);
   });
 
-  it('skips the transition while motion is paused', async () => {
-    const page = await start({ stored: { motion: 'off' } });
+  it('skips the transition while motion is paused', () => {
+    const page = start();
+    page.root.setAttribute('data-motion-off', '');
 
     const leaving = leaveFor(page, 'https://aleromano.com/posts/first');
-    const arriving = transition();
-    page.window.fire('pagereveal', { viewTransition: arriving.viewTransition });
 
     expect(leaving.viewTransition.skipTransition).toHaveBeenCalled();
-    expect(arriving.viewTransition.skipTransition).toHaveBeenCalled();
+    expect(marked(page)).toEqual([]);
+  });
+
+  it('skips the transition for a visitor who asked for reduced motion', () => {
+    const page = start({ reducedMotion: true });
+
+    const leaving = leaveFor(page, 'https://aleromano.com/posts/first');
+
+    expect(leaving.viewTransition.skipTransition).toHaveBeenCalled();
+    expect(marked(page)).toEqual([]);
+  });
+});
+
+describe('armPageMorph, when a page is shown', () => {
+  afterEach(closePage);
+
+  function start(options: PageOptions = {}): TestPage {
+    const page = openList(options);
+    armPageMorph();
+    return page;
+  }
+
+  it('marks the Card of the post the visitor comes back from', () => {
+    const page = start();
+
+    arriveFrom(page, { browser: 'https://aleromano.com/posts/second' });
+
+    expect(marked(page)).toEqual(['image: /second.webp', 'title: Second']);
+  });
+
+  it('reads the page it comes from in the referrer when the browser has no navigation record', () => {
+    const page = start();
+
+    arriveFrom(page, { referrer: 'https://aleromano.com/posts/first/' });
+
+    expect(marked(page)).toEqual(['image: /first.webp', 'title: First']);
+  });
+
+  it('marks nothing when the visitor comes from a page no Card leads to, or from another site', () => {
+    const page = start();
+
+    arriveFrom(page, { browser: 'https://aleromano.com/about' });
+    expect(marked(page)).toEqual([]);
+
+    arriveFrom(page, { referrer: 'https://example.com/posts/first' });
+    expect(marked(page)).toEqual([]);
+  });
+
+  it('does not mark a Card that is out of view', () => {
+    const page = start();
+    page.place('.card:nth-child(2)', { top: 900, bottom: 1300 });
+
+    arriveFrom(page, { browser: 'https://aleromano.com/posts/second' });
+
     expect(marked(page)).toEqual([]);
   });
 
   it('keeps the marks while the page is being revealed and removes them afterwards', async () => {
-    const page = await start();
-    leaveFor(page, 'https://aleromano.com/posts/first');
-    const arriving = transition();
+    const page = start();
 
-    page.window.fire('pagereveal', { viewTransition: arriving.viewTransition });
+    const arriving = arriveFrom(page, { browser: 'https://aleromano.com/posts/first' });
     expect(marked(page)).toHaveLength(2);
     expect(arriving.viewTransition.skipTransition).not.toHaveBeenCalled();
 
@@ -186,12 +245,41 @@ describe('initPageMorph', () => {
     expect(marked(page)).toEqual([]);
   });
 
-  it('removes the marks at once when the page is shown without a transition', async () => {
-    const page = await start();
+  it('skips the transition while motion is paused, and marks nothing', () => {
+    const page = start();
+    page.root.setAttribute('data-motion-off', '');
+
+    const arriving = arriveFrom(page, { browser: 'https://aleromano.com/posts/first' });
+
+    expect(arriving.viewTransition.skipTransition).toHaveBeenCalled();
+    expect(marked(page)).toEqual([]);
+  });
+
+  it('removes the marks at once when the page is shown without a transition', () => {
+    const page = start();
     leaveFor(page, 'https://aleromano.com/posts/first');
 
     page.window.fire('pagereveal', { viewTransition: null });
 
     expect(marked(page)).toEqual([]);
+  });
+});
+
+describe('the page-morph script for the page head', () => {
+  afterEach(closePage);
+
+  it('is text that arms the page by itself, with nothing from the module around it', () => {
+    const page = openList();
+
+    new Function(pageMorphScript())();
+    leaveFor(page, 'https://aleromano.com/posts/second');
+    expect(marked(page)).toEqual(['image: /second.webp', 'title: Second']);
+
+    arriveFrom(page, { browser: 'https://aleromano.com/posts/first' });
+    expect(marked(page)).toEqual(['image: /first.webp', 'title: First']);
+  });
+
+  it('cannot end the script element it is written into', () => {
+    expect(pageMorphScript()).not.toContain('</script');
   });
 });

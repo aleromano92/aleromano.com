@@ -61,3 +61,11 @@ export interface PaintClock {
 export function afterFirstPaint(start: () => void, clock: PaintClock = window): void {
   clock.requestAnimationFrame(() => clock.setTimeout(start, 0));
 }
+
+export interface Settling {
+  finished: Promise<unknown>;
+}
+
+export function afterIntro(intro: readonly Settling[], start: () => void, clock: PaintClock = window): Promise<void> {
+  return Promise.allSettled(intro.map((animation) => animation.finished)).then(() => afterFirstPaint(start, clock));
+}

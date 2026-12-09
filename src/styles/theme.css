@@ -149,7 +149,7 @@
   --control: 3rem;
   --page-top: calc(var(--hd-h) + var(--sp-32));
   --wrap: 72rem;
-  --measure: 40rem;
+  --measure: 46rem;
   --deck-measure: 46rem;
   --deck-measure-dense: 34rem;
   --deck-portrait-room: 23rem;
@@ -200,6 +200,7 @@
   --dur-ticker: 48s;
   --stagger: 120ms;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
 
   --hz-r: max(160vw, 100rem);
   --hz-cx: 46%;

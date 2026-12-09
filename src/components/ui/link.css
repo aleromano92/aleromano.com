@@ -7,6 +7,24 @@
   transform: translateX(0.25rem);
 }
 
+.link .arr-back {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0.35em;
+  vertical-align: -0.4em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur) var(--ease);
+}
+
+.link:hover .arr-back {
+  transform: translateX(-0.25rem);
+}
+
 .link {
   color: var(--accent);
   text-decoration: underline;

@@ -191,6 +191,10 @@
     animation: ignite var(--dur-ignite) var(--ease) backwards;
   }
 
+  :root[data-motion-off] :is(.w > span, .kicker, .lede, .hero .actions, .hero-portrait, .hero-ring, .hero-band) {
+    animation: none;
+  }
+
   @keyframes word-up {
     from {
       transform: translateY(110%);

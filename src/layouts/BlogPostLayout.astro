@@ -91,7 +91,7 @@ const contactHref = `${getLocalizedPathname('/contact', currentLang)}?reason=blo
   </Fragment>
   <article class="article wrap">
     <p class="eyebrow">
-      <TextLink href={getLocalizedPathname('/blog', currentLang)} tap>← {t.backToBlog}</TextLink>
+      <TextLink href={getLocalizedPathname('/blog', currentLang)} tap back>{t.backToBlog}</TextLink>
       <time datetime={isoDay(frontmatter.pubDate)}>{formatLongDate(frontmatter.pubDate, currentLang)}</time>
       <span>{formatReadingTime(readingTime, currentLang)}</span>
     </p>
@@ -107,7 +107,7 @@ const contactHref = `${getLocalizedPathname('/contact', currentLang)}?reason=blo
             src={frontmatter.image.url}
             alt={frontmatter.image.alt}
             widths={[640, 960, 1280, 1920]}
-            sizes="(max-width: 58rem) 100vw, 42rem"
+            sizes="(max-width: 58rem) 100vw, 46rem"
             quality="high"
             loading="eager"
             fetchpriority="high"

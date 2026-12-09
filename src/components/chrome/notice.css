@@ -39,6 +39,10 @@
   .notice:not([hidden]) {
     animation: fade-up var(--dur-slow) var(--ease) backwards;
   }
+
+  :root[data-motion-off] .notice:not([hidden]) {
+    animation: none;
+  }
 }
 
 @media print {

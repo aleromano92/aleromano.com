@@ -1,7 +1,3 @@
-import { motion } from './motion';
-
-const MORPH = 'data-morph';
-
 export interface Box {
   top: number;
   bottom: number;
@@ -30,45 +26,59 @@ export function inView(box: Box, viewportHeight: number): boolean {
   return box.bottom > 0 && box.top < viewportHeight;
 }
 
-function skip(transition: ViewTransition): void {
+function clearMorph(): void {
+  document.querySelectorAll('[data-morph]').forEach((part) => part.removeAttribute('data-morph'));
+}
+
+function morphCardOf(otherPage: string | null): void {
+  clearMorph();
+  const links = document.querySelectorAll<HTMLAnchorElement>('.card .card-title a');
+  const card = linkTo(links, otherPage, location.href)?.closest('.card');
+  if (!card || !inView(card.getBoundingClientRect(), window.innerHeight)) return;
+  card.querySelector('.card-img img')?.setAttribute('data-morph', 'image');
+  card.querySelector('.card-title')?.setAttribute('data-morph', 'title');
+}
+
+function motionIsOff(): boolean {
+  return document.documentElement.hasAttribute('data-motion-off') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function skipTransition(transition: ViewTransition): void {
   transition.ready.catch(() => undefined);
   transition.skipTransition();
 }
 
-function clearMorph(): void {
-  document.querySelectorAll(`[${MORPH}]`).forEach((part) => part.removeAttribute(MORPH));
-}
-
-function morphCardTo(destination: string | null): void {
-  clearMorph();
-  const links = document.querySelectorAll<HTMLAnchorElement>('.card .card-title a');
-  const card = linkTo(links, destination, location.href)?.closest('.card');
-  if (!card || !inView(card.getBoundingClientRect(), window.innerHeight)) return;
-  card.querySelector('.card-img img')?.setAttribute(MORPH, 'image');
-  card.querySelector('.card-title')?.setAttribute(MORPH, 'title');
-}
-
-export function initPageMorph(): void {
+export function armPageMorph(): void {
   let followed: string | null = null;
 
   document.addEventListener('click', (event) => {
-    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-    followed = link instanceof HTMLAnchorElement ? link.href : null;
+    const link = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null | undefined;
+    followed = link ? link.href : null;
   });
   window.addEventListener('pageswap', (event) => {
     if (!event.viewTransition) return;
-    if (!motion().allowed()) {
-      skip(event.viewTransition);
+    if (motionIsOff()) {
+      skipTransition(event.viewTransition);
       return;
     }
-    morphCardTo(pagePath(event.activation?.entry.url ?? followed, location.href));
+    morphCardOf(pagePath(event.activation?.entry.url ?? followed, location.href));
   });
   window.addEventListener('pagereveal', (event) => {
     if (!event.viewTransition) {
       clearMorph();
       return;
     }
-    if (!motion().allowed()) skip(event.viewTransition);
+    if (motionIsOff()) {
+      skipTransition(event.viewTransition);
+      return;
+    }
+    morphCardOf(pagePath(window.navigation?.activation?.from?.url ?? document.referrer, location.href));
     event.viewTransition.finished.then(clearMorph, clearMorph);
   });
+}
+
+const PARTS = [pagePath, linkTo, inView, clearMorph, morphCardOf, motionIsOff, skipTransition, armPageMorph];
+
+export function pageMorphScript(): string {
+  return `(function(){${PARTS.join('\n')}\n${armPageMorph.name}();})();`;
 }

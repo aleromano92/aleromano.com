@@ -51,9 +51,10 @@ const [first, second, third] = t.title;
 </section>
 
 <script>
-  import { afterFirstPaint } from '../../scenes/canvas';
+  import { afterIntro } from '../../scenes/canvas';
   import { mountHorizon } from '../../scenes/horizon/scene';
 
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  if (hero) afterFirstPaint(() => mountHorizon(hero));
+  const firstWord = hero?.querySelector('h1 .w > span');
+  if (hero) void afterIntro(firstWord?.getAnimations() ?? [], () => mountHorizon(hero));
 </script>

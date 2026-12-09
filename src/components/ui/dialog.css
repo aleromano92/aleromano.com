@@ -127,6 +127,10 @@ dialog::backdrop {
     animation: zoom-in var(--dur) var(--ease);
   }
 
+  :root[data-motion-off] :is(.sheet[open], .zoom[open]) {
+    animation: none;
+  }
+
   @keyframes sheet-up {
     from {
       transform: translateY(100%);

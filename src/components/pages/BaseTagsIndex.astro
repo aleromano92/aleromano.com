@@ -19,7 +19,7 @@ const t = blogStrings(language);
 ---
 
 <PageHeader title={t.topics} lede={t.topicsLede}>
-  <TextLink slot="eyebrow" href={getLocalizedPathname('/blog', language)} tap>← {t.backToBlog}</TextLink>
+  <TextLink slot="eyebrow" href={getLocalizedPathname('/blog', language)} tap back>{t.backToBlog}</TextLink>
 </PageHeader>
 <div class="wrap list">
   <RowList columns={3}>

@@ -19,7 +19,7 @@ const t = getPicksTranslations(language);
 
 <PageHeader title={issueTitle(entry.data.issue)}>
   <Fragment slot="eyebrow">
-    <TextLink href={getPicksIndexUrl(language)} tap>← {t.allIssues}</TextLink>
+    <TextLink href={getPicksIndexUrl(language)} tap back>{t.allIssues}</TextLink>
     <time datetime={isoDay(entry.data.to)}>{formatIssueRange(entry.data.from, entry.data.to, language)}</time>
     <TextLink href="/picks/rss.xml" tap>RSS</TextLink>
   </Fragment>

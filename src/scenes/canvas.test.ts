@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { afterFirstPaint, between, canvasScale, clamp, pick, rgba, shedLoad } from './canvas';
+import { afterFirstPaint, afterIntro, between, canvasScale, clamp, pick, rgba, shedLoad, type PaintClock } from './canvas';
 
 describe('clamp', () => {
   it('keeps a value inside its range', () => {
@@ -84,5 +84,72 @@ describe('afterFirstPaint', () => {
 
     tasks[0].run();
     expect(start).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('afterIntro', () => {
+  function clock(): { clock: PaintClock; paintAndRun: () => void; waiting: () => number } {
+    const frames: (() => void)[] = [];
+    const tasks: (() => void)[] = [];
+    return {
+      clock: { requestAnimationFrame: (callback) => frames.push(callback), setTimeout: (run) => tasks.push(run) },
+      paintAndRun: () => {
+        frames.splice(0).forEach((frame) => frame());
+        tasks.splice(0).forEach((task) => task());
+      },
+      waiting: () => frames.length,
+    };
+  }
+
+  function animation(): { finished: Promise<void>; end: () => void; cancel: () => void } {
+    let end = (): void => undefined;
+    let cancel = (): void => undefined;
+    const finished = new Promise<void>((resolve, reject) => {
+      end = resolve;
+      cancel = () => reject(new Error('cancelled'));
+    });
+    return { finished, end, cancel };
+  }
+
+  it('holds the work back until every animation of the intro has ended', async () => {
+    const given = clock();
+    const first = animation();
+    const last = animation();
+    const start = vi.fn();
+
+    const armed = afterIntro([first, last], start, given.clock);
+    first.end();
+    await Promise.resolve();
+    expect(given.waiting()).toBe(0);
+
+    last.end();
+    await armed;
+    expect(start).not.toHaveBeenCalled();
+    given.paintAndRun();
+    expect(start).toHaveBeenCalledOnce();
+  });
+
+  it('does not wait for ever on an animation that was cancelled', async () => {
+    const given = clock();
+    const cancelled = animation();
+    const start = vi.fn();
+
+    const armed = afterIntro([cancelled], start, given.clock);
+    cancelled.cancel();
+    await armed;
+    given.paintAndRun();
+
+    expect(start).toHaveBeenCalledOnce();
+  });
+
+  it('starts after the first paint when the page has no intro', async () => {
+    const given = clock();
+    const start = vi.fn();
+
+    await afterIntro([], start, given.clock);
+    expect(start).not.toHaveBeenCalled();
+    given.paintAndRun();
+
+    expect(start).toHaveBeenCalledOnce();
   });
 });

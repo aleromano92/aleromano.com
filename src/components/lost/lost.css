@@ -146,6 +146,10 @@ body[data-page='lost'] .site {
     animation: fade-up var(--dur-hero) var(--ease) calc(var(--stagger) * 4) backwards;
   }
 
+  :root[data-motion-off] :is(.lost-hole, .lost[data-swallowed] .lost-hole, .lost-in > *) {
+    animation: none;
+  }
+
   .lost-in > :nth-child(2) {
     animation-delay: calc(var(--stagger) * 5);
   }

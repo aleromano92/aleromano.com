@@ -35,7 +35,7 @@ unchanged. The old `--color-*`, `--font-size-*`, `--border-radius*`, `--containe
 | Dimensions | `--hd-h` (header), `--mark-h`, `--tap` (44px target), `--control` (48px control), `--wrap` (72rem), `--measure` (40rem), `--page-top`, `--stick-top`, `--hero-foot`, `--hero-reach`, `--hz-r`, `--hz-cx`, `--hz-cy` | |
 | Shape | `--r-xs`, `--r-sm`, `--r-lg`, `--r-pill`; `--bw-1`, `--bw-2`, `--bw-3` | `--r-sm` for controls, `--r-lg` for panels, cards and images; `--bw-3` is the focus ring |
 | Depth | `--elev-1`, `--elev-2`, `--elev-3`, `--scrim`, `--scrim-deep`, `--z-header`, `--z-progress`, `--z-notice`, `--z-skip` | Card hover, terminal, overlays |
-| Motion | `--dur-fast`, `--dur`, `--dur-slow`, `--dur-theme`, `--dur-hero`, `--dur-intro`, `--dur-ignite`, `--dur-blink`, `--dur-ticker`, `--dur-none`, `--stagger`, `--ease` | See [Motion](#motion) |
+| Motion | `--dur-fast`, `--dur`, `--dur-slow`, `--dur-theme`, `--dur-hero`, `--dur-intro`, `--dur-ignite`, `--dur-blink`, `--dur-ticker`, `--dur-none`, `--stagger`, `--ease`, `--ease-move` | See [Motion](#motion) |
 
 ### Themes and the Stage
 
@@ -53,9 +53,10 @@ unchanged. The old `--color-*`, `--font-size-*`, `--border-radius*`, `--containe
 
 - `.wrap` centres content at `--wrap` with `--sp-20` side padding (more where the device has a
   safe-area inset). Wide layouts keep this centred column at any window size.
-- Two-column pages use a 12-column grid with `--sp-24` gutters: text in columns 1–7, which is
-  the `--measure`, and a side column in 10–12. Text and media in the main column share one
-  right edge.
+- Two-column pages use a 12-column grid with `--sp-24` gutters: text in columns 1–8, which is
+  the `--measure` (about 80 characters of body text a line), and a side column in 10–12. Text
+  and media in the main column share one right edge. The Reference used columns 1–7;
+  Alessandro asked for the wider column when he reviewed the built site.
 - Every inner page starts at `--page-top` and opens with an Eyebrow in a 44px slot, so all page
   titles sit at the same height.
 - `.site` is a flex column at least as tall as the window and `main` takes the free space, so
@@ -145,7 +146,10 @@ carried by colour alone.
 
 Mono, 13px, uppercase, tracked, secondary colour. `.label` is a caption inside a section.
 `.eyebrow` is the line above a page title: a 44px high flex row that may hold a count, a date,
-a reading time or a `.link.tap` back link ("← Blog"). Every inner page has one.
+a reading time or a `.link.tap` back link ("← Blog"). Every inner page has one. The arrow of a
+back link is drawn (`TextLink back`, the `back` Icon), not typed: the fonts the site ships have
+no arrow glyphs, so a typed one comes from whatever font the device falls back to, and in the
+mono label it came out as a small dash. It is not underlined and moves 4px left on hover.
 
 ### Card (`.card`)
 
@@ -217,7 +221,11 @@ cards, frozen posts, terminal body).
 - Motion toggle (`.motion-btn`, `[data-toggle-motion]`): an Icon button labelled "Pause
   animations" with `aria-pressed`. Pressed, it stops both Scenes on their current frame, freezes
   the ticker and the terminal caret, and makes script-driven motion (page transitions, typing)
-  instant. The choice is stored (`localStorage` key `motion`) and restored on the next visit. The button is hidden under
+  instant. One-shot animations (page intros, the sheet, the zoom, the notice, reveals on
+  scroll) do not run at all: each has a `:root[data-motion-off]` rule next to it, and the
+  attribute is set before the first paint, so a page loaded with motion paused appears in its
+  final state. The reading progress bar keeps following the scroll. The choice is stored
+  (`localStorage` key `motion`) and restored on the next visit. The button is hidden under
   `prefers-reduced-motion: reduce`, where everything is already still. It exists because motion
   that runs for more than five seconds needs a way to pause it (WCAG 2.2.2).
 - Theme toggle: an Icon button showing a sun in light and a moon in dark, labelled "Switch
@@ -269,9 +277,10 @@ talk" (link). The cut-out portrait stands on the right, on the Horizon.
   and explicit dimensions, with alt text "Alessandro Romano, smiling, arms crossed". It never
   reacts to the pointer. Its fade starts at 1% opacity, not at 0: a browser times the largest
   paint of an element that starts fully transparent at the end of its fade, 1.4 seconds late.
-- The Horizon is described in [Motion](#the-horizon). It starts right after the first paint,
-  so the text and the portrait never wait for it, and its band fades in from that moment
-  (`data-live`). Without script, or where a canvas cannot be drawn (`data-flat`), a CSS ring
+- The Horizon is described in [Motion](#the-horizon). It starts once the first word of the
+  headline has landed (right after the first paint when nothing animates), and its band fades
+  in from that moment (`data-live`). Setting up the Scene takes a few frames of work, so it
+  must not share the moment with the headline: started together, the words stutter. Without script, or where a canvas cannot be drawn (`data-flat`), a CSS ring
   (`.hero-ring`) draws a static band in the same place.
 - The hero follows the Theme: light ground in the light Theme, Stage in the dark Theme. The
   band of light is equally bright in both.
@@ -387,9 +396,13 @@ A 12-column `article.article.wrap`.
   scrolled to its end), so it is right after a jump or a reload too. At `58rem` the list is
   hidden and the topics follow the article.
 - Navigating from a Card to its post morphs the Card's image and title into the post's hero and
-  title. The Card is marked just before the page is left, so one pair of
-  `view-transition-name`s exists at a time. Going back morphs too when the browser restores
-  the list from its back/forward cache; on a fresh load of the list the pages cross-fade.
+  title, and going back to the list (the back link or the browser's Back) morphs them into
+  the Card again when that Card is in view. The image stays opaque while it travels and the
+  header keeps its own layer above it. The Card is marked just in time (`data-morph`), so one
+  pair of `view-transition-name`s exists at a time: when the page is left, and when a page is
+  shown, by a small script in the page head (`pageMorphScript()` in
+  `src/scripts/page-morph.ts`) that runs before the first paint. The rest of the page
+  cross-fades quickly underneath.
 
 ## Weekly Picks
 
@@ -545,14 +558,14 @@ all CSS animations and transitions are cut to `--dur-none`.
 | Hero title | Page load | Each word rises from below its own line, one after another | `--dur-hero`, `--stagger` apart | `--ease` |
 | Kicker, lede, hero actions | Page load | Fade and rise 1rem, staggered after the words | `--dur-hero` | `--ease` |
 | Portrait | Page load | Fades in while rising 2.5rem | `--dur-intro` | `--ease` |
-| Horizon band | Page load | Fades in ("ignites") | `--dur-ignite` | `--ease` |
+| Horizon band | After the headline's first word | Fades in ("ignites") | `--dur-ignite` | `--ease` |
 | Sections (`.rv`) | Entering the window | Fade and rise, tied to scroll position | Scroll-driven | Linear |
 | Ticker | Always | Scrolls left by one copy, loops | `--dur-ticker` | Linear |
 | Terminal | Scrolled into view | Command typed, then lines appear `--stagger` apart | About 40–80ms a character | `--ease` for lines |
 | Caret | Always | Blinks | `--dur-blink` | Steps |
 | Buttons, links, chips, cards | Hover, focus | Colour, border, lift | `--dur` (`--dur-fast` for underlines) | `--ease` |
 | Theme change | Toggle | Circular reveal from the button | `--dur-theme` | `--ease` |
-| Page change | Navigation | Cross-fade; a post's image and title morph from its Card | `--dur-slow` | `--ease` |
+| Page change | Navigation | Cross-fade; a post's image and title travel between the Card and the post | `--dur` for the cross-fade, `--dur-slow` for the travel | `--ease`; `--ease-move` for the travel, which starts and lands slowly so the eye can follow it |
 | Sheet, zoom, notice | Open | Slide up, scale in, fade up | `--dur-slow`, `--dur`, `--dur-slow` | `--ease` |
 | Progress bar | Scroll | Grows with reading position | Scroll-driven | Linear |
 | 404 Scene | Page load | See below | About 5 seconds, then ambient | |

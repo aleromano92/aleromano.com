@@ -124,13 +124,38 @@ button {
 
   ::view-transition-group(*) {
     animation-duration: var(--dur-slow);
+    animation-timing-function: var(--ease-move);
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: var(--dur);
     animation-timing-function: var(--ease);
+  }
+
+  ::view-transition-group(post-hero) {
+    overflow: clip;
+    border-radius: var(--r-lg);
   }
 
   ::view-transition-old(post-hero),
   ::view-transition-new(post-hero) {
     height: 100%;
     object-fit: cover;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(post-hero) {
+    animation: none;
+  }
+
+  ::view-transition-old(post-hero):only-child {
+    animation: morph-out var(--dur) var(--ease) both;
+  }
+
+  @keyframes morph-out {
+    to {
+      opacity: 0;
+    }
   }
 
   [data-morph='image'],
@@ -143,7 +168,11 @@ button {
     view-transition-name: post-title;
   }
 
-  :root[data-vt='theme'] :is([data-morph], .art-hero img, .art-head h1) {
+  .hd {
+    view-transition-name: site-header;
+  }
+
+  :root[data-vt='theme'] :is([data-morph], .art-hero img, .art-head h1, .hd) {
     view-transition-name: none;
   }
 
@@ -172,6 +201,10 @@ button {
       animation: rv-in linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 42%;
+    }
+
+    :root[data-motion-off] .rv {
+      animation: none;
     }
 
     @keyframes rv-in {

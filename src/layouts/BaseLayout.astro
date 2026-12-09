@@ -6,6 +6,7 @@ import Header from '../components/chrome/Header.astro';
 import Notice from '../components/chrome/Notice.astro';
 import SEO from '../components/SEO.astro';
 import { chromeStrings } from '../components/chrome/strings';
+import { pageMorphScript } from '../scripts/page-morph';
 import defaultSocialImage from '../assets/og-card.jpg';
 import '../styles/index.css';
 
@@ -96,6 +97,7 @@ const overScene = page === 'home' || page === 'lost';
         if (motion === 'off') root.setAttribute('data-motion-off', '');
       })();
     </script>
+    <script is:inline set:html={pageMorphScript()} />
 
     <SEO
       title={pageTitle + ' | Alessandro Romano'}
