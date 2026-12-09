@@ -72,3 +72,45 @@ _Avoid_: translation pass, rewrite
 
 **Digest**:
 The private, Italian PR description that explains each Candidate the agent shortlisted, so Alessandro can decide what to keep.
+
+### Design
+
+**Token**:
+A named visual value (a colour, a text style, a spacing step, a duration). Everything visible is built from Tokens; a raw value outside the Token file is a defect.
+_Avoid_: variable, constant, theme value
+
+**Primitive**:
+A small interface element that looks and behaves the same everywhere it appears: Button, Link, Chip, Card, Field, Dialog.
+_Avoid_: widget, atom, base component
+
+**Theme**:
+One complete set of Token values. There are two, light and dark, and the visitor's choice overrides the system preference.
+_Avoid_: mode, skin
+
+**Stage**:
+A part of a page that is dark in both Themes: the footer band, the 404 page, the hero in the dark Theme. Inside it, the same Tokens take their dark-on-gold values.
+_Avoid_: dark section, inverted block
+
+**Scene**:
+An animation drawn on a canvas that carries a page's identity. There are two: the Horizon and the 404 Scene.
+_Avoid_: animation, background, effect
+
+**Horizon**:
+The home page Scene: a bowl-shaped band of light, the edge of a black hole seen from close by, on which the portrait stands.
+_Avoid_: hero background, ring, arc
+
+**Mark**:
+The logo: the black hole Gargantua, tilted to the left, with light bending over and under the sphere.
+_Avoid_: icon, planet, Saturn
+
+**Wordmark**:
+"Alessandro Romano" set in the display italic, drawn as outlines so it needs no font. It sits next to the Mark in the header.
+_Avoid_: site title, brand text
+
+**Eyebrow**:
+The small uppercase line above a page title: a count, a date or a link back.
+_Avoid_: kicker (that is the hero's line), breadcrumb
+
+**Reference**:
+The frozen prototype the design was approved on. Implementation is compared against it.
+_Avoid_: mockup, prototype (once approved)

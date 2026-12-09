@@ -1,0 +1,98 @@
+:root {
+  --bar-bg: #0e0b16;
+  --bar-fg: #f6f3fb;
+  --bar-dim: #bdb7cc;
+  --bar-on: #ffe27a;
+  --bar-on-fg: #17141f;
+}
+
+.pbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 100;
+  background: var(--bar-bg);
+  color: var(--bar-fg);
+  font:
+    600 0.8125rem/1 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  padding: 0.5rem max(0.75rem, env(safe-area-inset-right, 0px)) calc(0.5rem + env(safe-area-inset-bottom, 0px))
+    max(0.75rem, env(safe-area-inset-left, 0px));
+}
+
+.pbar-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.pgroup {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.plabel {
+  margin-right: 0.25rem;
+  color: var(--bar-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.6875rem;
+}
+
+.pbar button {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--bar-dim);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bar-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pbar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pbar button[aria-pressed='true'] {
+  background: var(--bar-on);
+  border-color: var(--bar-on);
+  color: var(--bar-on-fg);
+}
+
+.pbar button:focus-visible {
+  outline-color: var(--bar-on);
+}
+
+@media (max-width: 40rem) {
+  .plabel {
+    display: none;
+  }
+
+  body {
+    padding-bottom: 7rem;
+  }
+}
+
+.pbar select {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--bar-dim);
+  border-radius: 999px;
+  background: var(--bar-bg);
+  color: var(--bar-fg);
+  font: inherit;
+}
+
+body {
+  padding-bottom: 4rem;
+}
+
+.site {
+  min-height: calc(100vh - 4rem);
+}

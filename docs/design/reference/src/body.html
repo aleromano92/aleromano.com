@@ -1,0 +1,478 @@
+<script>
+  (function () {
+    var saved = null;
+    try {
+      saved = localStorage.getItem('proto2-theme');
+    } catch (e) {}
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : dark ? 'dark' : 'light');
+    document.body.setAttribute('data-page', 'home');
+  })();
+</script>
+
+<a class="btn btn-primary skip" href="#content" data-skip>Skip to content</a>
+
+<div class="progress" aria-hidden="true"></div>
+
+<div class="site">
+  <header class="hd" data-header>
+    <div class="wrap hd-in">
+      <a class="brand" href="#home" data-go="home" aria-label="Alessandro Romano, home">
+        {{mark}}
+        <span class="brand-name">{{wordmark}}</span>
+      </a>
+      <button class="btn btn-secondary menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">
+        Menu
+      </button>
+      <div class="hd-menu" id="site-menu">
+        <nav class="nav" aria-label="Main">
+          <a href="#home" data-go="home" data-nav="home">Home</a>
+          <a href="#about" data-go="about" data-nav="about">About</a>
+          <a href="#blog" data-go="blog" data-nav="blog">Blog</a>
+          <a href="#picks" data-go="picks" data-nav="picks">Picks</a>
+          <a href="#contact" data-go="contact" data-nav="contact">Contact</a>
+        </nav>
+        <div class="tools">
+          <div class="lang" role="group" aria-label="Language">
+            <a href="#home" data-noop lang="en" hreflang="en" aria-current="true">EN<span class="sr"> English</span></a>
+            <a href="#home" data-noop lang="it" hreflang="it">IT<span class="sr"> Italiano</span></a>
+          </div>
+          <button class="icon-btn motion-btn" type="button" data-toggle-motion aria-pressed="false" aria-label="Pause animations">
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5v13M15 5.5v13" /></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5Z" /></svg>
+          </button>
+          <button class="icon-btn" type="button" data-toggle-theme aria-label="Switch between light and dark theme">
+            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"
+              />
+            </svg>
+            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-home">
+    <section class="hero" data-hero>
+      <div class="hero-disc">
+        <div class="hero-stars" aria-hidden="true"></div>
+        <figure class="hero-portrait">
+          <img
+            src="img/portrait.webp"
+            width="1100"
+            height="1673"
+            alt="Alessandro Romano, smiling, arms crossed"
+            fetchpriority="high"
+          />
+        </figure>
+      </div>
+      <div class="hero-ring" aria-hidden="true"></div>
+      <canvas class="hero-band" aria-hidden="true"></canvas>
+      <canvas class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="wrap hero-in">
+        <p class="kicker">Senior Engineering Manager at Mollie <span aria-hidden="true">·</span> Father of two</p>
+        <h1>
+          <span class="w"><span>Insightful.</span></span> <span class="w"><span>Precise.</span></span>
+          <span class="w"><span class="hl">Human.</span></span>
+        </h1>
+        <p class="lede">
+          I'm addicted to details and obsessed with how things work, from cloud services to human relationships. Since
+          my first Hello World in RPG Maker, I've believed that being an engineer is much more than coding.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#blog" data-go="blog">Read the blog <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn btn-secondary" href="#about" data-go="about">Read my story</a>
+          <a class="link tap" href="#contact" data-go="contact">Let's talk</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" data-ticker>
+      <div class="ticker-track">
+        <ul aria-label="A few things about me">
+          <li>Runner</li>
+          <li>Tennis player for many years</li>
+          <li>One Piece reader for 20+ years</li>
+          <li>First engine: RPG Maker 2000</li>
+          <li>Learned English from Pokémon Yellow</li>
+          <li>Astrophysics and quantum physics for fun</li>
+          <li>Recovering perfectionist</li>
+          <li>Pragmatic optimist</li>
+          <li>Keeps his word</li>
+        </ul>
+      </div>
+    </div>
+
+    <section class="sec wrap" aria-labelledby="h-writing">
+      <div class="sec-head">
+        <h2 id="h-writing">Latest writing</h2>
+        <a class="link tap more" href="#blog" data-go="blog">All 22 posts <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+      {{home-cards}}
+    </section>
+
+    <section class="sec about wrap" aria-labelledby="h-about">
+      <div class="about-text rv">
+        <p class="label">About me</p>
+        <h2 id="h-about">More than an engineering manager.</h2>
+        <p>
+          At five I had taught myself to read by pestering my parents to read me cartoon titles and the words on cookie
+          boxes. An old Pentium II and RPG Maker 2000 did the rest: I was building pixel-art games long before I knew
+          that was software engineering.
+        </p>
+        <p>
+          That curiosity became a career. At lastminute.com I moved 300k customers to a new login with zero downtime. At
+          Banca AideXa I built the engineering team from zero to 18 people. Today at Mollie I lead the engineers who
+          fight financial crime, and the Milan hub I look after grew from 8 to more than 70 people in a year.
+        </p>
+        <p>
+          Away from work I'm a husband and a father of two who still runs, still follows One Piece after twenty years,
+          and still gets lost in questions about time, matter and how the Universe began.
+        </p>
+        <div class="actions">
+          <a class="link tap more" href="#about" data-go="about">More about me <span class="arr" aria-hidden="true">→</span></a>
+          <a class="link tap more" href="#about" data-go="about" data-then="a-now"
+            >What I'm up to now <span class="arr" aria-hidden="true">→</span></a
+          >
+        </div>
+      </div>
+      <ul class="snaps rv" aria-label="Four moments from my story">
+        <li class="snap">
+          <img src="img/snap-rpg.jpg" width="640" height="480" alt="The map editor of RPG Maker 2000" loading="lazy" />
+          <p>My first engine: RPG Maker 2000</p>
+        </li>
+        <li class="snap">
+          <img
+            src="img/snap-onepiece.jpg"
+            width="640"
+            height="480"
+            alt="Luffy from One Piece holding his straw hat"
+            loading="lazy"
+          />
+          <p>One Piece, for more than 20 years</p>
+        </li>
+        <li class="snap">
+          <img src="img/snap-running.jpg" width="640" height="480" alt="Me running in a road race" loading="lazy" />
+          <p>Still running</p>
+        </li>
+        <li class="snap">
+          <img
+            src="img/snap-speaking.jpg"
+            width="640"
+            height="480"
+            alt="Me speaking on stage at a community day"
+            loading="lazy"
+          />
+          <p>On stage</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="sec wrap" aria-labelledby="h-picks">
+      <div class="sec-head">
+        <h2 id="h-picks">Weekly picks</h2>
+        <a class="link tap more" href="#picks" data-go="picks"
+          >{{home-picks-link}} <span class="arr" aria-hidden="true">→</span></a
+        >
+      </div>
+      <p class="sec-intro">
+        Every week I go through the tech newsletters I follow and keep only what I think engineering leaders should
+        read. If it is here, I have read it.
+      </p>
+      {{home-picks}}
+    </section>
+
+    <section class="sec wrap" aria-labelledby="h-commits">
+      <div class="sec-head">
+        <h2 id="h-commits">Latest commits</h2>
+        <a
+          class="link tap more ext"
+          href="https://github.com/aleromano92/aleromano.com/commits/main/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >All commits on GitHub</a
+        >
+      </div>
+      <div class="term stage rv" data-term>
+        <div class="term-bar"><span>aleromano92/aleromano.com</span><span>main</span></div>
+        <div class="term-body">
+          <p class="term-cmd">
+            $ <b data-type="git log --oneline -5">git log --oneline -5</b><span class="caret" aria-hidden="true"></span>
+          </p>
+          <ol class="log">
+            <li>
+              <code class="sha">1a5076f</code>
+              <a class="tlink" href="https://github.com/aleromano92/aleromano.com/commit/1a5076f" target="_blank" rel="noopener noreferrer">Make the collector listen for other containers again (#238)</a>
+              <time>1 hour ago</time>
+            </li>
+            <li>
+              <code class="sha">e5a9e0b</code>
+              <a class="tlink" href="https://github.com/aleromano92/aleromano.com/commit/e5a9e0b" target="_blank" rel="noopener noreferrer">Let the deploy install the host monitor, and make it report drift (#229)</a>
+              <time>2 hours ago</time>
+            </li>
+            <li>
+              <code class="sha">7cb82b2</code>
+              <a class="tlink" href="https://github.com/aleromano92/aleromano.com/commit/7cb82b2" target="_blank" rel="noopener noreferrer">Let updates arrive on their own (#228)</a>
+              <time>2 hours ago</time>
+            </li>
+            <li>
+              <code class="sha">3135ab2</code>
+              <a class="tlink" href="https://github.com/aleromano92/aleromano.com/commit/3135ab2" target="_blank" rel="noopener noreferrer">Send contact mail straight to Gmail, and give Grafana 768 MiB (#227)</a>
+              <time>1 day ago</time>
+            </li>
+            <li>
+              <code class="sha">09cb062</code>
+              <a class="tlink" href="https://github.com/aleromano92/aleromano.com/commit/09cb062" target="_blank" rel="noopener noreferrer">Serve Grafana's static files outside the admin rate limit (#226)</a>
+              <time>1 day ago</time>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <main class="page-post">
+    <article class="article wrap">
+      <p class="eyebrow">
+        <a class="link tap" href="#blog" data-go="blog">← Blog</a>
+        <time datetime="2026-06-24">June 24, 2026</time>
+        <span>11 min read</span>
+      </p>
+      <header class="art-head">
+        <h1>Making My Codebase Agent-Ready</h1>
+        <p class="art-lede">
+          AI writes 99% of the code on this site — though I still read all of it, to learn and stay sharp. But I've made
+          my review focus on what actually matters instead of being a kind of human QA. I introduced deterministic gates
+          that let an AI agent change my code without me losing sleep: CI, coverage, mutation testing, architectural
+          fitness functions, performance budgets, and property-based testing. Along the way, I also found some real
+          bugs.
+        </p>
+        <div class="art-tools">
+          <a class="btn btn-secondary btn-sm" href="#post" data-noop>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5" /><path d="M8 20h8M12 16v4" /></svg>
+            Presentation
+          </a>
+          <button class="btn btn-secondary btn-sm" type="button" data-ai-run="TL;DR"><span aria-hidden="true">✦</span> TL;DR</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-ai-run="Key Points"><span aria-hidden="true">✦</span> Key Points</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-ai-run="Translate to Italian"><span aria-hidden="true">✦</span> Translate to Italian</button>
+        </div>
+        <p class="fine art-tools-note">
+          <span aria-hidden="true">✦</span> Experimental: summarize or translate this post using AI running entirely on your device. No data
+          leaves your browser.
+        </p>
+      </header>
+      <figure class="art-hero">
+        <img
+          src="img/agent-ready-codebase.jpg"
+          width="960"
+          height="394"
+          alt="Me building a picket fence labelled 'DETERMINISTIC' to pen in an autonomous 'AGENT' robot roaming the field"
+        />
+      </figure>
+      <div class="prose">
+        <p>
+          A while ago I wrote about <a href="#post" data-noop>making my site easily digestible</a> by the agents that
+          browse the web: markdown endpoints, <code>llms.txt</code>, structured data.
+        </p>
+        <p>
+          This time I focused on my own Developer eXperience — letting me (or rather, letting an agent) write more code
+          without introducing regressions. I started from a question:
+        </p>
+        <blockquote>
+          <p>
+            What stops a tireless, fast, plausible-sounding contributor with zero accountability from quietly breaking
+            things?
+          </p>
+        </blockquote>
+        <p>
+          The answer turned out to be the same thing that makes
+          <a class="ext" href="https://trunkbaseddevelopment.com/" target="_blank" rel="noopener noreferrer"
+            >trunk-based development</a
+          >
+          work for humans: a scaffolding of <strong>deterministic gates</strong>. This is the story of building that
+          scaffolding — and of the very real bugs that surfaced along the way.
+        </p>
+        <h2 id="s-incident">The Incident That Started It 🧨</h2>
+        <p>
+          It began with the most boring task imaginable: a Dependabot PR bumping <code>nodemailer</code> from 8 to 9. I
+          asked the agent to check it out, run the tests, and verify the contact form still sent email.
+        </p>
+        <p>
+          It did. But while poking around it noticed that one test was <strong>failing</strong>, and far worse:
+          <strong>that failing test had never failed CI.</strong> My pipeline only built a Docker image and deployed
+          it. The tests existed. They simply never ran.
+        </p>
+        <h2 id="s-mutation">Step 2: Mutation Testing — Testing the Tests 🧬</h2>
+        <p>
+          <a class="ext" href="https://en.wikipedia.org/wiki/Mutation_testing" target="_blank" rel="noopener noreferrer"
+            >Mutation testing</a
+          >
+          attacks your code to see whether your tests are any good. It introduces small faults into the source — flips
+          a <code>&gt;</code> to <code>&gt;=</code>, turns <code>if (x)</code> into <code>if (true)</code>, deletes a
+          line — and re-runs your suite against each mutated version (a <em>mutant</em>).
+        </p>
+        <ul>
+          <li>
+            If a test <strong>fails</strong> on the mutant, the mutant is "killed" — your tests would have caught that
+            bug. Good.
+          </li>
+          <li>
+            If every test still <strong>passes</strong>, the mutant <strong>survived</strong> — you have code whose
+            breakage no test would notice. A hole, quantified.
+          </li>
+        </ul>
+        <p>
+          I pointed
+          <a class="ext" href="https://stryker-mutator.io/" target="_blank" rel="noopener noreferrer">Stryker</a> at my
+          <code>utils</code> folder. The headline:
+        </p>
+        <blockquote>
+          <p>
+            One file had <strong>75% line coverage but a 46% mutation score.</strong> Over half of its logic could be
+            silently broken and not a single test would complain.
+          </p>
+        </blockquote>
+        <p>
+          It even pinpointed the kind of bug that hides behind green coverage. In <code>github.ts</code> I have a
+          fallback that, if the GitHub API is unreachable, serves a cached copy even when it is stale. Stryker mutated
+          that branch's condition and the mutant <strong>survived</strong>:
+        </p>
+        <pre tabindex="0" role="region" aria-label="Stryker output"><code>[Survived] ConditionalExpression
+src/utils/github.ts:209:11
+<span class="del">-       if (staleCached) {</span>
+<span class="add">+       if (true) {</span></code></pre>
+        <p>
+          One line of assertion was enough to kill the mutant — <strong>without adding a single covered line</strong>:
+        </p>
+        <pre tabindex="0" role="region" aria-label="Test assertion"><code><span class="cm">// in the "should handle API errors gracefully" test</span>
+expect(mockConsoleWarn).not.toHaveBeenCalledWith(expect.stringContaining(<span class="str">'stale'</span>));</code></pre>
+        <p>That is the whole lesson in one diff: strength is not coverage.</p>
+        <p class="art-end">
+          If this article was useful to you, share it with whoever might benefit from it. And if you want
+          <strong>to discuss</strong> these topics, <a href="#contact" data-contact="blogpost" data-contact-title="Making My Codebase Agent-Ready">write to me</a>.
+        </p>
+      </div>
+      <aside class="art-aside">
+        <nav class="toc" aria-labelledby="toc-title">
+          <h2 class="toc-title" id="toc-title">On this page</h2>
+          <ol>
+            <li><a class="tlink" href="#post" data-scroll="s-incident">The incident that started it</a></li>
+            <li><a class="tlink" href="#post" data-scroll="s-mutation">Step 2: Mutation testing</a></li>
+          </ol>
+        </nav>
+        <ul class="tags" aria-label="Tags">
+          <li><a class="chip" href="#blog" data-tag="AI">AI</a></li>
+          <li><a class="chip" href="#blog" data-tag="aleromano.com">aleromano.com</a></li>
+          <li><a class="chip" href="#blog" data-tag="Best Practices">Best Practices</a></li>
+          <li><a class="chip" href="#blog" data-tag="DevOps">DevOps</a></li>
+          <li><a class="chip" href="#blog" data-tag="Software Engineering">Software Engineering</a></li>
+        </ul>
+      </aside>
+    </article>
+  </main>
+
+  <main class="page-lost">
+    <section class="lost stage" data-lost>
+      <div class="lost-far" aria-hidden="true"></div>
+      <div class="lost-stage" aria-hidden="true">
+        <canvas class="lost-sky"></canvas>
+        <div class="lost-hole">{{mark-full}}</div>
+        <canvas class="lost-flow"></canvas>
+        <p class="lost-code"></p>
+      </div>
+      <div class="wrap lost-in">
+        <p class="label">Error 404 · signal lost</p>
+        <h1>This page crossed the event horizon.</h1>
+        <p class="lost-text">
+          Nothing comes back out of a black hole, not even light, so the page you asked for can't be found any more.
+          Everything on this side is still safe.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#home" data-go="home">Take me home <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn btn-secondary" href="#blog" data-go="blog">Read the blog</a>
+        </div>
+        <p class="lost-path">Last signal from <span class="sr" data-stretch-text>/posts/the-page-you-wanted</span><span data-stretch aria-hidden="true">/posts/the-page-you-wanted</span></p>
+      </div>
+    </section>
+  </main>
+
+{{pages}}
+
+  <footer class="cta stage">
+    <div class="wrap cta-in rv">
+      <div>
+        <p class="label">Work with me</p>
+        <h2>Need help launching your startup, scaling your engineering team, or growing as a software engineer?</h2>
+      </div>
+      <a class="btn btn-primary" href="#contact" data-go="contact">Let's talk <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+    <div class="wrap">
+    <div class="ft-in">
+      <div class="ft-text">
+      <p>
+        © 2026 Alessandro Romano. Content licensed under
+        <a class="link ext" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer"
+          >CC BY-SA 4.0</a
+        >
+      </p>
+      <p class="ft-mid">
+        <a class="link tap" href="#home" data-open-notice>(Not a) Cookie Policy</a>
+        <a class="link tap ft-void" href="#lost" data-go="lost" data-lost-path="/event-horizon">Do not cross the event horizon</a>
+      </p>
+      </div>
+      <nav class="ft-social" aria-label="Elsewhere">
+        <a class="social" href="https://github.com/aleromano92" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" /></svg>
+        </a>
+        <a class="social" href="https://twitter.com/_aleromano" target="_blank" rel="noopener noreferrer" aria-label="X">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+        </a>
+        <a class="social" href="https://www.linkedin.com/in/alessandroromano92" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
+        </a>
+        <a class="social" href="https://www.instagram.com/axel_impero" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" /></svg>
+        </a>
+        <a class="social" href="#home" data-noop aria-label="RSS feed">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.503 20.752c0 1.794-1.456 3.248-3.251 3.248-1.796 0-3.252-1.454-3.252-3.248 0-1.794 1.456-3.248 3.252-3.248 1.795.001 3.251 1.454 3.251 3.248zm-6.503-12.572v4.811c6.05.062 10.96 4.966 11.022 11.009h4.817c-.062-8.71-7.118-15.758-15.839-15.82zm0-3.368c10.58.046 19.152 8.594 19.183 19.188h4.817c-.03-13.231-10.755-23.954-24-24v4.812z" /></svg>
+        </a>
+      </nav>
+    </div>
+    </div>
+  </footer>
+</div>
+
+{{overlays}}
+
+<aside class="pbar" aria-label="Prototype controls">
+  <div class="pbar-in">
+    <div class="pgroup">
+      <label class="plabel" for="p-page">Page</label>
+      <select id="p-page" data-page-select>
+        <option value="home">Home</option>
+        <option value="blog">Blog</option>
+        <option value="tags">Topics</option>
+        <option value="post">Post</option>
+        <option value="picks">Weekly Picks</option>
+        <option value="issue">Picks issue</option>
+        <option value="about">About</option>
+        <option value="cv">CV</option>
+        <option value="contact">Contact</option>
+        <option value="lost">404</option>
+      </select>
+    </div>
+    <div class="pgroup" role="group" aria-label="Theme">
+      <span class="plabel">Theme</span>
+      <button type="button" data-set-theme="light">Light</button>
+      <button type="button" data-set-theme="dark">Dark</button>
+    </div>
+    <div class="pgroup">
+      <button type="button" data-replay>Replay intro</button>
+    </div>
+  </div>
+</aside>
