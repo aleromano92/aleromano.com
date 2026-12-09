@@ -26,6 +26,10 @@ export function isNavigationItemActive(currentUrl: string, targetPath: string): 
     return currentPath === '/';
   }
 
+  if (targetCleanPath === '/about' && currentPath === '/aleromano-cv') {
+    return true;
+  }
+
   if (targetCleanPath === '/blog') {
     return currentPath === '/blog' || currentPath.includes('posts/');
   }

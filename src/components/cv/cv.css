@@ -1,0 +1,142 @@
+.cv-head h1 {
+  margin-top: var(--sp-8);
+  font: var(--text-h1);
+  letter-spacing: var(--track-display);
+}
+
+.cv-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--sp-24);
+}
+
+.cv-main {
+  grid-column: 1 / span 8;
+}
+
+.cv-main {
+  min-width: 0;
+}
+
+.cv-side ul {
+  margin-top: var(--sp-12);
+  padding-left: var(--sp-20);
+  list-style: square;
+  font: var(--text-sm);
+}
+
+.cv-side li + li {
+  margin-top: var(--sp-8);
+}
+
+.cv-side li::marker {
+  color: var(--accent);
+}
+
+.cv {
+  padding-block: var(--page-top) var(--sp-64);
+}
+
+.cv-head {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--sp-32);
+  align-items: start;
+}
+
+.cv-photo {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: var(--bw-1) solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.cv-tag {
+  margin-top: var(--sp-12);
+  font: var(--text-tagline);
+}
+
+.cv-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-24);
+  margin-top: var(--sp-12);
+  color: var(--ink-2);
+}
+
+.cv-head .actions {
+  margin-top: var(--sp-20);
+}
+
+.cv-grid {
+  padding-top: var(--sp-32);
+}
+
+.cv-side {
+  grid-column: 10 / span 3;
+  position: sticky;
+  top: var(--stick-top);
+  align-self: start;
+}
+
+.cv h2 {
+  margin-bottom: var(--sp-14);
+  font: var(--text-h3);
+  letter-spacing: var(--track-heading);
+  padding-top: var(--sp-16);
+  border-top: var(--bw-1) solid var(--line-strong);
+}
+
+.cv-main section + section,
+.cv-side section + section {
+  margin-top: var(--sp-40);
+}
+
+.cv-side ul {
+  font-size: var(--fs-100);
+}
+
+@media (max-width: 58rem) {
+  .cv-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cv-main,
+  .cv-side {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .cv-side {
+    margin-top: var(--sp-40);
+    position: static;
+  }
+
+  .cv-photo {
+    width: 8rem;
+  }
+}
+
+@media print {
+  .cv-head .actions {
+    display: none;
+  }
+
+  .cv {
+    padding-bottom: 0;
+  }
+
+  .cv-side {
+    position: static;
+  }
+
+  .cv-side section {
+    break-inside: avoid;
+  }
+
+  .cv a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

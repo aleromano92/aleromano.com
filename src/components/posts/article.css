@@ -1,0 +1,139 @@
+.article {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: var(--sp-24);
+  padding-block: var(--page-top) var(--sp-64);
+}
+
+.art-head,
+.art-hero {
+  grid-column: 1 / span 7;
+}
+
+.art-head h1 {
+  margin-top: var(--sp-8);
+  font: var(--text-h1-long);
+  letter-spacing: var(--track-display);
+}
+
+.art-lede {
+  max-width: var(--measure);
+  margin-top: var(--sp-18);
+  font: var(--text-lede);
+  color: var(--ink-2);
+}
+
+.art-hero {
+  margin-block: var(--sp-28) var(--sp-32);
+}
+
+.art-hero img {
+  width: 100%;
+  border-radius: var(--r-lg);
+  border: var(--bw-1) solid var(--line);
+}
+
+.art-aside {
+  grid-column: 10 / span 3;
+  grid-row: 3 / span 2;
+  position: sticky;
+  top: var(--sp-96);
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-20);
+  margin-top: var(--sp-28);
+  padding-top: var(--sp-12);
+  border-top: var(--bw-1) solid var(--line-strong);
+}
+
+.toc li {
+  border-bottom: var(--bw-1) solid var(--line);
+}
+
+.toc a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: var(--sp-4) 0 var(--sp-4) var(--sp-14);
+  border-left: var(--bw-3) solid transparent;
+  font: var(--text-xs);
+  transition: border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.toc a[aria-current] {
+  border-left-color: var(--accent);
+  color: var(--accent);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-8);
+}
+
+.progress {
+  display: none;
+}
+
+@media (max-width: 58rem) {
+  .art-head,
+  .art-hero,
+  .art-aside {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .art-aside {
+    position: static;
+    margin-top: var(--sp-32);
+  }
+
+  .toc {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    body[data-page='post'] .progress {
+      display: block;
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      left: 0;
+      right: 0;
+      z-index: var(--z-progress);
+      height: 3px;
+      background: var(--accent);
+      transform-origin: 0 50%;
+      animation: progress linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    @keyframes progress {
+      from {
+        transform: scaleX(0);
+      }
+    }
+  }
+}
+
+.art-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-8);
+  margin-top: var(--sp-24);
+}
+
+.art-tools-note {
+  max-width: var(--measure);
+  margin-top: var(--sp-10);
+}
+
+.prose .art-end {
+  margin-top: var(--sp-40);
+  padding-top: var(--sp-20);
+  border-top: var(--bw-1) solid var(--line-strong);
+}

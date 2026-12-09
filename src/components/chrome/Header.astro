@@ -1,0 +1,97 @@
+---
+import markSvg from '../../assets/brand/mark.svg?raw';
+import wordmarkSvg from '../../assets/brand/wordmark.svg?raw';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import IconButton from '../ui/IconButton.astro';
+import { hasPublishedIssues } from '../picks/published-issues';
+import { LANGUAGES, type SupportedLanguage } from '../../types/i18n';
+import { getLocalizedPathname } from '../../utils/i18n';
+import { isNavigationItemActive } from '../../utils/navigation';
+import { chromeStrings } from './strings';
+
+interface Props {
+  language: SupportedLanguage;
+  originalPost?: string;
+  overScene?: boolean;
+}
+
+const { language, originalPost, overScene = false } = Astro.props;
+const t = chromeStrings(language);
+const pathname = Astro.url.pathname;
+
+const routes = [
+  { path: '/', label: t.navigation.home },
+  { path: '/about', label: t.navigation.about },
+  { path: '/blog', label: t.navigation.blog },
+  ...(hasPublishedIssues() ? [{ path: '/picks', label: t.navigation.picks }] : []),
+  { path: '/contact', label: t.navigation.contact },
+].map((route) => ({
+  href: getLocalizedPathname(route.path, language),
+  label: route.label,
+  current: isNavigationItemActive(pathname, route.path),
+}));
+
+const languages = Object.values(LANGUAGES).map(({ code, name }) => ({
+  code,
+  name,
+  href: code === 'en' && originalPost ? originalPost : getLocalizedPathname(pathname, code),
+  current: code === language,
+}));
+---
+
+<header class="hd" data-header data-scene={overScene ? '' : undefined} data-over={overScene ? '' : undefined}>
+  <div class="wrap hd-in">
+    <a class="brand" href={getLocalizedPathname('/', language)} aria-label={t.homeLabel}>
+      <Fragment set:html={markSvg} />
+      <span class="brand-name"><Fragment set:html={wordmarkSvg.trim()} /></span>
+    </a>
+    <Button
+      variant="secondary"
+      class="menu-btn"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      data-label-open={t.close}
+      data-label-closed={t.menu}
+    >
+      {t.menu}
+    </Button>
+    <div class="hd-menu" id="site-menu">
+      <nav class="nav" aria-label={t.mainNavigation}>
+        {
+          routes.map((route) => (
+            <a href={route.href} aria-current={route.current ? 'page' : undefined}>
+              {route.label}
+            </a>
+          ))
+        }
+      </nav>
+      <div class="tools">
+        <div class="lang" role="group" aria-label={t.languageGroup}>
+          {
+            languages.map((entry) => (
+              <a
+                href={entry.href}
+                lang={entry.code}
+                hreflang={entry.code}
+                data-language={entry.code}
+                aria-current={entry.current ? 'true' : undefined}
+              >
+                {entry.code.toUpperCase()}
+                <span class="sr"> {entry.name}</span>
+              </a>
+            ))
+          }
+        </div>
+        <IconButton class="motion-btn" label={t.pauseAnimations} data-toggle-motion aria-pressed="false">
+          <Icon name="pause" class="i-pause" />
+          <Icon name="play" class="i-play" />
+        </IconButton>
+        <IconButton label={t.switchTheme} data-toggle-theme>
+          <Icon name="sun" class="i-sun" />
+          <Icon name="moon" class="i-moon" />
+        </IconButton>
+      </div>
+    </div>
+  </div>
+</header>

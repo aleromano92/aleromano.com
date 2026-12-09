@@ -1,0 +1,158 @@
+.card:hover .tlink {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-24);
+}
+
+.card {
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: var(--bw-1) solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  transition: transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--bw-1));
+  z-index: 2;
+  padding: var(--bw-2);
+  border-radius: inherit;
+  background: radial-gradient(15rem circle at var(--mx) var(--my), var(--accent), transparent 62%);
+  -webkit-mask: linear-gradient(var(--opaque) 0 0) content-box,
+    linear-gradient(var(--opaque) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--opaque) 0 0) content-box exclude,
+    linear-gradient(var(--opaque) 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--elev-1);
+}
+
+.card:hover::after {
+  opacity: 1;
+}
+
+.card:has(a:focus-visible) {
+  outline: var(--bw-3) solid var(--accent);
+  outline-offset: var(--bw-3);
+  transform: translateY(-4px);
+  box-shadow: var(--elev-1);
+}
+
+.card-title a:focus-visible {
+  outline: none;
+}
+
+.card-img {
+  overflow: hidden;
+  border-radius: calc(var(--r-lg) - var(--bw-1)) calc(var(--r-lg) - var(--bw-1)) 0 0;
+}
+
+.card-img img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-10);
+  padding: var(--sp-24);
+}
+
+.card-title {
+  font: var(--text-title);
+  letter-spacing: var(--track-heading);
+}
+
+.card-title a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.card p {
+  font: var(--text-sm);
+  color: var(--ink-2);
+}
+
+@media (max-width: 58rem) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+
+  .card:last-child:nth-child(odd) .card-img {
+    flex: 0 0 50%;
+    border-radius: calc(var(--r-lg) - var(--bw-1)) 0 0 calc(var(--r-lg) - var(--bw-1));
+  }
+
+  .card:last-child:nth-child(odd) .card-img img {
+    height: 100%;
+  }
+}
+
+@media (max-width: 40rem) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card:last-child:nth-child(odd) {
+    flex-direction: column;
+  }
+
+  .card:last-child:nth-child(odd) .card-img {
+    flex: none;
+    border-radius: calc(var(--r-lg) - var(--bw-1)) calc(var(--r-lg) - var(--bw-1)) 0 0;
+  }
+
+  .card:last-child:nth-child(odd) .card-img img {
+    height: auto;
+  }
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-16);
+}
+
+.card-meta span,
+.card-tags {
+  font: var(--text-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.card .card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-12);
+  margin-top: auto;
+  padding-top: var(--sp-8);
+}

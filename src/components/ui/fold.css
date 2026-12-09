@@ -1,0 +1,38 @@
+.folds {
+  margin-top: var(--sp-24);
+  border-top: var(--bw-1) solid var(--line);
+}
+
+.fold {
+  border-bottom: var(--bw-1) solid var(--line);
+}
+
+.fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  min-height: 3.25rem;
+  font: var(--text-subtitle);
+  list-style: none;
+  cursor: pointer;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold summary::after {
+  content: '+';
+  color: var(--accent);
+  font: var(--text-glyph);
+  transition: transform var(--dur) var(--ease);
+}
+
+.fold[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.fold > :not(summary) {
+  margin-block: var(--sp-4) var(--sp-24);
+}

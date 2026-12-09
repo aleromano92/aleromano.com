@@ -23,7 +23,7 @@ const t = getPicksTranslations(language);
 const description = `${t.pageTitle}, ${formatIssueRange(entry.data.from, entry.data.to, language)}. ${t.pageDescription}`;
 ---
 
-<BaseLayout pageTitle={issueTitle(entry.data.issue)} description={description} i18nData={{ currentLang: language }}>
+<BaseLayout page="issue" pageTitle={issueTitle(entry.data.issue)} description={description} i18nData={{ currentLang: language }}>
   <link slot="head" rel="alternate" type="application/rss+xml" title={t.pageTitle} href="/picks/rss.xml" />
   <BasePicksIssue language={language} entry={entry} />
 </BaseLayout>

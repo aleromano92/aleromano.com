@@ -1,0 +1,39 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  variant?: 'primary' | 'secondary';
+  size?: 'sm';
+  arrow?: boolean;
+  href?: string;
+  type?: 'button' | 'submit';
+} & Omit<HTMLAttributes<'a'>, 'href' | 'type'> &
+  Omit<HTMLAttributes<'button'>, 'type'>;
+
+const { variant = 'primary', size, arrow = false, href, type = 'button', class: className, ...rest } = Astro.props;
+const classes = ['btn', `btn-${variant}`, size === 'sm' && 'btn-sm', className];
+---
+
+{
+  href ? (
+    <a class:list={classes} href={href} {...rest}>
+      <slot name="icon" />
+      <slot />
+      {arrow && (
+        <span class="arr" aria-hidden="true">
+          →
+        </span>
+      )}
+    </a>
+  ) : (
+    <button class:list={classes} type={type} {...rest}>
+      <slot name="icon" />
+      <slot />
+      {arrow && (
+        <span class="arr" aria-hidden="true">
+          →
+        </span>
+      )}
+    </button>
+  )
+}

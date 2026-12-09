@@ -1,0 +1,171 @@
+.lost {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding-block: calc(var(--hd-h) + var(--sp-4)) var(--sp-32);
+  background: radial-gradient(56rem 30rem at 50% 32%, var(--lost-glow), transparent 70%),
+    var(--void);
+  text-align: center;
+}
+
+.lost-far {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-size: 100% 100%;
+}
+
+.lost-sky {
+  position: absolute;
+  left: -8%;
+  top: -30%;
+  z-index: -1;
+  width: 116%;
+  height: 160%;
+}
+
+.lost-stage {
+  position: relative;
+  flex: none;
+  width: min(92vw, 46rem, 78vh);
+  aspect-ratio: 84 / 48;
+}
+
+.lost-hole .mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.lost-flow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lost-code {
+  position: absolute;
+  left: -10%;
+  top: 4%;
+  display: none;
+  font: var(--text-signal);
+  white-space: pre;
+}
+
+.lost-code span,
+.lost-path [data-stretch] span {
+  display: inline-block;
+  color: color-mix(in oklch, var(--gold-hot), var(--signal-burn) calc(var(--fall, 0) * 100%));
+}
+
+.lost-code span {
+  will-change: transform, opacity;
+}
+
+.lost-code[data-done] {
+  visibility: hidden;
+}
+
+.lost-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: calc(var(--hd-h) / -2);
+}
+
+.lost h1 {
+  max-width: 18ch;
+  margin-top: var(--sp-12);
+  font: var(--text-h1-scene);
+  letter-spacing: var(--track-display);
+  text-wrap: balance;
+}
+
+.lost-text {
+  max-width: 36rem;
+  margin-top: var(--sp-20);
+  color: var(--ink-2);
+  font-size: var(--fs-400);
+  text-wrap: pretty;
+}
+
+.lost .actions {
+  justify-content: center;
+}
+
+.lost-path {
+  max-width: 100%;
+  margin-top: var(--sp-20);
+  color: var(--ink-2);
+  font: var(--text-label);
+  letter-spacing: var(--track-caption);
+}
+
+.lost-path [data-stretch] {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+body[data-page='lost'] .site {
+  background: var(--void);
+}
+
+@media (max-width: 58rem) {
+  .lost-stage {
+    width: min(132vw, 34rem);
+  }
+
+  .lost-code {
+    left: 14%;
+    top: -9%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lost-code {
+    display: flex;
+  }
+
+  .lost-hole {
+    animation: ignite var(--dur-intro) var(--ease) backwards;
+  }
+
+  .lost[data-swallowed] .lost-hole {
+    animation: gulp var(--dur-hero) var(--ease);
+  }
+
+  .lost-in > * {
+    animation: fade-up var(--dur-hero) var(--ease) calc(var(--stagger) * 4) backwards;
+  }
+
+  .lost-in > :nth-child(2) {
+    animation-delay: calc(var(--stagger) * 5);
+  }
+
+  .lost-in > :nth-child(3) {
+    animation-delay: calc(var(--stagger) * 6);
+  }
+
+  .lost-in > :nth-child(4) {
+    animation-delay: calc(var(--stagger) * 7);
+  }
+
+  .lost-in > :nth-child(5) {
+    animation-delay: calc(var(--stagger) * 8);
+  }
+
+  @keyframes gulp {
+    30% {
+      filter: brightness(1.5) saturate(1.15);
+      scale: 1.025;
+    }
+  }
+}

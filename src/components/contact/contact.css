@@ -1,0 +1,78 @@
+.contact-head h1 {
+  margin-top: var(--sp-8);
+  font: var(--text-h1);
+  letter-spacing: var(--track-display);
+}
+
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--gap-fluid);
+  align-items: start;
+  padding-block: var(--page-top) var(--sp-64);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-20);
+  padding: var(--sp-24);
+  border: var(--bw-1) solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form legend {
+  display: block;
+  margin-bottom: var(--sp-8);
+  padding: 0;
+  font: var(--text-ui);
+}
+
+.helper {
+  padding: var(--sp-14) var(--sp-16);
+  background: var(--tint);
+  font: var(--text-xs);
+  border: var(--bw-1) solid var(--line);
+  border-radius: var(--r-sm);
+}
+
+.helper .btn {
+  margin-top: var(--sp-14);
+}
+
+.status-msg {
+  padding: var(--sp-14) var(--sp-16);
+  border: var(--bw-1) solid currentColor;
+  border-radius: var(--r-sm);
+  font-weight: 700;
+}
+
+.status-msg:focus {
+  outline: none;
+}
+
+.status-msg[data-kind='success'] {
+  color: var(--code-add);
+}
+
+.status-msg[data-kind='error'] {
+  color: var(--code-del);
+}
+
+@media (max-width: 58rem) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form {
+    padding: var(--sp-20);
+  }
+}

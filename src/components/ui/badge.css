@@ -1,0 +1,31 @@
+.badge,
+.status {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-2) var(--sp-8);
+  border: var(--bw-1) solid var(--line-strong);
+  border-radius: var(--r-xs);
+  color: var(--ink);
+  font: var(--text-micro);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.status {
+  margin-right: var(--sp-6);
+  white-space: nowrap;
+  border-color: currentColor;
+}
+
+.status-completed {
+  color: var(--code-add);
+}
+
+.status-dropped {
+  color: var(--code-del);
+}
+
+.status-ongoing {
+  color: var(--accent);
+}

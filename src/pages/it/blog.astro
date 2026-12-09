@@ -26,7 +26,7 @@ const i18nData = {
 export const prerender = true;
 ---
 
-<BaseLayout pageTitle={pageTitle} description={pageDescription} i18nData={i18nData}>
+<BaseLayout page="blog" pageTitle={pageTitle} description={pageDescription} i18nData={i18nData}>
     <BaseBlog language={language} posts={sortedPosts}>
         <PostsGrid posts={sortedPosts} />
     </BaseBlog>

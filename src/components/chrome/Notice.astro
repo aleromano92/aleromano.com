@@ -1,0 +1,28 @@
+---
+import Icon from '../ui/Icon.astro';
+import IconButton from '../ui/IconButton.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { noticeStrings } from './notice-strings';
+
+interface Props {
+  language: SupportedLanguage;
+  showAutomatically?: boolean;
+}
+
+const { language, showAutomatically = false } = Astro.props;
+const t = noticeStrings(language);
+---
+
+<div
+  class="notice"
+  id="site-notice"
+  role="dialog"
+  aria-labelledby="notice-title"
+  data-notice
+  data-auto={showAutomatically ? '' : undefined}
+  hidden
+>
+  <IconButton class="x" label={t.closeLabel} data-close><Icon name="close" /></IconButton>
+  <h2 id="notice-title">{t.title}</h2>
+  {t.paragraphs.map((paragraph) => <p set:html={paragraph} />)}
+</div>
