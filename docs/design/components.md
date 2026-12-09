@@ -150,6 +150,11 @@ a reading time or a `.link.tap` back link ("← Blog"). Every inner page has one
 back link is drawn (`TextLink back`, the `back` Icon), not typed: the fonts the site ships have
 no arrow glyphs, so a typed one comes from whatever font the device falls back to, and in the
 mono label it came out as a small dash. It is not underlined and moves 4px left on hover.
+When a back link leads to the page the visitor has just come from, it goes back in the
+browser's history instead of opening that page again (`src/scripts/back-link.ts`): the list
+returns at the scroll position it was left at, and a post's image and title can travel back to
+their Card. In every other case (a new tab, a direct address, another page in between, a
+modifier key, a browser without the Navigation API) it is an ordinary link.
 
 ### Card (`.card`)
 

@@ -1,3 +1,4 @@
+import { initBackLinks } from './back-link';
 import { motion } from './motion';
 import { initCardSpotlight } from './spotlight';
 import { readStored, writeStored } from './storage';
@@ -164,5 +165,6 @@ export function initChrome(): void {
   initDialogs();
   initLanguageLinks();
   initSkipLink();
+  initBackLinks();
   initCardSpotlight();
 }

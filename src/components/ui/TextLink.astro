@@ -14,9 +14,10 @@ type Props = {
 const { href, tap = false, external = false, more = false, arrow = false, back = false, class: className, ...rest } = Astro.props;
 const classes = ['link', tap && 'tap', external && 'ext', more && 'more', className];
 const outbound = external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const returning = back ? { 'data-back': '' } : {};
 ---
 
-<a class:list={classes} href={href} {...outbound} {...rest}
+<a class:list={classes} href={href} {...outbound} {...returning} {...rest}
   >{back && <Icon name="back" class="arr-back" />}<slot />{
     arrow && (
       <>
