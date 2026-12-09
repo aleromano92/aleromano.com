@@ -178,3 +178,8 @@
 .showcase .adm-title {
   margin-bottom: var(--sp-24);
 }
+
+.sample-title {
+  font: var(--text-title);
+  letter-spacing: var(--track-heading);
+}

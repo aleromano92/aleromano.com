@@ -114,3 +114,7 @@ _Avoid_: kicker (that is the hero's line), breadcrumb
 **Reference**:
 The frozen prototype the design was approved on. Implementation is compared against it.
 _Avoid_: mockup, prototype (once approved)
+
+**Showcase**:
+The page that shows every Primitive in every variant and state, once on the page and once on the Stage.
+_Avoid_: style guide, storybook, kitchen sink

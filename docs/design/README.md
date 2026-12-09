@@ -35,21 +35,27 @@ node build.cjs
 node tools/dslint.cjs src/theme.css src/site.css src/pages.css src/js/*.js
 ```
 
-## What is design and what is prototype
+## Where the Reference lives in the site
 
-Port these: every Token in `theme.css`; the component rules in `site.css` and `pages.css`; the
-markup structure and class names of each component; `js/scene-horizon.js` and `js/scene-lost.js`
-with the helpers they use from `js/core.js` (`fit`, `token`, `motionOk`); `gargantua.js`, the
-geometry of the Mark that the 404 Scene reuses; the behaviours in `js/site.js` described in the
-specification.
+| In the Reference | In the site |
+| --- | --- |
+| `src/theme.css` | `src/styles/theme.css` |
+| `src/site.css`, `src/pages.css` | `src/styles/base.css`, `src/styles/prose.css` and the `.css` file next to each component |
+| The markup of each component | `src/components/ui/` (Primitives) and `src/components/<area>/` |
+| `src/js/scene-horizon.js`, `src/js/scene-lost.js` | `src/scenes/horizon/`, `src/scenes/lost/` |
+| `src/gargantua.js` | `src/scenes/gargantua.ts` |
+| `src/js/core.js`, `src/js/site.js` | `src/scripts/` |
+| `tools/dslint.cjs` | `src/design-system/checker.ts`, run by `src/design-system.test.ts` |
 
-Do not port these: the hash router and the page switcher bar (`proto.css`, `[data-go]`,
-`[data-page-select]`); the canned AI answers and the simulated form submission in `js/site.js`
-(the site already has the real ones); the Google Fonts link (the site self-hosts its fonts);
-the generated HTML fragments as content (they are snapshots of real content, there to show the
-markup).
+Every Primitive, in every variant and state, is on the site's showcase page at `/admin/ui`.
 
-## Rules for implementation work
+These parts of the Reference are prototype, not design, and have no counterpart in the site:
+the hash router and the page switcher bar (`proto.css`, `[data-go]`, `[data-page-select]`); the
+canned AI answers and the simulated form submission in `js/site.js`; the Google Fonts link (the
+site self-hosts its fonts); the generated HTML fragments as content (they are snapshots of real
+content, there to show the markup).
+
+## Rules for design work
 
 1. The Reference decides how something looks. The specification decides how it behaves, which
    states it has and what it must do for keyboard and screen reader users. If the two disagree,
@@ -62,6 +68,4 @@ markup).
    `prefers-reduced-motion: reduce`. The pull request lists what was compared with the
    Reference and every deliberate difference.
 5. The repository gates apply as always: no code comments, the complexity gate, the
-   architecture tests, the bundle budget and, once it exists, the design system gate.
-6. Redesign work lands on the `redesign` branch, never directly on `main`: a push to `main`
-   deploys, and the site must not ship half migrated. It reaches `main` in one pull request.
+   architecture tests, the bundle budget and the design system gate.

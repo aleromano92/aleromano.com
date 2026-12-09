@@ -5,14 +5,13 @@ import path from 'node:path';
 const ASTRO_DIR = path.join(process.cwd(), 'dist', 'client', '_astro');
 
 const CHUNK_BUDGETS = {
-  'analytics.js': 235_000,
-  'index.js': 95_000,
+  'analytics.js': 190_000,
   'sheet.js': 58_000,
   'build.js': 90_000,
 };
 const DEFAULT_CHUNK_BUDGET = 25_000;
-const APP_JS_BUDGET = 385_000;
-const CSS_BUDGET = 130_000;
+const APP_JS_BUDGET = 370_000;
+const CSS_BUDGET = 60_000;
 
 function logicalName(file) {
   return file

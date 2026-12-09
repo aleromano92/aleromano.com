@@ -385,7 +385,9 @@ A 12-column `article.article.wrap`.
   scrolled to its end), so it is right after a jump or a reload too. At `58rem` the list is
   hidden and the topics follow the article.
 - Navigating from a Card to its post morphs the Card's image and title into the post's hero and
-  title (`view-transition-name` per post), and back.
+  title. The Card is marked just before the page is left, so one pair of
+  `view-transition-name`s exists at a time. Going back morphs too when the browser restores
+  the list from its back/forward cache; on a fresh load of the list the pages cross-fade.
 
 ## Weekly Picks
 

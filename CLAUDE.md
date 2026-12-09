@@ -19,6 +19,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Observability local testing**: `npm run docker:dev:obs` 
 - **Complexity gate**: `npm run complexity` (needs the [`cccc`](https://github.com/moznion/cccc) binary on `PATH` — grab a release binary or `cargo install cccc-cli`)
 - **Comment ratchet**: `npm run lint:comments` (`-- --list [pathspec…]` lists remaining comments, `-- --update` locks in removals)
+- **Design system gate**: `npx vitest run src/design-system.test.ts` (part of `npm test`; names the file and the declaration of every raw visual value)
 - **Weekly Picks**: `node scripts/picks/collect-cli.ts` gathers the week's candidates into `.picks-run/`, `node scripts/picks/agent-cli.ts select` runs Claude on the `weekly-picks` skill in the CI sandbox, `node scripts/picks/validate-cli.ts` checks the draft (on rejection, `agent-cli.ts fix` gets one repair attempt); the Tuesday workflow `.github/workflows/weekly-picks.yml` chains them, and `weekly-picks-polish.yml` runs `agent-cli.ts polish <slug>` after each of Alessandro's pushes to a review branch ([ADR-0011](docs/adr/0011-weekly-picks-from-public-feeds-approved-by-merge.md))
 
 ## Complexity gate (must pass)
@@ -28,6 +29,15 @@ Before considering any change done, run `npm run complexity` and make sure it pa
 ## No code comments (must pass)
 
 Code carries no comments ([ADR-0003](docs/adr/0003-no-code-comments.md)). Express intent with names, types and tests; record a non-obvious *why* as an ADR in `docs/adr/`; file a GitHub issue for any workaround. `npm run lint:comments` enforces this as a ratchet against [`scripts/lint-comments/baseline.json`](scripts/lint-comments/baseline.json), and CI fails if any file gains a comment. After removing legacy comments, run `npm run lint:comments -- --update` and commit the baseline. Compiler directives (`/// <reference>`, `@ts-expect-error`) are not comments and are allowed.
+
+## Design system (must pass)
+
+Every visual value is a Token and every repeated element is a Primitive ([ADR-0017](docs/adr/0017-raw-visual-values-live-only-in-the-token-file.md); the vocabulary is in the Design section of [`CONTEXT.md`](CONTEXT.md)). [`src/design-system.test.ts`](src/design-system.test.ts) enforces it over `src/` and the decks in `presentations/`, with no list of exceptions: it fails on a colour, font, size, spacing, radius, border width, shadow, duration or layer number written outside [`src/styles/theme.css`](src/styles/theme.css), and on a breakpoint outside the closed list.
+
+- A value with no Token: add the Token to `theme.css`, in both Themes when it is a colour (the two dark blocks must stay identical). Never write the raw value in a component.
+- An element with no Primitive: add it, or a variant, in `src/components/ui/` and add it to the showcase at `/admin/ui` (`src/components/admin/PrimitiveSamples.astro`). Never restyle a Primitive from a page.
+- The approved design is frozen in [`docs/design/`](docs/design/README.md): the Reference decides how something looks, [`components.md`](docs/design/components.md) how it behaves. Check a visual change in both Themes at 1280×800 and 390×844, with motion on and with reduced motion.
+- Canvas Scenes read their colours from Tokens and draw on a pixel budget ([ADR-0018](docs/adr/0018-animated-scenes-draw-on-a-pixel-budget.md)).
 
 ## Architecture
 
@@ -47,8 +57,20 @@ Several conventions below are not just guidance — they are **mechanically enfo
 - Workflows triggered by pull requests carry no `paths`/`paths-ignore` filter (a filtered workflow never reports its required check, so the PR waits forever); skip work inside the job instead.
 - Jobs on self-hosted runners read no secrets and sit in workflows no pull request can trigger (the repo is public; the Weekly Picks `collect` job runs at home).
 - Every workflow's `node-version` is the Node major of the Dockerfile's base image, so tests run on the runtime production ships.
+- Raw `<button>`, `<dialog>`, `<input>`, `<textarea>` and `<select>` elements appear only in `src/components/ui/`; everything else composes Primitives.
+- Pages under `src/pages/` carry no `<style>` block; styles live next to components and use Tokens.
 
 When you change one of these intentionally, update the test first — it's the gate.
+
+### Where things live
+- `src/styles/`: `theme.css` (every Token), `base.css`, `prose.css` and `index.css`, which imports each component stylesheet.
+- `src/components/ui/`: the Primitives (`Button`, `TextLink`, `Chip`, `Card`, `Field`, `Dialog`, `DataTable`, …), each with its `.css` file.
+- `src/components/pages/`: the `Base*` page shells shared by the English and Italian routes.
+- `src/components/<area>/` (`chrome`, `home`, `posts`, `picks`, `about`, `cv`, `contact`, `lost`, `overlays`, `admin`): the sections of one area, with their `strings.ts` (English and Italian texts) and content modules.
+- `src/scenes/`: the canvas Scenes (the Horizon and the 404 Scene) and the geometry of the Mark.
+- `src/scripts/`: client behaviour as TypeScript modules; an `.astro` file only imports one and starts it.
+
+Content that changes by hand: jobs in `src/components/about/experience.ts` (shown on About and on the CV), studies and talks in `src/components/cv/profile.ts`, the NOW section in `src/components/about/now.ts` (use `/update-now`).
 
 ### i18n Routing
 Configured with `prefixDefaultLocale: false` and `strategy: prefix-other-locales`:
@@ -70,14 +92,16 @@ In tests, the DB is replaced with an in-memory instance via `vitest.setup.ts`.
 ### Testing
 Vitest with MSW (Mock Service Worker) for HTTP interception. `vitest.setup.ts` starts the MSW server and configures an in-memory SQLite DB before tests run. Handlers reset between tests. Test files live next to the code they test with a `.test.ts` suffix.
 
+Client scripts are tested without a browser: `openPage(html)` from `src/mocks/page.ts` builds a linkedom page and stubs what linkedom lacks (storage, focus, dialogs, observers, a window that fires events). A script that reads the DOM when it is imported is imported inside the test, after `openPage`.
+
 ### Admin Routes
 `src/middleware.ts` protects `/admin/*` with HTTP Basic Auth using timing-safe comparison (the `/admin` guard is enforced). Credentials come from `ADMIN_USER` / `ADMIN_PASS` env vars.
 
 ## Code Style
 - **TypeScript**: Strict mode (extends `astro/tsconfigs/strict`)
-- **CSS**: Use variables from `src/styles/theme.css`; rem units for sizes/spacing
-- **Components**: PascalCase `.astro` files; page-level reusable shells go in `src/components/pages/`
-- **i18n**: Use utilities in `src/utils/i18n.ts`; types in `src/types/i18n.ts` (`SupportedLanguage`, `LocalizedContent<T>`)
+- **CSS**: Tokens from `src/styles/theme.css` only (see *Design system*); a component's styles go in a `.css` file next to it, imported by `src/styles/index.css`
+- **Components**: PascalCase `.astro` files; page-level reusable shells go in `src/components/pages/`; logic goes in `.ts` modules, not in `.astro` files
+- **i18n**: Use utilities in `src/utils/i18n.ts`; types in `src/types/i18n.ts` (`SupportedLanguage`, `LocalizedContent<T>`); every text a visitor reads exists in English and Italian, in the area's `strings.ts`
 - **Imports**: Group by type (framework → components → utils)
 
 ## Agent skills

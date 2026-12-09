@@ -88,7 +88,7 @@ const byName = <Row extends { visits: number; uniqueVisitors: number }>(rows: Ro
         </div>
         <Fold summary="Daily traffic as a table">
           <DataTable
-            caption="Daily traffic"
+            caption="Daily traffic, day by day"
             columns={[{ label: 'Day' }, { label: 'Views', numeric: true }, { label: 'Unique', numeric: true }]}
             rows={dailyStats.length}
             empty="No visits yet"
@@ -166,7 +166,7 @@ const byName = <Row extends { visits: number; uniqueVisitors: number }>(rows: Ro
       <h2 id="adm-data" class="adm-title">Detailed data</h2>
       <div class="adm-tables">
         <VisitsTable
-          title="Top pages"
+          title="Pages"
           first="Path"
           rows={byName(topPages, (page) => page.path)}
         />
@@ -196,7 +196,7 @@ const byName = <Row extends { visits: number; uniqueVisitors: number }>(rows: Ro
           </DataTable>
         </section>
         <VisitsTable
-          title="Visitors by country"
+          title="Countries"
           first="Country"
           rows={byName(countryStats, (row) => row.country)}
         />

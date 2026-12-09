@@ -22,6 +22,7 @@ interface Props {
 
 const { prefix } = Astro.props;
 const id = (name: string) => `${prefix}-${name}`;
+const place = prefix === 'stage' ? 'on the Stage' : 'on the page';
 const icons = ['sun', 'moon', 'screen', 'pause', 'play', 'close'] as const;
 const date = { iso: '2026-12-09', label: '9 Dec 2026' };
 const description =
@@ -29,7 +30,7 @@ const description =
 ---
 
 <div class="samples">
-  <section class="sample" aria-labelledby={id('button')}>
+  <div class="sample">
     <h3 class="label" id={id('button')}>Button</h3>
     <div class="sample-row">
       <Button>Primary</Button>
@@ -44,21 +45,23 @@ const description =
       <Button variant="secondary" size="sm">Small secondary</Button>
       <Button variant="secondary" size="sm" disabled>Small disabled</Button>
     </div>
-  </section>
+  </div>
 
-  <section class="sample" aria-labelledby={id('link')}>
+  <div class="sample">
     <h3 class="label" id={id('link')}>Link</h3>
+    <p>
+      In a sentence, a <TextLink href="#content">text link</TextLink> and an
+      <TextLink href="https://example.com" external>external link</TextLink> follow the text around them.
+    </p>
     <div class="sample-row">
-      <TextLink href="#content">Text link</TextLink>
       <TextLink href="#content" tap>Tap-sized link</TextLink>
-      <TextLink href="https://example.com" external>External link</TextLink>
-      <TextLink href="#content" more>More link</TextLink>
-      <TextLink href="#content" arrow>Arrow link</TextLink>
-      <a class="tlink" href="#content">Title link</a>
+      <TextLink href="#content" tap more>More link</TextLink>
+      <TextLink href="#content" tap arrow>Arrow link</TextLink>
     </div>
-  </section>
+    <p class="sample-title"><a class="tlink" href="#content">Title link</a></p>
+  </div>
 
-  <section class="sample" aria-labelledby={id('icon')}>
+  <div class="sample">
     <h3 class="label" id={id('icon')}>Icon button</h3>
     <div class="sample-row">
       {
@@ -69,9 +72,9 @@ const description =
         ))
       }
     </div>
-  </section>
+  </div>
 
-  <section class="sample" aria-labelledby={id('chip')}>
+  <div class="sample">
     <h3 class="label" id={id('chip')}>Chip</h3>
     <div class="sample-row">
       <Chip href="#content">Topic</Chip>
@@ -88,9 +91,9 @@ const description =
         { value: 'three', label: 'Third choice' },
       ]}
     />
-  </section>
+  </div>
 
-  <section class="sample" aria-labelledby={id('badge')}>
+  <div class="sample">
     <h3 class="label" id={id('badge')}>Badge, Label and Eyebrow</h3>
     <div class="sample-row">
       <span class="badge">Badge</span>
@@ -100,9 +103,9 @@ const description =
     </div>
     <p class="eyebrow">Eyebrow above a title</p>
     <p class="label">Label · with a detail</p>
-  </section>
+  </div>
 
-  <section class="sample" aria-labelledby={id('card')}>
+  <div class="sample">
     <h3 class="label" id={id('card')}>Card</h3>
     <ul class="cards">
       <Card
@@ -126,17 +129,17 @@ const description =
         topicsLabel="Topics"
       />
     </ul>
-  </section>
+  </div>
 
-  <section class="sample" aria-labelledby={id('rows')}>
+  <div class="sample">
     <h3 class="label" id={id('rows')}>Row list</h3>
     <RowList>
       <Row href="#content" title="A row with a title" label="9 Dec 2026" />
       <Row href="#content" title="Another row, with a longer title that may wrap on a narrow screen" label="2 Dec 2026" />
     </RowList>
-  </section>
+  </div>
 
-  <section class="sample sample-narrow" aria-labelledby={id('field')}>
+  <div class="sample sample-narrow">
     <h3 class="label" id={id('field')}>Field</h3>
     <Field id={id('name')} name="name" label="Text field" autocomplete="off" />
     <Field id={id('email')} name="email" type="email" label="Field with an error" error="This address does not look right." />
@@ -144,46 +147,46 @@ const description =
     <fieldset class="fields" disabled>
       <Field id={id('off')} name="off" label="Disabled field" />
     </fieldset>
-  </section>
+  </div>
 
-  <section class="sample sample-narrow" aria-labelledby={id('fold')}>
+  <div class="sample sample-narrow">
     <h3 class="label" id={id('fold')}>Fold</h3>
     <Fold summary="A fold that opens">
       <p>What was folded away.</p>
     </Fold>
-  </section>
+  </div>
 
-  <section class="sample" aria-labelledby={id('heading')}>
+  <div class="sample">
     <h3 class="label" id={id('heading')}>Section heading</h3>
     <SectionHeading id={id('heading-sample')} title="Section heading">
       <TextLink href="#content" tap more>All of them</TextLink>
     </SectionHeading>
-  </section>
+  </div>
 
-  <section class="sample sample-narrow" aria-labelledby={id('toc')}>
+  <div class="sample sample-narrow">
     <h3 class="label" id={id('toc')}>Table of contents</h3>
     <Toc
       id={id('toc-title')}
-      title="On this page"
+      title={`Contents, ${place}`}
       sections={[
         { slug: id('button'), text: 'Button' },
         { slug: id('card'), text: 'Card' },
         { slug: id('table'), text: 'Table' },
       ]}
     />
-  </section>
+  </div>
 
-  <section class="sample" aria-labelledby={id('snap')}>
+  <div class="sample">
     <h3 class="label" id={id('snap')}>Snap</h3>
     <ul class="snaps">
       <Snap image={photo} alt="A sample photo" caption="A photo with a caption that opens enlarged" enlargeLabel="Enlarge" />
     </ul>
-  </section>
+  </div>
 
-  <section class="sample" aria-labelledby={id('table')}>
+  <div class="sample">
     <h3 class="label" id={id('table')}>Table</h3>
     <DataTable
-      caption="Sample table"
+      caption={`Sample table, ${place}`}
       columns={[{ label: 'Name' }, { label: 'Views', numeric: true }, { label: 'Unique', numeric: true }]}
       rows={2}
       empty="No rows"
@@ -200,5 +203,5 @@ const description =
       </tr>
     </DataTable>
     <DataTable caption="Empty table" columns={[{ label: 'Name' }]} rows={0} empty="An empty table says so." />
-  </section>
+  </div>
 </div>

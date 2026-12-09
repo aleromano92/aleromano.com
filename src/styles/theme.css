@@ -327,6 +327,8 @@ body[data-page='lost'] .hd[data-over],
   --on-accent: var(--stage);
   --line: var(--stage-line);
   --line-strong: var(--on-stage);
+  --code-del: oklch(0.82 0.11 25);
+  --code-add: oklch(0.87 0.14 150);
   --tint: oklch(0.95 0.07 97.88 / 0.1);
   --hz-line: var(--gold-hot);
   --hz-1: var(--gold);

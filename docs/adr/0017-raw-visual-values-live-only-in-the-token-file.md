@@ -30,11 +30,16 @@ and a check stops both from eroding again.
   Primitives and carry layout, not appearance.
 - **The decks use the same file.** `presentations/style.css` imports the site's Tokens, and the
   `--ale-*` set goes away, so site and decks cannot drift apart.
-- **A fitness function enforces all of this, as a ratchet** (ADR-0002).
-  `src/design-system.test.ts` fails on any violation and names the file and the declaration.
-  Legacy files sit in a baseline that only shrinks, and the redesign is finished when the
-  baseline is empty. The rules were proven on the prototype first:
-  `docs/design/reference/tools/dslint.cjs` reports zero violations on the reference.
+- **A fitness function enforces all of this, with no exceptions** (ADR-0002).
+  `src/design-system.test.ts` scans `src/` and the decks in `presentations/`, fails on any
+  violation and names the file and the declaration. While the redesign was in progress,
+  legacy files sat in a baseline that only shrank; the redesign ended when the baseline was
+  empty, and the baseline was removed. `src/architecture.test.ts` keeps raw form controls and
+  dialogs inside `src/components/ui/` and style blocks out of pages. The rules were proven on
+  the prototype first: `docs/design/reference/tools/dslint.cjs` reports zero violations on
+  the reference.
+- **Every Primitive is on one page.** `/admin/ui` shows each Primitive in every variant and
+  state, on the page and on the Stage, so a change to one is seen everywhere it applies.
 - **The approved design is frozen in the repository.** `docs/design/reference/` is the prototype
   the design was approved on, and `docs/design/components.md` specifies each component.
   Implementation work is checked against them.
