@@ -1,4 +1,5 @@
 import { motion } from './motion';
+import { initPageMorph } from './page-morph';
 import { initCardSpotlight } from './spotlight';
 import { readStored, writeStored } from './storage';
 import { currentTheme, otherTheme, THEME_CHANGE_EVENT, THEME_KEY, type Theme } from './theme';
@@ -158,11 +159,12 @@ function initSkipLink(): void {
 
 export function initChrome(): void {
   initHeader();
+  initNotice();
   initMenu();
   initToggles();
-  initNotice();
   initDialogs();
   initLanguageLinks();
   initSkipLink();
   initCardSpotlight();
+  initPageMorph();
 }

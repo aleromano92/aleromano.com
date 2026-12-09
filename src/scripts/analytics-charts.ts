@@ -1,4 +1,16 @@
-import { Chart, registerables, type ChartConfiguration, type Plugin } from 'chart.js';
+import {
+  CategoryScale,
+  Chart,
+  Filler,
+  Legend,
+  LinearScale,
+  LineController,
+  LineElement,
+  PointElement,
+  Tooltip,
+  type ChartConfiguration,
+  type Plugin,
+} from 'chart.js';
 import { readToken, rgba } from '../scenes/canvas';
 import type { CountryVisits, TrafficPoints } from '../types/analytics';
 import { motion } from './motion';
@@ -213,7 +225,7 @@ export function initAnalyticsCharts(): void {
   let charts: Chart[] = [];
   let drawing = 0;
 
-  Chart.register(...registerables);
+  Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, Filler, Legend, Tooltip);
 
   const draw = (): void => {
     const current = ++drawing;

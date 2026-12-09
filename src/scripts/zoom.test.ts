@@ -1,6 +1,7 @@
 import { parseHTML } from 'linkedom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { makeZoomable } from './zoom';
+import { closePage, openPage } from '../mocks/page';
+import { initZoom, makeZoomable } from './zoom';
 
 function page(html: string) {
   const { document } = parseHTML(`<main>${html}</main>`);
@@ -35,5 +36,62 @@ describe('makeZoomable', () => {
       makeZoomable(image as unknown as HTMLImageElement, 'Enlarge image');
     }
     expect(document.querySelectorAll('.zoom-btn')).toHaveLength(0);
+  });
+});
+
+describe('initZoom', () => {
+  const PAGE = `
+    <div data-prose data-enlarge="Enlarge image">
+      <p><img src="/desk.webp" alt="My desk"></p>
+      <a href="/elsewhere"><img src="/linked.webp" alt="Linked"></a>
+    </div>
+    <button class="zoom-btn" data-zoom="/summit-large.webp" data-caption="At the summit"><img src="/summit.webp" alt="The summit"></button>
+    <dialog data-zoomer><img data-zoom-img alt=""><p data-zoom-caption></p></dialog>`;
+
+  afterEach(closePage);
+
+  const zoomed = (page: ReturnType<typeof openPage>) => ({
+    open: page.one('[data-zoomer]').hasAttribute('open'),
+    src: page.one('[data-zoom-img]').getAttribute('src'),
+    alt: page.one('[data-zoom-img]').getAttribute('alt'),
+    caption: page.one('[data-zoom-caption]').textContent,
+  });
+
+  it('makes the images of a post zoomable, except those that are already links', () => {
+    const page = openPage(PAGE);
+
+    initZoom();
+
+    expect(page.document.querySelectorAll('[data-prose] .zoom-btn')).toHaveLength(1);
+    expect(page.one('[data-prose] .zoom-btn').getAttribute('data-zoom')).toBe('/desk.webp');
+    expect(page.document.querySelector('a .zoom-btn')).toBeNull();
+  });
+
+  it('opens the image that was clicked, enlarged, with its description and caption', () => {
+    const page = openPage(PAGE);
+    initZoom();
+
+    page.click('[data-caption] img');
+    expect(zoomed(page)).toEqual({ open: true, src: '/summit-large.webp', alt: 'The summit', caption: 'At the summit' });
+
+    page.click('[data-prose] .zoom-btn');
+    expect(zoomed(page)).toEqual({ open: true, src: '/desk.webp', alt: 'My desk', caption: '' });
+  });
+
+  it('ignores clicks on anything else', () => {
+    const page = openPage(PAGE);
+    initZoom();
+
+    page.click('a img');
+
+    expect(zoomed(page).open).toBe(false);
+  });
+
+  it('is optional: a page without the zoom dialog keeps its images as they are', () => {
+    const page = openPage('<div data-prose data-enlarge="Enlarge image"><img src="/desk.webp" alt="My desk"></div>');
+
+    initZoom();
+
+    expect(page.document.querySelector('.zoom-btn')).toBeNull();
   });
 });

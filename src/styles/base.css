@@ -118,9 +118,33 @@ button {
     }
   }
 
+  @view-transition {
+    navigation: auto;
+  }
+
   ::view-transition-group(*) {
     animation-duration: var(--dur-slow);
     animation-timing-function: var(--ease);
+  }
+
+  ::view-transition-old(post-hero),
+  ::view-transition-new(post-hero) {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  [data-morph='image'],
+  .art-hero img {
+    view-transition-name: post-hero;
+  }
+
+  [data-morph='title'],
+  .art-head h1 {
+    view-transition-name: post-title;
+  }
+
+  :root[data-vt='theme'] :is([data-morph], .art-hero img, .art-head h1) {
+    view-transition-name: none;
   }
 
   :root[data-vt='theme']::view-transition-old(root) {
