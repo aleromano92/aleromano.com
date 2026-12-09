@@ -1,0 +1,43 @@
+---
+import TextLink from '../ui/TextLink.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import type { Pick } from '../../utils/picks/schema';
+import { commentSegments } from '../../utils/picks/comment-links';
+import { pickComment } from '../../utils/picks/issues';
+import { isExternalLink } from '../../markdown/prose';
+import { getPicksTranslations } from '../../utils/picks/translations';
+
+interface Props {
+  pick: Pick;
+  language: SupportedLanguage;
+  level: 'h3' | 'h4';
+}
+
+const { pick, language, level: Heading } = Astro.props;
+const t = getPicksTranslations(language);
+const comment = pickComment(pick, language);
+---
+
+<li class="pick">
+  <p class="pick-src">
+    {pick.source}{pick.via && <span class="pick-via">{t.via} {pick.via}</span>}{
+      pick.paywalled && <span class="badge">{t.paywalled}</span>
+    }
+  </p>
+  <Heading class="pick-title">
+    <a class="tlink ext" href={pick.url} target="_blank" rel="noopener noreferrer">{pick.title}</a>
+  </Heading>
+  <p class="pick-note" lang={comment.lang}>
+    {
+      commentSegments(comment.text).map(({ text, href }) =>
+        href === undefined ? (
+          text
+        ) : (
+          <TextLink href={href} external={isExternalLink(href)}>
+            {text}
+          </TextLink>
+        ),
+      )
+    }
+  </p>
+</li>

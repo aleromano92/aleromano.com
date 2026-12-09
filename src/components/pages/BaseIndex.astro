@@ -1,157 +1,72 @@
 ---
-import { Image } from 'astro:assets';
-import GitHubCommits from '../GitHubCommits.astro';
-import profilePic from '../../assets/alepro.png';
-import { getGitHubCommitsData } from '../../utils/github';
+import { getCollection } from 'astro:content';
+import AboutTeaser from '../home/AboutTeaser.astro';
+import Hero from '../home/Hero.astro';
+import Terminal from '../home/Terminal.astro';
+import Ticker from '../home/Ticker.astro';
+import PickList from '../picks/PickList.astro';
+import { hasPublishedIssues } from '../picks/published-issues';
+import PostList from '../posts/PostList.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import TextLink from '../ui/TextLink.astro';
 import type { SupportedLanguage } from '../../types/i18n';
-
-export interface HomepageTranslations {
-    pageTitle: string;
-    pageDescription: string;
-    tagline: string;
-    intro: string;
-    readMore: string;
-    readMoreLink: string;
-    stayUpdated: string;
-    followTwitter: string;
-    subscribeRss: string;
-    needHelp: string;
-    letsTalk: string;
-    profilePicAlt: string;
-}
-
-export const homeTranslations: Record<SupportedLanguage, HomepageTranslations> = {
-    en: {
-        pageTitle: 'Home',
-        pageDescription:
-            "I'm a Software Engineering Manager addicted to details and obsessed with how things work: from Cloud services to human relationships. Since my first Hello World in RPG Maker, I have come to believe that being an Engineer is much more than coding.",
-        tagline: 'Insightful. Precise. Human.',
-        intro: "I'm a Software Engineering Manager addicted to details and obsessed with how things work: from Cloud services to human relationships. Since my first Hello World in RPG Maker, I have come to believe that being an Engineer is much more than coding.",
-        readMore: 'Wanna know more about me?',
-        readMoreLink: 'Read my story.',
-        stayUpdated: 'Wanna stay updated?',
-        followTwitter: 'Follow @_aleromano',
-        subscribeRss: 'subscribe to my RSS feed.',
-        needHelp: 'Need help launching your startup, scaling your engineering team, or growing as a software engineer?',
-        letsTalk: "Let's talk.",
-        profilePicAlt: 'Alessandro Romano profile picture',
-    },
-    it: {
-        pageTitle: 'Home',
-        pageDescription:
-            'Sono un Engineering Manager ossessionato dai dettagli e da come funzionano le cose: dai servizi Cloud alle relazioni umane. Dal mio primo Hello World in RPG Maker, sono arrivato a credere che essere un Ingegnere sia molto più che programmare.',
-        tagline: 'Perspicace. Preciso. Umano.',
-        intro: 'Sono un Engineering Manager ossessionato dai dettagli e da come funzionano le cose: dai servizi Cloud alle relazioni umane. Dal mio primo Hello World in RPG Maker, sono arrivato a credere che essere un Ingegnere sia molto più che programmare.',
-        readMore: 'Vuoi saperne di più su di me?',
-        readMoreLink: 'Leggi la mia storia.',
-        stayUpdated: 'Vuoi rimanere aggiornato?',
-        followTwitter: 'Segui @_aleromano',
-        subscribeRss: 'iscriviti al mio feed RSS.',
-        needHelp:
-            'Hai bisogno di aiuto per lanciare la tua startup, scalare il tuo team di ingegneria, o crescere come ingegnere software?',
-        letsTalk: 'Parliamone.',
-        profilePicAlt: 'Foto profilo di Alessandro Romano',
-    },
-};
-
-export function getHomeTranslations(language: SupportedLanguage): HomepageTranslations {
-    return homeTranslations[language];
-}
+import { getGitHubCommitsData } from '../../utils/github';
+import { getLocalizedPathname } from '../../utils/i18n';
+import { formatIssueDays, getIssueUrl, sortNewestFirst } from '../../utils/picks/issues';
+import { newestFirst, postsInLanguage } from '../../utils/posts';
+import { homeStrings } from '../home/strings';
+import { blogStrings } from '../posts/strings';
 
 interface Props {
-    language: SupportedLanguage;
+  language: SupportedLanguage;
 }
 
+const LATEST_POSTS = 3;
 const { language } = Astro.props;
-
-const t = getHomeTranslations(language);
-
-const githubData = await getGitHubCommitsData(language);
+const t = homeStrings(language);
+const posts = newestFirst(postsInLanguage(await getCollection('blog'), language));
+const [latestIssue] = hasPublishedIssues() ? sortNewestFirst(await getCollection('picks')) : [];
+const github = await getGitHubCommitsData(language);
 ---
 
-<h2>{t.tagline}</h2>
+<Hero language={language} />
+<Ticker language={language} />
 
-<div class="intro">
-    <div class="content">
-        <p>
-            {t.intro}
-        </p>
-        <p>
-            {t.readMore}
-            <a href={language === 'it' ? '/it/about#biography' : '/about#biography'}>{t.readMoreLink}</a>
-        </p>
-        <p>
-            {t.stayUpdated}
-            <a href="https://x.com/intent/user?screen_name=_aleromano" target="_blank" rel="noopener noreferrer"
-                >{t.followTwitter}</a
-            > or <a href="/rss.xml">{t.subscribeRss}</a>
-        </p>
-        <p>
-            {t.needHelp}
-            <a href={language === 'it' ? '/it/contact' : '/contact'}>{t.letsTalk}</a>
-        </p>
-    </div>
-    <Image
-        src={profilePic}
-        alt={t.profilePicAlt}
-        width={300}
-        priority
-        densities={[2]}
-        quality="high"
-        class="profile-pic"
-    />
-</div>
+<section class="sec wrap" aria-labelledby="h-writing">
+  <SectionHeading id="h-writing" title={t.latestWriting}>
+    <TextLink href={getLocalizedPathname('/blog', language)} tap more arrow>
+      {blogStrings(language).allPosts(posts.length)}
+    </TextLink>
+  </SectionHeading>
+  <PostList posts={posts.slice(0, LATEST_POSTS)} language={language} level="h3" lazy />
+</section>
 
-<GitHubCommits commits={githubData.commits} error={githubData.error} language={language} />
+<AboutTeaser language={language} />
 
-<style>
-    .intro {
-        display: flex;
-        align-items: center;
-        gap: var(--space-md);
-        margin: var(--space-lg) 0 0;
-    }
+{
+  latestIssue && (
+    <section class="sec wrap" aria-labelledby="h-picks">
+      <SectionHeading id="h-picks" title={t.picksTitle}>
+        <TextLink href={getIssueUrl(latestIssue.id, language)} tap more arrow>
+          {t.issueLink(latestIssue.data.issue, formatIssueDays(latestIssue.data.from, latestIssue.data.to, language))}
+        </TextLink>
+      </SectionHeading>
+      <p class="sec-intro">{t.picksIntro}</p>
+      <PickList picks={latestIssue.data.mustRead} language={language} level="h3" reveal />
+    </section>
+  )
+}
 
-    .content {
-        flex: 1;
-    }
+<section class="sec wrap" aria-labelledby="h-commits">
+  <SectionHeading id="h-commits" title={t.commitsTitle}>
+    <TextLink href="https://github.com/aleromano92/aleromano.com/commits/main/" tap more external>
+      {t.allCommits}
+    </TextLink>
+  </SectionHeading>
+  <Terminal language={language} commits={github.commits} error={github.error} />
+</section>
 
-    .dark-logo {
-        display: none;
-    }
-
-    :global([data-theme='dark']) .dark-logo {
-        display: inline;
-    }
-
-    :global([data-theme='dark']) .light-logo {
-        display: none;
-    }
-
-    .profile-pic {
-        margin-bottom: calc(-1 * var(--space-lg));
-        max-width: 100%;
-        height: auto;
-        transform: translateY(0);
-        animation: slideDown 1s ease-out 0.2s backwards;
-    }
-
-    @keyframes slideDown {
-        from {
-            transform: translateY(-25%);
-        }
-        to {
-            transform: translateY(0);
-        }
-    }
-
-    @media (max-width: 636px) {
-        .intro {
-            flex-direction: column;
-        }
-
-        .profile-pic {
-            margin-bottom: -1.2rem;
-        }
-    }
-</style>
+<script>
+  import { initHome } from '../../scripts/home';
+  initHome();
+</script>

@@ -110,3 +110,7 @@
     }
   }
 }
+
+.term-error {
+  color: var(--code-del);
+}

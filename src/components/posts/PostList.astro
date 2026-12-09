@@ -7,12 +7,13 @@ interface Props {
   posts: CollectionEntry<'blog'>[];
   language: SupportedLanguage;
   level: 'h2' | 'h3';
+  lazy?: boolean;
 }
 
 const EAGER_CARDS = 3;
-const { posts, language, level } = Astro.props;
+const { posts, language, level, lazy = false } = Astro.props;
 ---
 
 <ul class="cards">
-  {posts.map((post, index) => <PostCard post={post} language={language} level={level} eager={index < EAGER_CARDS} />)}
+  {posts.map((post, index) => <PostCard post={post} language={language} level={level} eager={!lazy && index < EAGER_CARDS} />)}
 </ul>

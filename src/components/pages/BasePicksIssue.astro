@@ -1,8 +1,11 @@
 ---
-import IssueContent from '../picks/IssueContent.astro';
 import type { CollectionEntry } from 'astro:content';
+import IssueContent from '../picks/IssueContent.astro';
+import PageHeader from '../ui/PageHeader.astro';
+import TextLink from '../ui/TextLink.astro';
 import type { SupportedLanguage } from '../../types/i18n';
-import { formatIssueRange, getPicksIndexUrl } from '../../utils/picks/issues';
+import { isoDay } from '../../utils/dates';
+import { formatIssueRange, getPicksIndexUrl, issueTitle } from '../../utils/picks/issues';
 import { getPicksTranslations } from '../../utils/picks/translations';
 
 interface Props {
@@ -11,27 +14,16 @@ interface Props {
 }
 
 const { language, entry } = Astro.props;
-
 const t = getPicksTranslations(language);
 ---
 
-<p class="range">
-  <time datetime={entry.data.to.toISOString().slice(0, 10)}>
-    {formatIssueRange(entry.data.from, entry.data.to, language)}
-  </time>
-  · <a href={getPicksIndexUrl(language)}>{t.allIssues}</a>
-  · <a href="/picks/rss.xml">RSS</a>
-</p>
-
-<IssueContent issue={entry.data} language={language} />
-
-<style>
-  .range {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-  }
-
-  .range a {
-    color: var(--color-text-secondary);
-  }
-</style>
+<PageHeader title={issueTitle(entry.data.issue)}>
+  <Fragment slot="eyebrow">
+    <TextLink href={getPicksIndexUrl(language)} tap>← {t.allIssues}</TextLink>
+    <time datetime={isoDay(entry.data.to)}>{formatIssueRange(entry.data.from, entry.data.to, language)}</time>
+    <TextLink href="/picks/rss.xml" tap>RSS</TextLink>
+  </Fragment>
+</PageHeader>
+<section class="wrap issue">
+  <IssueContent issue={entry.data} language={language} level="h2" />
+</section>

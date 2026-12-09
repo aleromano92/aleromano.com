@@ -1,0 +1,18 @@
+---
+import Pick from './Pick.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import type { Pick as IssuePick } from '../../utils/picks/schema';
+
+interface Props {
+  picks: IssuePick[];
+  language: SupportedLanguage;
+  level: 'h3' | 'h4';
+  reveal?: boolean;
+}
+
+const { picks, language, level, reveal = false } = Astro.props;
+---
+
+<ol class:list={['picks', reveal && 'rv']}>
+  {picks.map((pick) => <Pick pick={pick} language={language} level={level} />)}
+</ol>

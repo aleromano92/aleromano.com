@@ -1,8 +1,14 @@
 ---
-import IssueContent from '../picks/IssueContent.astro';
 import type { CollectionEntry } from 'astro:content';
+import IssueContent from '../picks/IssueContent.astro';
+import PageHeader from '../ui/PageHeader.astro';
+import Row from '../ui/Row.astro';
+import RowList from '../ui/RowList.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import TextLink from '../ui/TextLink.astro';
 import type { SupportedLanguage } from '../../types/i18n';
-import { formatIssueRange, getIssueUrl, issueTitle } from '../../utils/picks/issues';
+import { isoDay } from '../../utils/dates';
+import { formatIssueRange, getIssueUrl } from '../../utils/picks/issues';
 import { getPicksTranslations } from '../../utils/picks/translations';
 
 interface Props {
@@ -11,89 +17,48 @@ interface Props {
 }
 
 const { language, issues } = Astro.props;
-
 const t = getPicksTranslations(language);
-
 const [latest, ...previous] = issues;
 ---
 
-<p class="intro">{t.intro}</p>
-<p class="rss"><a href="/picks/rss.xml">{t.rss}</a></p>
-
+<PageHeader title={t.pageTitle} lede={t.intro}>
+  <Fragment slot="eyebrow">{t.issueCount(issues.length)}</Fragment>
+  <p class="ph-more"><TextLink href="/picks/rss.xml" tap more>{t.rss}</TextLink></p>
+</PageHeader>
 {
   latest ? (
-    <article class="latest">
-      <h2>
-        <a href={getIssueUrl(latest.id, language)}>{issueTitle(latest.data.issue)}</a>
-      </h2>
-      <p class="range">
-        <time datetime={latest.data.to.toISOString().slice(0, 10)}>
-          {formatIssueRange(latest.data.from, latest.data.to, language)}
-        </time>
-      </p>
-      <IssueContent issue={latest.data} language={language} headingLevel={3} />
-    </article>
+    <section class="wrap issue" aria-labelledby="issue-latest">
+      <div class="sec-head issue-head">
+        <h2 id="issue-latest">
+          <a class="tlink" href={getIssueUrl(latest.id, language)}>
+            {t.issueName(latest.data.issue)}
+          </a>
+        </h2>
+        <p class="label">
+          <time datetime={isoDay(latest.data.to)}>{formatIssueRange(latest.data.from, latest.data.to, language)}</time>
+        </p>
+      </div>
+      <IssueContent issue={latest.data} language={language} level="h3" />
+    </section>
   ) : (
-    <p>{t.noIssues}</p>
+    <div class="wrap list">
+      <p class="empty">{t.noIssues}</p>
+    </div>
   )
 }
-
 {
   previous.length > 0 && (
-    <section class="archive">
-      <h2>{t.previousIssues}</h2>
-      <ul>
+    <section class="wrap sec" aria-labelledby="issues-older">
+      <SectionHeading id="issues-older" title={t.previousIssues} />
+      <RowList>
         {previous.map((entry) => (
-          <li>
-            <a href={getIssueUrl(entry.id, language)}>{issueTitle(entry.data.issue)}</a>
-            <span class="range">{formatIssueRange(entry.data.from, entry.data.to, language)}</span>
-          </li>
+          <Row
+            href={getIssueUrl(entry.id, language)}
+            title={t.issueName(entry.data.issue)}
+            label={formatIssueRange(entry.data.from, entry.data.to, language)}
+          />
         ))}
-      </ul>
+      </RowList>
     </section>
   )
 }
-
-<style>
-  .intro {
-    max-width: var(--post-content-max-width);
-    line-height: var(--line-height-base);
-  }
-
-  .rss {
-    margin-top: var(--space-xs);
-    font-size: var(--font-size-sm);
-  }
-
-  .rss a,
-  .latest h2 a,
-  .archive a {
-    color: var(--color-text);
-  }
-
-  .latest {
-    margin-top: var(--space-xl);
-  }
-
-  .range {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-  }
-
-  .archive {
-    margin-top: var(--space-xl);
-  }
-
-  .archive ul {
-    list-style: none;
-    margin-top: var(--space-sm);
-  }
-
-  .archive li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-sm);
-    align-items: baseline;
-    padding: var(--space-xs) 0;
-  }
-</style>

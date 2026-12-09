@@ -13,6 +13,8 @@ export interface PicksTranslations {
   noIssues: string;
   rss: string;
   allIssues: string;
+  issueName: (issue: number) => string;
+  issueCount: (count: number) => string;
 }
 
 export const picksTranslations: Record<SupportedLanguage, PicksTranslations> = {
@@ -29,6 +31,8 @@ export const picksTranslations: Record<SupportedLanguage, PicksTranslations> = {
     noIssues: 'The first issue is on its way.',
     rss: 'Subscribe via RSS',
     allIssues: 'All issues',
+    issueName: (issue) => `Issue #${issue}`,
+    issueCount: (count) => `${count} ${count === 1 ? 'issue' : 'issues'} so far`,
   },
   it: {
     pageTitle: 'Weekly Picks',
@@ -44,6 +48,8 @@ export const picksTranslations: Record<SupportedLanguage, PicksTranslations> = {
     noIssues: 'Il primo numero è in arrivo.',
     rss: 'Iscriviti via RSS',
     allIssues: 'Tutti i numeri',
+    issueName: (issue) => `Numero #${issue}`,
+    issueCount: (count) => `${count} ${count === 1 ? 'numero' : 'numeri'} finora`,
   },
 };
 

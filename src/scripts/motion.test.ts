@@ -87,4 +87,9 @@ describe('motion preference', () => {
     motion.setPaused(true);
     expect(listener).not.toHaveBeenCalled();
   });
+
+  it('reports the system preference separately from the pause', () => {
+    expect(createMotion(environment({ reduced: true }).env).reduced()).toBe(true);
+    expect(createMotion(environment({ stored: 'off' }).env).reduced()).toBe(false);
+  });
 });

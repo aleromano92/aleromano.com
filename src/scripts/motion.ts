@@ -13,6 +13,7 @@ export interface MotionEnvironment {
 
 export interface Motion {
   allowed(): boolean;
+  reduced(): boolean;
   paused(): boolean;
   setPaused(paused: boolean): void;
   subscribe(listener: Listener): () => void;
@@ -29,6 +30,7 @@ export function createMotion(environment: MotionEnvironment): Motion {
 
   return {
     allowed,
+    reduced: () => environment.reduced.matches,
     paused: () => paused,
     setPaused(next) {
       paused = next;

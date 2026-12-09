@@ -1,0 +1,46 @@
+---
+import type { SupportedLanguage } from '../../types/i18n';
+import type { GitHubCommit } from '../../utils/github';
+import { homeStrings } from './strings';
+
+interface Props {
+  language: SupportedLanguage;
+  commits: GitHubCommit[];
+  error?: string;
+}
+
+const COMMAND = 'git log --oneline -5';
+const SHOWN_COMMITS = 5;
+const { language, commits, error } = Astro.props;
+const t = homeStrings(language);
+const shown = commits.slice(0, SHOWN_COMMITS);
+const failure = error ? t.commitsError : shown.length === 0 ? t.noCommits : undefined;
+---
+
+<div class="term stage rv" data-term>
+  <div class="term-bar"><span>aleromano92/aleromano.com</span><span>main</span></div>
+  <div class="term-body">
+    <p class="term-cmd">
+      $ <b data-type={COMMAND}>{COMMAND}</b><span class="caret" aria-hidden="true"></span>
+    </p>
+    {
+      failure ? (
+        <p class="term-error">{failure}</p>
+      ) : (
+        <ol class="log">
+          {shown.map((commit) => (
+            <li>
+              <code class="sha">{commit.sha}</code>
+              <a class="tlink" href={commit.url} target="_blank" rel="noopener noreferrer">
+                {commit.truncatedMessage}
+              </a>
+              <time datetime={commit.date} title={commit.formattedDate}>
+                {commit.relativeTime}
+              </time>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </div>
+</div>
