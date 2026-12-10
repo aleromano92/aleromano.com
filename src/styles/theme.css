@@ -186,19 +186,20 @@
   --elev-3: 0 1.5rem 3rem var(--shadow-deep);
   --halo-dot: 0 0 0.75rem 0.125rem var(--accent);
   --halo-void: 0 0 0 1.5px var(--gold), 0 0 0.5rem 1px var(--gold);
-  --halo-ring: 0 0 0 0.25rem var(--hz-line), 0 0 1.125rem 0.375rem var(--hz-1), 0 0 3.5rem 0.75rem var(--hz-2), 0 0 8rem 1.5rem var(--hz-3), inset 0 0 2.5rem 0.25rem var(--hz-in-1), inset 0 0 9rem 1rem var(--hz-in-2);
+  --hz-edge: 0 0 0 0.25rem var(--hz-line);
+  --hz-glow: radial-gradient(circle at var(--hz-cx) var(--hz-cy), transparent calc(var(--hz-r) - 6.5rem), var(--hz-in-2) calc(var(--hz-r) - 1.75rem), var(--hz-in-1) var(--hz-r), var(--hz-1) var(--hz-r), var(--hz-2) calc(var(--hz-r) + 1.25rem), var(--hz-3) calc(var(--hz-r) + 3rem), transparent calc(var(--hz-r) + 7rem));
 
   --dur-none: 0.01ms;
   --dur-fast: 120ms;
   --dur: 220ms;
   --dur-slow: 520ms;
   --dur-theme: 700ms;
-  --dur-hero: 900ms;
-  --dur-intro: 1400ms;
-  --dur-ignite: 1600ms;
+  --dur-hero: 700ms;
+  --dur-intro: 900ms;
+  --dur-ignite: 900ms;
   --dur-blink: 1s;
   --dur-ticker: 48s;
-  --stagger: 120ms;
+  --stagger: 80ms;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -216,6 +217,7 @@
   --tone-white: 255, 255, 255;
   --tone-star: 255, 240, 205;
   --tone-star-far: 255, 244, 214;
+  --star: rgb(var(--tone-star));
   --tone-near-1: 255, 248, 214;
   --tone-near-2: 255, 222, 110;
   --tone-near-3: 255, 236, 160;
@@ -352,7 +354,8 @@ body[data-page='lost'] .hd[data-over],
   --mk-edge: oklch(0.74 0.17 58);
   --mk-haze: oklch(0.5 0.22 300);
   --mk-glow: 1;
-  --halo-ring: 0 0 0 0.25rem var(--hz-line), 0 0 1.125rem 0.375rem var(--hz-1), 0 0 3.5rem 0.75rem var(--hz-2), 0 0 8rem 1.5rem var(--hz-3), inset 0 0 2.5rem 0.25rem var(--hz-in-1), inset 0 0 9rem 1rem var(--hz-in-2);
+  --hz-edge: 0 0 0 0.25rem var(--hz-line);
+  --hz-glow: radial-gradient(circle at var(--hz-cx) var(--hz-cy), transparent calc(var(--hz-r) - 6.5rem), var(--hz-in-2) calc(var(--hz-r) - 1.75rem), var(--hz-in-1) var(--hz-r), var(--hz-1) var(--hz-r), var(--hz-2) calc(var(--hz-r) + 1.25rem), var(--hz-3) calc(var(--hz-r) + 3rem), transparent calc(var(--hz-r) + 7rem));
   --halo-dot: 0 0 0.75rem 0.125rem var(--accent);
   color: var(--ink);
 }

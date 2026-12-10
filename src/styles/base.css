@@ -148,8 +148,18 @@ button {
     animation: none;
   }
 
+  ::view-transition-new(post-hero) {
+    animation: morph-in var(--dur) var(--ease) both;
+  }
+
   ::view-transition-old(post-hero):only-child {
     animation: morph-out var(--dur) var(--ease) both;
+  }
+
+  @keyframes morph-in {
+    from {
+      opacity: 0;
+    }
   }
 
   @keyframes morph-out {

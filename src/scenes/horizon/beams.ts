@@ -1,4 +1,4 @@
-import { between, pick, rgba, type Random } from '../canvas';
+import { between, pick, rgba, type Brush, type Random } from '../canvas';
 import { arcPoint, particleCounts, pull, streakSteps, type HorizonLayout } from './geometry';
 import type { HorizonTones } from './tones';
 
@@ -74,7 +74,7 @@ export function particleSpeed(particle: Particle, layout: HorizonLayout): number
   return particle.base * (1 + 5.5 * pull(particle.arc, layout));
 }
 
-function strokeStreak(ctx: CanvasRenderingContext2D, layout: HorizonLayout, lane: number, from: number, to: number): void {
+function strokeStreak(ctx: Brush, layout: HorizonLayout, lane: number, from: number, to: number): void {
   const steps = streakSteps(layout, from, to);
   ctx.beginPath();
   for (let step = 0; step <= steps; step++) {
@@ -85,7 +85,7 @@ function strokeStreak(ctx: CanvasRenderingContext2D, layout: HorizonLayout, lane
   ctx.stroke();
 }
 
-function drawParticle(ctx: CanvasRenderingContext2D, particle: Particle, speed: number, layout: HorizonLayout): void {
+function drawParticle(ctx: Brush, particle: Particle, speed: number, layout: HorizonLayout): void {
   const fade = Math.sin((Math.PI * particle.done) / particle.travel);
   const length = particle.length || 5 + speed * 0.11;
   const head = layout.start + particle.arc / layout.radius;
@@ -99,7 +99,7 @@ function drawParticle(ctx: CanvasRenderingContext2D, particle: Particle, speed: 
 }
 
 export function drawBeams(
-  ctx: CanvasRenderingContext2D,
+  ctx: Brush,
   particles: Particle[],
   seconds: number,
   layout: HorizonLayout,

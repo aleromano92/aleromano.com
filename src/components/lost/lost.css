@@ -150,6 +150,10 @@ body[data-page='lost'] .site {
     animation: none;
   }
 
+  :root[data-arrived] :is(.lost-hole:not([data-swallowed] *), .lost-in > *) {
+    animation: none;
+  }
+
   .lost-in > :nth-child(2) {
     animation-delay: calc(var(--stagger) * 5);
   }

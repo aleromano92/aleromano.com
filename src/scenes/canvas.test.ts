@@ -1,5 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
-import { afterFirstPaint, afterIntro, between, canvasScale, clamp, pick, rgba, shedLoad, type PaintClock } from './canvas';
+import {
+  afterFirstPaint,
+  between,
+  canvasScale,
+  clamp,
+  oneAtATime,
+  pick,
+  rgba,
+  sheetFor,
+  shedLoad,
+  whenPainted,
+  type PaintScope,
+} from './canvas';
 
 describe('clamp', () => {
   it('keeps a value inside its range', () => {
@@ -87,69 +99,158 @@ describe('afterFirstPaint', () => {
   });
 });
 
-describe('afterIntro', () => {
-  function clock(): { clock: PaintClock; paintAndRun: () => void; waiting: () => number } {
+describe('whenPainted', () => {
+  function scope(supported: string[] | null = ['largest-contentful-paint']) {
     const frames: (() => void)[] = [];
-    const tasks: (() => void)[] = [];
-    return {
-      clock: { requestAnimationFrame: (callback) => frames.push(callback), setTimeout: (run) => tasks.push(run) },
-      paintAndRun: () => {
-        frames.splice(0).forEach((frame) => frame());
-        tasks.splice(0).forEach((task) => task());
-      },
-      waiting: () => frames.length,
+    const timers: { run: () => void; delay: number }[] = [];
+    const observers: { seen: (list: { getEntries(): object[] }) => void; watching: boolean; type?: string }[] = [];
+    class Observer {
+      static supportedEntryTypes = supported ?? [];
+      private readonly record: (typeof observers)[number];
+
+      constructor(seen: (typeof observers)[number]['seen']) {
+        this.record = { seen, watching: false };
+        observers.push(this.record);
+      }
+
+      observe(options: { type: string }): void {
+        this.record.watching = true;
+        this.record.type = options.type;
+      }
+
+      disconnect(): void {
+        this.record.watching = false;
+      }
+    }
+    const given: PaintScope = {
+      PerformanceObserver: supported === null ? undefined : Observer,
+      requestAnimationFrame: (callback) => frames.push(callback),
+      setTimeout: (run, delay) => timers.push({ run, delay }),
     };
+    const paints = (...elements: (Element | null)[]): void =>
+      observers[0].seen({ getEntries: () => elements.map((element) => ({ element })) });
+    return { given, frames, timers, observers, paints };
   }
 
-  function animation(): { finished: Promise<void>; end: () => void; cancel: () => void } {
-    let end = (): void => undefined;
-    let cancel = (): void => undefined;
-    const finished = new Promise<void>((resolve, reject) => {
-      end = resolve;
-      cancel = () => reject(new Error('cancelled'));
-    });
-    return { finished, end, cancel };
-  }
+  const portrait = { tagName: 'IMG' } as Element;
+  const headline = { tagName: 'H1' } as Element;
 
-  it('holds the work back until every animation of the intro has ended', async () => {
-    const given = clock();
-    const first = animation();
-    const last = animation();
+  it('starts once the browser reports the element as painted, not for other paints before it', () => {
+    const { given, observers, paints } = scope();
     const start = vi.fn();
 
-    const armed = afterIntro([first, last], start, given.clock);
-    first.end();
-    await Promise.resolve();
-    expect(given.waiting()).toBe(0);
-
-    last.end();
-    await armed;
+    whenPainted(portrait, start, given);
+    expect(observers[0].type).toBe('largest-contentful-paint');
+    paints(headline);
     expect(start).not.toHaveBeenCalled();
-    given.paintAndRun();
+
+    paints(headline, portrait);
+
+    expect(start).toHaveBeenCalledOnce();
+    expect(observers[0].watching).toBe(false);
+  });
+
+  it('stops waiting after two seconds, and starts only once if the paint is reported later', () => {
+    const { given, timers, observers, paints } = scope();
+    const start = vi.fn();
+
+    whenPainted(portrait, start, given);
+    expect(timers.map((timer) => timer.delay)).toEqual([2000]);
+    timers[0].run();
+    expect(start).toHaveBeenCalledOnce();
+    expect(observers[0].watching).toBe(false);
+
+    paints(portrait);
     expect(start).toHaveBeenCalledOnce();
   });
 
-  it('does not wait for ever on an animation that was cancelled', async () => {
-    const given = clock();
-    const cancelled = animation();
+  it('starts only once when the timer runs after the paint', () => {
+    const { given, timers, paints } = scope();
     const start = vi.fn();
 
-    const armed = afterIntro([cancelled], start, given.clock);
-    cancelled.cancel();
-    await armed;
-    given.paintAndRun();
+    whenPainted(portrait, start, given);
+    paints(portrait);
+    timers[0].run();
 
     expect(start).toHaveBeenCalledOnce();
   });
 
-  it('starts after the first paint when the page has no intro', async () => {
-    const given = clock();
+  it.each([
+    ['the browser does not report largest paints', ['paint'], portrait],
+    ['the browser has no performance observer', null, portrait],
+    ['there is no element to wait for', ['largest-contentful-paint'], null],
+  ])('starts after the first paint when %s', (_case, supported, element) => {
+    const { given, frames, timers, observers } = scope(supported);
     const start = vi.fn();
 
-    await afterIntro([], start, given.clock);
+    whenPainted(element, start, given);
+    expect(observers).toHaveLength(0);
     expect(start).not.toHaveBeenCalled();
-    given.paintAndRun();
+    frames[0]();
+    timers[0].run();
 
     expect(start).toHaveBeenCalledOnce();
+  });
+});
+
+describe('sheetFor', () => {
+  it('sizes a canvas in device pixels and keeps the scale that got it there', () => {
+    expect(sheetFor(1000, 400, 4_000_000, 2)).toEqual({ width: 2000, height: 800, scale: 2 });
+  });
+
+  it('stays inside the pixel budget on a large window', () => {
+    const sheet = sheetFor(2560, 480, 900_000, 2);
+
+    expect(sheet.scale).toBeLessThan(1);
+    expect(sheet.width * sheet.height).toBeLessThanOrEqual(900_000 * 1.01);
+    expect(sheet.width / sheet.height).toBeCloseTo(2560 / 480, 1);
+  });
+});
+
+describe('oneAtATime', () => {
+  it('starts the work at once when nothing is running', () => {
+    const work = vi.fn();
+
+    oneAtATime(work).ask();
+
+    expect(work).toHaveBeenCalledOnce();
+  });
+
+  it('runs the work once more, not once per request, after the running one is done', () => {
+    const work = vi.fn();
+    const turns = oneAtATime(work);
+
+    turns.ask();
+    turns.ask();
+    turns.ask();
+    turns.ask();
+    expect(work).toHaveBeenCalledOnce();
+
+    turns.done();
+    expect(work).toHaveBeenCalledTimes(2);
+
+    turns.done();
+    expect(work).toHaveBeenCalledTimes(2);
+  });
+
+  it('is free again once the work is done and nobody was waiting', () => {
+    const work = vi.fn();
+    const turns = oneAtATime(work);
+
+    turns.ask();
+    turns.done();
+    turns.ask();
+
+    expect(work).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores a report of work that was never asked for', () => {
+    const work = vi.fn();
+    const turns = oneAtATime(work);
+
+    turns.done();
+    turns.ask();
+
+    expect(work).toHaveBeenCalledOnce();
   });
 });

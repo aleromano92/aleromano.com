@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { rampValue } from './band';
 import { particleSpeed, seedParticles, spawnParticle } from './beams';
 import { arcPoint, endAngle, horizonLayout, particleCounts, pull, starCount, streakSteps } from './geometry';
-import { seedStars, starAlpha } from './stars';
+import { seedStars, starAlpha, starDots } from './stars';
 import { readTones } from './tones';
 
 function seeded(seed = 42): () => number {
@@ -206,5 +206,18 @@ describe('stars', () => {
   it('stay faint', () => {
     expect(starAlpha({ x: 0, y: 0, radius: 1, phase: Math.PI / 2 })).toBeCloseTo(0.5, 6);
     expect(starAlpha({ x: 0, y: 0, radius: 1, phase: -Math.PI / 2 })).toBeCloseTo(0.16, 6);
+  });
+
+  it('become one dot each, placed, sized and dimmed as seeded', () => {
+    const dots = starDots([
+      { x: 12.345, y: 678.91, radius: 0.456, phase: Math.PI / 2 },
+      { x: 1000, y: 0.04, radius: 1.4, phase: -Math.PI / 2 },
+    ]);
+
+    expect(dots).toBe(
+      '<circle cx="12.3" cy="678.9" r="0.46" fill-opacity="0.50"/>' +
+        '<circle cx="1000.0" cy="0.0" r="1.40" fill-opacity="0.16"/>',
+    );
+    expect(starDots([])).toBe('');
   });
 });

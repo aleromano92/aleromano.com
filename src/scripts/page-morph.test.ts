@@ -1,8 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { closePage, openPage, settled, type PageOptions, type TestPage } from '../mocks/page';
-import { armPageMorph, inView, linkTo, pageMorphScript, pagePath } from './page-morph';
+import { deckUrl } from '../utils/deck-url';
+import { armPageMorph, inView, isDeck, linkTo, pageMorphScript, pagePath } from './page-morph';
 
 const HERE = 'https://aleromano.com/blog';
+
+describe('a deck', () => {
+  it('is recognised by the path the site gives every deck, in both languages', () => {
+    expect(isDeck(pagePath(deckUrl('my-post', 'en'), HERE))).toBe(true);
+    expect(isDeck(pagePath(`${deckUrl('my-post', 'it')}#/3`, HERE))).toBe(true);
+  });
+
+  it('is not a post, a page that only mentions it, or an address elsewhere', () => {
+    expect(isDeck('/posts/my-post')).toBe(false);
+    expect(isDeck('/posts/present-well')).toBe(false);
+    expect(isDeck('/posts/my-post/present/notes')).toBe(false);
+    expect(isDeck(null)).toBe(false);
+  });
+});
 
 describe('the path of a page', () => {
   it('is the path of an address on this site, without a trailing slash, query or fragment', () => {
@@ -77,7 +92,19 @@ function transition() {
   const finished = new Promise<void>((resolve) => {
     finish = resolve;
   });
-  return { finish, viewTransition: { finished, ready: Promise.resolve(), skipTransition: vi.fn() } };
+  return {
+    finish,
+    viewTransition: { finished, ready: Promise.resolve(), updateCallbackDone: Promise.resolve(), skipTransition: vi.fn() },
+  };
+}
+
+function aborted() {
+  const given = transition();
+  const abort = (): Promise<void> => Promise.reject(new Error('Transition was aborted'));
+  return {
+    ...given,
+    viewTransition: { ...given.viewTransition, ready: abort(), updateCallbackDone: abort(), finished: abort() },
+  };
 }
 
 function leaveFor(page: TestPage, url: string | null, given = transition()) {
@@ -166,6 +193,24 @@ describe('armPageMorph, when a page is left', () => {
 
     page.window.fire('pageswap', { viewTransition: null, activation: { entry: { url: 'https://aleromano.com/posts/first' } } });
 
+    expect(marked(page)).toEqual([]);
+  });
+
+  it('stays silent when the browser aborts the transition, as it does for a page that has none', async () => {
+    const page = start();
+
+    leaveFor(page, 'https://aleromano.com/rss.xml', aborted());
+    await settled();
+
+    expect(marked(page)).toEqual([]);
+  });
+
+  it('skips the transition towards a deck, which has none of its own', () => {
+    const page = start();
+
+    const leaving = leaveFor(page, 'https://aleromano.com/posts/first/present/');
+
+    expect(leaving.viewTransition.skipTransition).toHaveBeenCalled();
     expect(marked(page)).toEqual([]);
   });
 
@@ -263,6 +308,35 @@ describe('armPageMorph, when a page is shown', () => {
 
     expect(marked(page)).toEqual([]);
   });
+
+  it('tells the page it arrived through a transition, so its own intro stays out of the way', () => {
+    const page = start();
+
+    arriveFrom(page, { browser: 'https://aleromano.com/about' });
+
+    expect(page.root.hasAttribute('data-arrived')).toBe(true);
+  });
+
+  it('says so with motion paused too, and not at all on a fresh load', () => {
+    const paused = start();
+    paused.root.setAttribute('data-motion-off', '');
+    arriveFrom(paused, { browser: 'https://aleromano.com/about' });
+    expect(paused.root.hasAttribute('data-arrived')).toBe(true);
+    closePage();
+
+    const fresh = start();
+    fresh.window.fire('pagereveal', { viewTransition: null });
+    expect(fresh.root.hasAttribute('data-arrived')).toBe(false);
+  });
+
+  it('stays silent when the browser aborts the transition', async () => {
+    const page = start();
+
+    arriveFrom(page, { browser: 'https://aleromano.com/posts/second' }, aborted());
+    await settled();
+
+    expect(marked(page)).toEqual([]);
+  });
 });
 
 describe('the page-morph script for the page head', () => {
@@ -277,6 +351,9 @@ describe('the page-morph script for the page head', () => {
 
     arriveFrom(page, { browser: 'https://aleromano.com/posts/first' });
     expect(marked(page)).toEqual(['image: /first.webp', 'title: First']);
+
+    const towardsDeck = leaveFor(page, 'https://aleromano.com/posts/first/present/');
+    expect(towardsDeck.viewTransition.skipTransition).toHaveBeenCalled();
   });
 
   it('cannot end the script element it is written into', () => {

@@ -18,7 +18,7 @@ const [first, second, third] = t.title;
 
 <section class="hero" data-hero>
   <div class="hero-disc">
-    <div class="hero-stars" aria-hidden="true"></div>
+    <svg class="hero-stars" aria-hidden="true"></svg>
     <figure class="hero-portrait">
       <Image
         src={portrait}
@@ -51,10 +51,8 @@ const [first, second, third] = t.title;
 </section>
 
 <script>
-  import { afterIntro } from '../../scenes/canvas';
   import { mountHorizon } from '../../scenes/horizon/scene';
 
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  const firstWord = hero?.querySelector('h1 .w > span');
-  if (hero) void afterIntro(firstWord?.getAnimations() ?? [], () => mountHorizon(hero));
+  if (hero) mountHorizon(hero);
 </script>

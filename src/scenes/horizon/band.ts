@@ -1,4 +1,4 @@
-import { between, clamp, rgba, type Random } from '../canvas';
+import { between, clamp, rgba, type Brush, type Random } from '../canvas';
 import { endAngle, type HorizonLayout } from './geometry';
 import type { HorizonTones } from './tones';
 
@@ -37,7 +37,7 @@ export function rampValue(x: number, ramp: Ramp, layout: HorizonLayout): number 
   return ramp.wave ? level * (0.5 + 0.5 * Math.sin(ramp.wave.frequency * x + ramp.wave.phase)) : level;
 }
 
-function rampGradient(ctx: CanvasRenderingContext2D, ramp: Ramp, layout: HorizonLayout): CanvasGradient {
+function rampGradient(ctx: Brush, ramp: Ramp, layout: HorizonLayout): CanvasGradient {
   const gradient = ctx.createLinearGradient(-RAMP_MARGIN, 0, layout.width + RAMP_MARGIN, 0);
   for (let stop = 0; stop <= RAMP_STOPS; stop++) {
     const x = -RAMP_MARGIN + ((layout.width + 2 * RAMP_MARGIN) * stop) / RAMP_STOPS;
@@ -46,7 +46,7 @@ function rampGradient(ctx: CanvasRenderingContext2D, ramp: Ramp, layout: Horizon
   return gradient;
 }
 
-function strokeArc(ctx: CanvasRenderingContext2D, layout: HorizonLayout, lane: number): void {
+function strokeArc(ctx: Brush, layout: HorizonLayout, lane: number): void {
   ctx.beginPath();
   ctx.arc(
     layout.cx,
@@ -60,7 +60,7 @@ function strokeArc(ctx: CanvasRenderingContext2D, layout: HorizonLayout, lane: n
 }
 
 function fillGlow(
-  ctx: CanvasRenderingContext2D,
+  ctx: Brush,
   layout: HorizonLayout,
   centre: { x: number; y: number },
   glow: { radius: number; squash: number; stops: [number, string][] },
@@ -77,7 +77,7 @@ function fillGlow(
 }
 
 function drawSoftLayers(
-  ctx: CanvasRenderingContext2D,
+  ctx: Brush,
   layout: HorizonLayout,
   layers: readonly SoftLayer[],
   bandScale: number,
@@ -101,7 +101,7 @@ function drawSoftLayers(
   ctx.restore();
 }
 
-function drawFilaments(ctx: CanvasRenderingContext2D, layout: HorizonLayout, tones: HorizonTones, random: Random): void {
+function drawFilaments(ctx: Brush, layout: HorizonLayout, tones: HorizonTones, random: Random): void {
   const palette = [tones.hot, tones.body, tones.body, tones.edge, tones.body];
   for (let index = 0; index < FILAMENTS; index++) {
     const spread = Math.pow(random(), 1.4);
@@ -131,7 +131,7 @@ function bandLayers(tones: HorizonTones): SoftLayer[] {
 }
 
 export function drawBand(
-  ctx: CanvasRenderingContext2D,
+  ctx: Brush,
   layout: HorizonLayout,
   tones: HorizonTones,
   bandScale: number,

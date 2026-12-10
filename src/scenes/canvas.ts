@@ -1,5 +1,13 @@
 export type Random = () => number;
 
+export type Brush = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+export interface Sheet {
+  width: number;
+  height: number;
+  scale: number;
+}
+
 const MAX_DEVICE_RATIO = 2;
 
 export function clamp(value: number, min: number, max: number): number {
@@ -16,6 +24,11 @@ export function pick<T>(random: Random, items: readonly T[]): T {
 
 export function canvasScale(width: number, height: number, pixelBudget: number, deviceRatio: number): number {
   return Math.min(deviceRatio || 1, MAX_DEVICE_RATIO, Math.sqrt(pixelBudget / Math.max(1, width * height)));
+}
+
+export function sheetFor(width: number, height: number, pixelBudget: number, deviceRatio: number): Sheet {
+  const scale = canvasScale(width, height, pixelBudget, deviceRatio);
+  return { width: Math.round(width * scale), height: Math.round(height * scale), scale };
 }
 
 export function rgba(tone: string, alpha: number): string {
@@ -62,10 +75,67 @@ export function afterFirstPaint(start: () => void, clock: PaintClock = window): 
   clock.requestAnimationFrame(() => clock.setTimeout(start, 0));
 }
 
-export interface Settling {
-  finished: Promise<unknown>;
+interface PaintObserver {
+  observe(options: { type: string; buffered: boolean }): void;
+  disconnect(): void;
 }
 
-export function afterIntro(intro: readonly Settling[], start: () => void, clock: PaintClock = window): Promise<void> {
-  return Promise.allSettled(intro.map((animation) => animation.finished)).then(() => afterFirstPaint(start, clock));
+export interface PaintScope extends PaintClock {
+  PerformanceObserver?: {
+    new (seen: (list: { getEntries(): readonly object[] }) => void): PaintObserver;
+    supportedEntryTypes?: readonly string[];
+  };
+}
+
+const LARGEST_PAINT = 'largest-contentful-paint';
+const PAINT_PATIENCE_MS = 2000;
+
+export function whenPainted(element: Element | null, start: () => void, scope: PaintScope = window): void {
+  let started = false;
+  const go = (): void => {
+    if (started) return;
+    started = true;
+    start();
+  };
+  const Observer = scope.PerformanceObserver;
+  if (!element || !Observer?.supportedEntryTypes?.includes(LARGEST_PAINT)) {
+    afterFirstPaint(go, scope);
+    return;
+  }
+  const shows = (entry: object): boolean => 'element' in entry && entry.element === element;
+  const observer = new Observer((list) => {
+    if (!list.getEntries().some(shows)) return;
+    observer.disconnect();
+    go();
+  });
+  observer.observe({ type: LARGEST_PAINT, buffered: true });
+  scope.setTimeout(() => {
+    observer.disconnect();
+    go();
+  }, PAINT_PATIENCE_MS);
+}
+
+export interface Turns {
+  ask(): void;
+  done(): void;
+}
+
+export function oneAtATime(work: () => void): Turns {
+  let busy = false;
+  let waiting = false;
+  const ask = (): void => {
+    if (busy) {
+      waiting = true;
+      return;
+    }
+    busy = true;
+    work();
+  };
+  const done = (): void => {
+    busy = false;
+    if (!waiting) return;
+    waiting = false;
+    ask();
+  };
+  return { ask, done };
 }

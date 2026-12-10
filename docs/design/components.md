@@ -282,11 +282,15 @@ talk" (link). The cut-out portrait stands on the right, on the Horizon.
   and explicit dimensions, with alt text "Alessandro Romano, smiling, arms crossed". It never
   reacts to the pointer. Its fade starts at 1% opacity, not at 0: a browser times the largest
   paint of an element that starts fully transparent at the end of its fade, 1.4 seconds late.
-- The Horizon is described in [Motion](#the-horizon). It starts once the first word of the
-  headline has landed (right after the first paint when nothing animates), and its band fades
-  in from that moment (`data-live`). Setting up the Scene takes a few frames of work, so it
-  must not share the moment with the headline: started together, the words stutter. Without script, or where a canvas cannot be drawn (`data-flat`), a CSS ring
-  (`.hero-ring`) draws a static band in the same place.
+- The Horizon is described in [Motion](#the-horizon). A CSS ring (`.hero-ring`: the arc as a
+  thin line with its glow, one gradient on the bottom strip of the hero) stands in its place
+  from the first paint, so the horizon is never missing. When the Scene has drawn its first
+  frame (`data-live`), band, beams and stars fade in while the ring fades out. Without script,
+  or where a worker cannot draw on a canvas, the ring stays.
+- The intro (words, kicker, lede, actions, portrait) plays on a fresh load only. When the page
+  is reached from another page of the site, the page change is the entrance: the head script
+  marks the page (`data-arrived` on the root) and everything is in place from the first frame.
+  The 404 page follows the same rule.
 - The hero follows the Theme: light ground in the light Theme, Stage in the dark Theme. The
   band of light is equally bright in both.
 - At `58rem` the text comes first and the portrait is centred below it, 25.5rem high.
@@ -362,9 +366,10 @@ A 12-column `article.article.wrap`.
 
 - Eyebrow: "← Blog", the date and the reading time.
 - Title: `h1` in `--text-h1-long`. Lede (`.art-lede`): the post description, secondary colour.
-- Tools (`.art-tools`): small secondary Buttons. "Presentation" when the post has a deck, then
+- Tools (`.art-tools`): small Buttons. "Presentation" (primary) when the post has a deck, then
   the three AI actions "TL;DR", "Key Points" and "Translate to Italian" (or to English on Italian
-  pages), each opening the [AI sheet](#ai-sheet-sheet). A fine-print line explains that the AI
+  pages) as secondary Buttons, each opening the [AI sheet](#ai-sheet-sheet). A fine-print line
+  explains that the AI
   runs on the device. Visibility follows today's rules: a button appears only when the browser
   supports its capability, and today's status line, "unsupported" note and "learn more" link
   are kept as fine print under the row.
@@ -407,7 +412,28 @@ A 12-column `article.article.wrap`.
   pair of `view-transition-name`s exists at a time: when the page is left, and when a page is
   shown, by a small script in the page head (`pageMorphScript()` in
   `src/scripts/page-morph.ts`) that runs before the first paint. The rest of the page
-  cross-fades quickly underneath.
+  cross-fades quickly underneath. The new image fades in over the old one with a plain fade:
+  the browser's own cross-fade adds the light of the two images together, which flashes white
+  on a bright image.
+
+### Deck (`.deck-exit`)
+
+"Presentation" opens the post's deck in the same tab. A deck is a separate app
+([ADR-0012](../adr/0012-slidev-decks-built-as-static-apps.md)), so it carries its own way back:
+
+- A close control in the top right corner (`presentations/global-top.vue`): a 44px round link
+  with a drawn cross, labelled "Back to the post" ("Torna al post" in an Italian deck), with
+  the hint "(Esc)" in its tooltip. It is a real link to the post, so opening it in a new tab
+  works.
+- Escape does the same, unless Slidev needs the key: with the overview, a dialog, a text field
+  or the drawing tools open, Escape only closes that.
+- When the deck was opened from its post, leaving goes back in the browser's history, so the
+  post is where it was left and the deck does not pile up in the history. Opened by its
+  address, the deck leads to the post's address.
+- The control is shown while presenting only: not in the presenter view, the export view, an
+  embedded deck, fullscreen or print.
+- No page transition runs between a post and its deck: a deck has none of its own, and the
+  head script skips the post's.
 
 ## Weekly Picks
 
@@ -560,10 +586,10 @@ all CSS animations and transitions are cut to `--dur-none`.
 
 | Element | Trigger | What happens | Duration | Easing |
 | --- | --- | --- | --- | --- |
-| Hero title | Page load | Each word rises from below its own line, one after another | `--dur-hero`, `--stagger` apart | `--ease` |
-| Kicker, lede, hero actions | Page load | Fade and rise 1rem, staggered after the words | `--dur-hero` | `--ease` |
-| Portrait | Page load | Fades in while rising 2.5rem | `--dur-intro` | `--ease` |
-| Horizon band | After the headline's first word | Fades in ("ignites") | `--dur-ignite` | `--ease` |
+| Hero title | Fresh page load | Each word rises from below its own line, one after another | `--dur-hero`, `--stagger` apart | `--ease` |
+| Kicker, lede, hero actions | Fresh page load | Fade and rise 1rem, staggered after the words | `--dur-hero` | `--ease` |
+| Portrait | Fresh page load | Fades in while rising 2.5rem | `--dur-intro` | `--ease` |
+| Horizon | The Scene's first frame is ready | Band, beams and stars fade in ("ignite") while the first-paint ring fades out | `--dur-ignite` | `--ease` |
 | Sections (`.rv`) | Entering the window | Fade and rise, tied to scroll position | Scroll-driven | Linear |
 | Ticker | Always | Scrolls left by one copy, loops | `--dur-ticker` | Linear |
 | Terminal | Scrolled into view | Command typed, then lines appear `--stagger` apart | About 40–80ms a character | `--ease` for lines |
@@ -580,9 +606,16 @@ all CSS animations and transitions are cut to `--dur-none`.
 Source: `reference/src/js/scene-horizon.js`. Two canvases at the bottom of the hero: the band
 (a thick arc of light with a hot core, warm body, orange edge and violet haze, following a
 circle of radius `--hz-r` centred at `--hz-cx`, `--hz-cy`) and the beams (short streaks moving
-along the arc, denser and faster near the centre, sparse far away). A star layer is painted
-once. In the light Theme a warm glow under the band replaces the stars.
+along the arc, denser and faster near the centre, sparse far away). The stars are dots in an
+SVG, scattered once. In the light Theme a warm glow under the band replaces the stars.
 
+- Both canvases are drawn by a worker (`src/scenes/horizon/worker.ts`), never on the page's
+  own thread: the page measures the hero, reads the Tokens and sends a blueprint; the worker
+  draws the band once and the beams on every frame (ADR-0018). The page keeps scrolling,
+  typing and animating at full rate while the band is being drawn.
+- The worker starts once the portrait has been painted, so it never competes with the first
+  paint. Until its first frame is ready, the first-paint ring of the [Hero](#hero-hero) shows
+  the horizon.
 - Colours come from the `--tone-*` Tokens, read again whenever the Theme changes.
 - Each canvas has a pixel budget and a load guard (ADR-0018).
 - Reduced motion shows one still frame. The motion toggle freezes the current frame.

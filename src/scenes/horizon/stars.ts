@@ -1,4 +1,4 @@
-import { between, rgba, type Random } from '../canvas';
+import { between, type Random } from '../canvas';
 import { starCount, type HorizonLayout } from './geometry';
 
 export interface Star {
@@ -22,15 +22,11 @@ export function starAlpha(star: Star): number {
   return 0.16 + 0.34 * (0.5 + 0.5 * Math.sin(star.phase));
 }
 
-export function paintStars(sheet: HTMLCanvasElement, sky: HTMLElement, stars: readonly Star[], tone: string): void {
-  const ctx = sheet.getContext('2d');
-  if (!ctx) return;
-  ctx.clearRect(0, 0, sheet.width, sheet.height);
-  for (const star of stars) {
-    ctx.fillStyle = rgba(tone, starAlpha(star));
-    ctx.beginPath();
-    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  sky.style.backgroundImage = stars.length > 0 ? `url(${sheet.toDataURL('image/png')})` : 'none';
+export function starDots(stars: readonly Star[]): string {
+  return stars
+    .map(
+      (star) =>
+        `<circle cx="${star.x.toFixed(1)}" cy="${star.y.toFixed(1)}" r="${star.radius.toFixed(2)}" fill-opacity="${starAlpha(star).toFixed(2)}"/>`,
+    )
+    .join('');
 }

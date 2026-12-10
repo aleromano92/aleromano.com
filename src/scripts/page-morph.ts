@@ -22,6 +22,10 @@ export function linkTo<Link extends { href: string }>(links: Iterable<Link>, pat
   return undefined;
 }
 
+export function isDeck(path: string | null): boolean {
+  return path !== null && path.endsWith('/present');
+}
+
 export function inView(box: Box, viewportHeight: number): boolean {
   return box.bottom > 0 && box.top < viewportHeight;
 }
@@ -43,8 +47,15 @@ function motionIsOff(): boolean {
   return document.documentElement.hasAttribute('data-motion-off') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function quiet(transition: ViewTransition): void {
+  const ignore = (): void => undefined;
+  transition.ready.catch(ignore);
+  transition.updateCallbackDone.catch(ignore);
+  transition.finished.catch(ignore);
+}
+
 function skipTransition(transition: ViewTransition): void {
-  transition.ready.catch(() => undefined);
+  quiet(transition);
   transition.skipTransition();
 }
 
@@ -57,27 +68,31 @@ export function armPageMorph(): void {
   });
   window.addEventListener('pageswap', (event) => {
     if (!event.viewTransition) return;
-    if (motionIsOff()) {
+    const destination = pagePath(event.activation?.entry.url ?? followed, location.href);
+    if (motionIsOff() || isDeck(destination)) {
       skipTransition(event.viewTransition);
       return;
     }
-    morphCardOf(pagePath(event.activation?.entry.url ?? followed, location.href));
+    quiet(event.viewTransition);
+    morphCardOf(destination);
   });
   window.addEventListener('pagereveal', (event) => {
     if (!event.viewTransition) {
       clearMorph();
       return;
     }
+    document.documentElement.setAttribute('data-arrived', '');
     if (motionIsOff()) {
       skipTransition(event.viewTransition);
       return;
     }
+    quiet(event.viewTransition);
     morphCardOf(pagePath(window.navigation?.activation?.from?.url ?? document.referrer, location.href));
     event.viewTransition.finished.then(clearMorph, clearMorph);
   });
 }
 
-const PARTS = [pagePath, linkTo, inView, clearMorph, morphCardOf, motionIsOff, skipTransition, armPageMorph];
+const PARTS = [pagePath, linkTo, isDeck, inView, clearMorph, morphCardOf, motionIsOff, quiet, skipTransition, armPageMorph];
 
 export function pageMorphScript(): string {
   return `(function(){${PARTS.join('\n')}\n${armPageMorph.name}();})();`;
