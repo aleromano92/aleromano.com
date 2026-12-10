@@ -171,6 +171,11 @@
   max-width: var(--measure);
 }
 
+.sample .toast {
+  position: static;
+  translate: none;
+}
+
 .sample .snaps {
   max-width: var(--table-min);
 }

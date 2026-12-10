@@ -42,6 +42,10 @@ export function holeGrowth(seconds: number, cover: number): number {
   return 1 + (cover - 1) * along ** GROWTH_CURVE;
 }
 
+export function streaksFor(count: number, growth: number, floor: number): number {
+  return Math.min(count, Math.max(floor, Math.round(count / growth)));
+}
+
 export function nightfall(seconds: number): number {
   return clamp((seconds - NIGHT_FALLS_FROM) / (NIGHT_FALLS_BY - NIGHT_FALLS_FROM), 0, 1) ** 2;
 }

@@ -205,6 +205,15 @@ cards, frozen posts, terminal body).
 - `.h-rule`: inner page sections (About blocks, CV, and `h2` in prose): `--text-h3` under a
   `--line-strong` rule.
 
+### Toast (`.toast`)
+
+A short message that needs no answer, fixed at the bottom-right corner (bottom-centre on small
+screens): a dot, then the text, on `--surface` with a hairline border, `--r-lg` and
+`--elev-3`. It is a `role="status"` live region, so screen readers announce each new message
+politely. `data-shown` slides it in; without it the Toast is hidden. Tones: `info` (accent dot)
+and `warning` (ember dot); a warning with `data-urgent` turns the dot red and pulses it, unless
+motion is off. The page that owns the Toast sets its text.
+
 ## Site chrome
 
 ### Header (`.hd`)
@@ -541,6 +550,9 @@ lede; on the right the form in a Panel.
   drifting apart and fading towards the end, as if stretched. If it does not fit, it is cut
   off at the edge.
 - The animation is described in [Motion](#the-404-scene).
+- A warning Toast reports how hungry the black hole is getting (see [Motion](#the-404-scene)).
+  When everything has been swallowed, a single line in the middle of the screen says so and
+  links back home.
 - The address comes from the request URL (path only, no query string). It is inserted as text,
   never as HTML. A screen reader gets the plain address once (`.sr`); both animated copies
   are hidden from assistive technology.
@@ -636,6 +648,17 @@ gone the Mark pulses once and the Scene keeps its ambient motion.
   the "Last signal from" line.
 - The motion toggle freezes the Scene; resuming replays the fall.
 - The same budget, guard and visibility rules as the Horizon apply.
+
+**Staying too long.** The longer the visitor stays, the more the black hole grows and pulls the
+page in; after 75 seconds of visible time (the clock stops while the tab is hidden) everything
+is gone. Elements tremble and lean towards the hole first, then spiral in over 6 seconds,
+nearest first: the header, the text word by word, the Buttons and the footer. "Take me home"
+always goes last. A warning Toast appears at 4 s and grows more urgent at 24, 45 and 61 s; from
+55 s the screen fades to black. The pause control is never pulled in: pausing puts the page
+back together, and resuming starts the 75 seconds again. Reduced motion shows none of this.
+On small or touch screens the Scene stays lighter: half the canvas pixels, and the text is
+pulled in whole paragraphs instead of word by word. On every screen fewer streaks of light are
+drawn as the hole grows past the edges.
 
 ## Accessibility
 

@@ -188,44 +188,17 @@ body[data-page='lost'] .site {
   pointer-events: none;
 }
 
-.lost-in,
-.lost-warning {
-  z-index: 1;
-}
-
 .lost-in {
   position: relative;
-}
-
-.lost-warning,
-.lost-after {
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  width: min(36rem, calc(100% - 2 * var(--sp-24)));
-  margin: 0;
-  text-wrap: balance;
-}
-
-.lost-warning {
-  top: calc(var(--hd-h) + var(--sp-16));
-  color: var(--gold-hot);
-  font: var(--text-label);
-  letter-spacing: var(--track-caption);
-  opacity: 0;
-  transition: opacity var(--dur-slow) var(--ease);
-}
-
-.lost-warning[data-shown] {
-  opacity: 1;
-}
-
-body[data-pull='3'] .lost-warning {
-  color: color-mix(in oklch, var(--gold-hot), var(--signal-burn) 55%);
+  z-index: 1;
 }
 
 .lost-after {
   position: fixed;
+  left: 50%;
+  width: min(36rem, calc(100% - 2 * var(--sp-24)));
+  margin: 0;
+  text-wrap: balance;
   top: 50%;
   z-index: var(--z-progress);
   translate: -50% -50%;
@@ -254,20 +227,4 @@ body[data-page='lost']:is([data-pull='2'], [data-pull='3'], [data-devoured]) .ct
   clip-path: none;
   background: var(--void);
   transition: background-color var(--dur-intro) var(--ease);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  body[data-pull='3'] .lost-warning {
-    animation: warn-blink var(--dur-blink) steps(2, jump-none) infinite;
-  }
-
-  :root[data-motion-off] .lost-warning {
-    animation: none;
-  }
-
-  @keyframes warn-blink {
-    50% {
-      opacity: 0.45;
-    }
-  }
 }

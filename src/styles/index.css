@@ -15,6 +15,7 @@
 @import '../components/ui/snap.css';
 @import '../components/ui/dialog.css';
 @import '../components/ui/table.css';
+@import '../components/ui/toast.css';
 @import '../components/chrome/header.css';
 @import '../components/chrome/footer.css';
 @import '../components/chrome/notice.css';

@@ -1,13 +1,12 @@
 import { captureProgress, captureTimes, coverGrowth, devoured, holeGrowth, nightfall, pullPose, tug, warningStage, type Offset } from './pull';
 
-const PULLED = [
+const PULLED_ALWAYS = [
   '[data-header] .brand',
   '[data-header] .menu-btn',
   '[data-header] .nav a',
   '[data-header] .lang a',
   '[data-header] [data-toggle-theme]',
   '.lost-in > .label',
-  '.lost-in [data-pull-words] > span',
   '.lost-in .actions > *',
   '.lost-path',
   'footer .cta-in .label',
@@ -16,7 +15,11 @@ const PULLED = [
   'footer .ft-text a',
   'footer .ft-text > p:first-child',
   'footer .ft-social a',
-].join(',');
+];
+
+export function pulledSelector(byWord: boolean): string {
+  return [...PULLED_ALWAYS, byWord ? '.lost-in [data-pull-words] > span' : '.lost-in [data-pull-words]'].join(',');
+}
 
 interface Pulled {
   element: HTMLElement;
@@ -30,6 +33,7 @@ export interface Swallow {
   measure(holeRadius: number): void;
   advance(seconds: number): void;
   over(): boolean;
+  growth(): number;
   reset(): void;
 }
 
@@ -70,10 +74,11 @@ function viewportCorners(hole: Offset): Offset[] {
   ];
 }
 
-export function createSwallow(section: HTMLElement, stage: HTMLElement): Swallow {
+export function createSwallow(section: HTMLElement, stage: HTMLElement, light: boolean): Swallow {
   const warning = section.querySelector<HTMLElement>('[data-warning]');
   const messages: string[] = JSON.parse(warning?.dataset.warnings ?? '[]');
-  section.querySelectorAll<HTMLElement>('[data-pull-words]').forEach(splitWords);
+  if (!light) section.querySelectorAll<HTMLElement>('[data-pull-words]').forEach(splitWords);
+  const pulledElements = pulledSelector(!light);
   let pulled: Pulled[] = [];
   let cover = 1;
   let shownWarning = -1;
@@ -82,8 +87,10 @@ export function createSwallow(section: HTMLElement, stage: HTMLElement): Swallow
   const showWarning = (index: number): void => {
     if (!warning || index === shownWarning) return;
     shownWarning = index;
-    warning.textContent = messages[index] ?? '';
+    const text = warning.querySelector('.toast-text');
+    if (text && index >= 0) text.textContent = messages[index] ?? '';
     warning.toggleAttribute('data-shown', index >= 0);
+    warning.toggleAttribute('data-urgent', index === messages.length - 1);
     if (index >= 0) document.body.dataset.pull = String(index);
     else delete document.body.dataset.pull;
   };
@@ -107,7 +114,7 @@ export function createSwallow(section: HTMLElement, stage: HTMLElement): Swallow
 
   return {
     measure(holeRadius) {
-      const candidates = outermost([...document.querySelectorAll<HTMLElement>(PULLED)]);
+      const candidates = outermost([...document.querySelectorAll<HTMLElement>(pulledElements)]);
       [...pulled.map(({ element }) => element), ...candidates].forEach(clearPose);
       const hole = centreOf(stage);
       cover = coverGrowth(holeRadius, viewportCorners(hole));
@@ -138,6 +145,10 @@ export function createSwallow(section: HTMLElement, stage: HTMLElement): Swallow
       document.body.toggleAttribute('data-devoured', devoured(elapsed));
       const hole = centreOf(stage);
       pulled.forEach((item) => place(item, hole));
+    },
+
+    growth() {
+      return holeGrowth(elapsed, cover);
     },
 
     over() {

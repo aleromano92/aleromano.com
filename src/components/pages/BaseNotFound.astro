@@ -1,6 +1,7 @@
 ---
 import markFull from '../../assets/brand/mark-full.svg?raw';
 import Button from '../ui/Button.astro';
+import Toast from '../ui/Toast.astro';
 import type { SupportedLanguage } from '../../types/i18n';
 import { getLocalizedPathname } from '../../utils/i18n';
 import { lostStrings } from '../lost/strings';
@@ -35,7 +36,7 @@ const t = lostStrings(language);
       <span class="sr">{address}</span><span data-stretch aria-hidden="true">{address}</span>
     </p>
   </div>
-  <p class="lost-warning" data-warning data-warnings={JSON.stringify(t.warnings)} aria-live="polite"></p>
+  <Toast tone="warning" class="lost-warning" data-warning data-warnings={JSON.stringify(t.warnings)} />
   <p class="lost-after">
     {t.devoured}{' '}
     <a href={getLocalizedPathname('/', language)}>{t.climbOut}</a>

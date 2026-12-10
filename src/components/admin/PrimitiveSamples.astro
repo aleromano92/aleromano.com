@@ -14,6 +14,7 @@ import RowList from '../ui/RowList.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import Snap from '../ui/Snap.astro';
 import TextLink from '../ui/TextLink.astro';
+import Toast from '../ui/Toast.astro';
 import Toc from '../ui/Toc.astro';
 
 interface Props {
@@ -203,5 +204,14 @@ const description =
       </tr>
     </DataTable>
     <DataTable caption="Empty table" columns={[{ label: 'Name' }]} rows={0} empty="An empty table says so." />
+  </div>
+
+  <div class="sample">
+    <h3 class="label" id={id('toast')}>Toast</h3>
+    <div class="sample-row">
+      <Toast shown>A short message that needs no answer</Toast>
+      <Toast tone="warning" shown>A warning that keeps the visitor in the loop</Toast>
+      <Toast tone="warning" shown data-urgent>An urgent warning</Toast>
+    </div>
   </div>
 </div>

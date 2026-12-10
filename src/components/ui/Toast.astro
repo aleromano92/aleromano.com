@@ -1,0 +1,20 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  tone?: 'info' | 'warning';
+  shown?: boolean;
+} & HTMLAttributes<'div'>;
+
+const { tone = 'info', shown = false, class: className, ...rest } = Astro.props;
+---
+
+<div
+  class:list={['toast', `toast-${tone}`, className]}
+  role="status"
+  data-shown={shown ? '' : undefined}
+  {...rest}
+>
+  <span class="toast-dot" aria-hidden="true"></span>
+  <span class="toast-text"><slot /></span>
+</div>

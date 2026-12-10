@@ -10,6 +10,7 @@ import {
   holeGrowth,
   nightfall,
   pullPose,
+  streaksFor,
   tug,
   warningStage,
 } from './pull';
@@ -29,6 +30,13 @@ describe('the hole growing while you stay', () => {
     expect(holeGrowth(40.5, 20)).toBeCloseTo(1 + 19 / 16, 10);
     expect(holeGrowth(DEVOURED_AT, 20)).toBe(20);
     expect(holeGrowth(500, 20)).toBe(20);
+  });
+
+  it('draws fewer streaks of light as the hole grows past the screen, never below a floor', () => {
+    expect(streaksFor(300, 1, 90)).toBe(300);
+    expect(streaksFor(300, 2, 90)).toBe(150);
+    expect(streaksFor(300, 10, 90)).toBe(90);
+    expect(streaksFor(60, 10, 90)).toBe(60);
   });
 
   it('lets the dark close in over the last twenty seconds', () => {

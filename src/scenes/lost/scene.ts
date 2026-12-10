@@ -5,12 +5,15 @@ import { onThemeChange } from '../../scripts/theme';
 import { fallDelay, fallPose, fallProgress, fallTurn, spelledAddress, stretchedLetter, type FallStart } from './fall';
 import { drawFlow, flowCount, spawnFlow, type FlowParticle, type FlowTones } from './flow';
 import { flowLines, type FlowLine } from './lines';
+import { streaksFor } from './pull';
 import { createSwallow } from './swallow';
 import { drawSky, paintFarStars, seedSky, type DriftingStar, type HoleArea, type SkySize } from './sky';
 
 const SKY_PIXELS = 700_000;
 const FLOW_PIXELS = 700_000;
 const FAR_PIXELS = 1_600_000;
+const LIGHT_DEVICES = '(max-width: 58rem), (pointer: coarse)';
+const LIGHT_BUDGET = 0.5;
 const TILT = (-10 * Math.PI) / 180;
 const HOLE_SHARE_OF_STAGE = 10.6 / 84;
 const MIN_PARTICLES = 90;
@@ -89,10 +92,10 @@ function measure(surface: Surfaces): LostLayout | null {
   };
 }
 
-function fitSurfaces(surface: Surfaces, layout: LostLayout): void {
-  fitCanvas(surface.sky, layout.sky.width, layout.sky.height, SKY_PIXELS);
-  fitCanvas(surface.flow, layout.stageWidth, layout.stageHeight, FLOW_PIXELS);
-  fitCanvas(surface.farSheet, layout.width, layout.height, FAR_PIXELS);
+function fitSurfaces(surface: Surfaces, layout: LostLayout, budget: number): void {
+  fitCanvas(surface.sky, layout.sky.width, layout.sky.height, SKY_PIXELS * budget);
+  fitCanvas(surface.flow, layout.stageWidth, layout.stageHeight, FLOW_PIXELS * budget);
+  fitCanvas(surface.farSheet, layout.width, layout.height, FAR_PIXELS * budget);
   surface.flowContext.translate(layout.stageWidth / 2, layout.stageHeight / 2);
   surface.flowContext.rotate(TILT);
   surface.flowContext.translate(-layout.stageWidth / 2, -layout.stageHeight / 2);
@@ -158,7 +161,8 @@ export function mountLost(section: HTMLElement): void {
   let load = CALM_LOAD;
   let frameRequest = 0;
   let lastFrame = 0;
-  const swallow = createSwallow(section, surface.stage);
+  const light = window.matchMedia(LIGHT_DEVICES).matches;
+  const swallow = createSwallow(section, surface.stage, light);
 
   const paint = (time: number, skySeconds: number, flowSeconds: number): void => {
     if (!layout) return;
@@ -188,11 +192,15 @@ export function mountLost(section: HTMLElement): void {
     const guard = shedLoad({ load, count: particles.length }, seconds, MIN_PARTICLES);
     if (guard.count < particles.length) stars.length = Math.round(stars.length * STAR_SHARE_KEPT);
     load = guard.load;
-    particles.length = guard.count;
+    particles.length = streaksFor(guard.count, swallow.growth(), MIN_PARTICLES);
     if (!swallow.over()) paint(now, seconds, seconds);
     advanceFall(now);
     swallow.advance(Math.min(LONGEST_PULL_STEP, passed));
     frameRequest = requestAnimationFrame(frame);
+  };
+
+  const seedFlow = (stageWidth: number, scale: number): void => {
+    particles = Array.from({ length: flowCount(stageWidth) }, () => spawnFlow(lines, scale, tones, random, true));
   };
 
   const rebuild = (): boolean => {
@@ -202,17 +210,18 @@ export function mountLost(section: HTMLElement): void {
     const { stageWidth, stageHeight, scale } = layout;
     const toPixels = ([x, y]: Point): Point => [stageWidth / 2 + x * scale, stageHeight / 2 + y * scale];
     builtFor = layout.key;
-    fitSurfaces(surface, layout);
+    fitSurfaces(surface, layout, light ? LIGHT_BUDGET : 1);
     tones = [readToken('--tone-hot'), readToken('--tone-lost-mid'), readToken('--tone-lost-edge')];
     starTone = readToken('--tone-star-far');
     lines = flowLines(toPixels);
-    particles = Array.from({ length: flowCount(stageWidth) }, () => spawnFlow(lines, scale, tones, random, true));
+    seedFlow(stageWidth, scale);
     stars = seedSky(layout.sky.width, layout.sky.height, random);
     surface.far.style.backgroundImage = paintFarStars(surface.farSheet, layout, starTone, random);
     return true;
   };
 
   const beginFall = (): void => {
+    if (layout) seedFlow(layout.stageWidth, layout.scale);
     swallowed = false;
     surface.code.removeAttribute('data-done');
     section.removeAttribute('data-swallowed');
