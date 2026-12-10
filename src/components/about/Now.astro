@@ -1,0 +1,31 @@
+---
+import Fold from '../ui/Fold.astro';
+import NowCards from './NowCards.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { nowCards, nowContent } from './now';
+import { aboutStrings } from './strings';
+
+interface Props {
+  language: SupportedLanguage;
+}
+
+const { language } = Astro.props;
+const t = aboutStrings(language);
+const now = nowContent(language);
+---
+
+<section class="block" id="now" aria-labelledby="h-now">
+  <h2 class="h-rule" id="h-now">{t.nowTitle}</h2>
+  <p class="label">{now.updated}</p>
+  <NowCards cards={nowCards(now, t.categories)} statuses={t.statuses} />
+  <div class="folds">
+    {
+      now.history.map((quarter) => (
+        <Fold summary={`${t.history}: ${quarter.quarter}`}>
+          <NowCards cards={nowCards(quarter, t.categories)} statuses={t.statuses} />
+        </Fold>
+      ))
+    }
+  </div>
+  <p class="fine">{t.historyNote}</p>
+</section>

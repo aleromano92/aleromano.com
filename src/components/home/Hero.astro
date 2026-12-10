@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../../assets/portrait-cutout.webp';
+import Button from '../ui/Button.astro';
+import TextLink from '../ui/TextLink.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { getLocalizedPathname } from '../../utils/i18n';
+import { homeStrings } from './strings';
+
+interface Props {
+  language: SupportedLanguage;
+}
+
+const { language } = Astro.props;
+const t = homeStrings(language);
+const [first, second, third] = t.title;
+---
+
+<section class="hero" data-hero>
+  <div class="hero-disc">
+    <svg class="hero-stars" aria-hidden="true"></svg>
+    <figure class="hero-portrait">
+      <Image
+        src={portrait}
+        alt={t.portraitAlt}
+        widths={[360, 480, 720, 960, portrait.width]}
+        sizes="(max-width: 58rem) 21.5rem, min(50vw, 40rem)"
+        quality="high"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+  </div>
+  <div class="hero-ring" aria-hidden="true"></div>
+  <canvas class="hero-band" aria-hidden="true"></canvas>
+  <canvas class="hero-canvas" aria-hidden="true"></canvas>
+  <div class="wrap hero-in">
+    <p class="kicker">{t.role} <span aria-hidden="true">·</span> {t.family}</p>
+    <h1>
+      <span class="w"><span>{first}</span></span>
+      <span class="w"><span>{second}</span></span>
+      <span class="w"><span class="hl">{third}</span></span>
+    </h1>
+    <p class="lede">{t.lede}</p>
+    <div class="actions">
+      <Button href={getLocalizedPathname('/blog', language)} arrow>{t.readBlog}</Button>
+      <Button variant="secondary" href={getLocalizedPathname('/about', language)}>{t.readStory}</Button>
+      <TextLink href={getLocalizedPathname('/contact', language)} tap>{t.letsTalk}</TextLink>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountHorizon } from '../../scenes/horizon/scene';
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) mountHorizon(hero);
+</script>

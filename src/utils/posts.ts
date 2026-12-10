@@ -1,5 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { DEFAULT_LANGUAGE, type SupportedLanguage } from '../types/i18n';
+import { getMarkdownReadingTime } from './reading-time';
 
 export function getLocalizedPostUrl(post: CollectionEntry<'blog'>): string {
   const [lang, ...slugParts] = post.id.split('/');
@@ -46,4 +47,16 @@ export function findPostBySlug(
     const [lang, ...slugParts] = post.id.split('/');
     return lang === targetLang && slugParts.join('/') === cleanSlug;
   });
+}
+
+export function postsInLanguage<T extends { id: string }>(posts: readonly T[], language: SupportedLanguage): T[] {
+  return posts.filter((post) => post.id.startsWith(`${language}/`));
+}
+
+export function newestFirst<T extends { data: { pubDate: Date } }>(posts: readonly T[]): T[] {
+  return [...posts].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+}
+
+export function postReadingMinutes(post: { body?: string }): number {
+  return getMarkdownReadingTime(post.body ?? '');
 }

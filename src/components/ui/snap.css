@@ -1,0 +1,26 @@
+.snaps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-20) var(--sp-16);
+  padding-bottom: var(--sp-32);
+}
+
+.snap:nth-child(even) {
+  transform: translateY(2rem);
+}
+
+.snap img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: var(--bw-1) solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.snap p {
+  margin-top: var(--sp-8);
+  font: var(--text-label);
+  letter-spacing: var(--track-caption);
+  color: var(--ink-2);
+}

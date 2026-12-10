@@ -1,5 +1,6 @@
 import type { SupportedLanguage } from '../types/i18n';
 import { LANGUAGES, DEFAULT_LANGUAGE } from '../types/i18n';
+import { SITE_ORIGIN } from './site-address';
 
 const USER_PREFERENCE_KEY = 'preferred-language';
 
@@ -64,7 +65,7 @@ export function setLanguagePreference(lang: SupportedLanguage): void {
 
 export function getAlternateLinks(pathname: string): Array<{ href: string; hreflang: string }> {
   return Object.values(LANGUAGES).map(({ code, hreflang }) => ({
-    href: new URL(getLocalizedPathname(pathname, code), 'https://aleromano.com').href,
+    href: new URL(getLocalizedPathname(pathname, code), SITE_ORIGIN).href,
     hreflang
   }));
 } 

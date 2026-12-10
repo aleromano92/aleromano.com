@@ -1,0 +1,92 @@
+.job-place {
+  font: var(--text-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.job {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--sp-8) var(--sp-24);
+  padding-block: var(--sp-28);
+  border-bottom: var(--bw-1) solid var(--line);
+}
+
+.job:first-child {
+  padding-top: var(--sp-8);
+}
+
+.job-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-8);
+  padding-top: var(--sp-4);
+}
+
+.job-place {
+  letter-spacing: var(--track-caption);
+  text-transform: none;
+}
+
+.job-logo {
+  width: auto;
+  height: var(--h, 1.5rem);
+  margin-bottom: var(--sp-16);
+}
+
+.job-logo[data-company='mollie'] {
+  --h: var(--logo-h-mollie);
+}
+.job-logo[data-company='aidexa'] {
+  --h: var(--logo-h-aidexa);
+}
+.job-logo[data-company='lastminute'] {
+  --h: var(--logo-h-lastminute);
+}
+.logo-d,
+:root[data-theme='dark'] .logo-l {
+  display: none;
+}
+
+:root[data-theme='dark'] .logo-d {
+  display: block;
+}
+
+.job h3 {
+  font: var(--text-subtitle);
+  letter-spacing: var(--track-tight);
+}
+
+.job-body p {
+  margin-top: var(--sp-10);
+  font: var(--text-sm);
+}
+
+.job-body ul {
+  margin-top: var(--sp-12);
+  padding-left: var(--sp-20);
+  list-style: square;
+  font: var(--text-sm);
+}
+
+.job-body li + li {
+  margin-top: var(--sp-8);
+}
+
+.job-body li::marker {
+  color: var(--accent);
+}
+
+@media (max-width: 58rem) {
+  .job {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .job {
+    break-inside: avoid;
+  }
+}

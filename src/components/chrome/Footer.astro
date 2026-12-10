@@ -1,0 +1,67 @@
+---
+import Button from '../ui/Button.astro';
+import TextLink from '../ui/TextLink.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { getLocalizedPathname } from '../../utils/i18n';
+import { RSS_PATH, SOCIAL_LINKS } from './social';
+import { chromeStrings } from './strings';
+
+interface Props {
+  language: SupportedLanguage;
+  bare?: boolean;
+}
+
+const { language, bare = false } = Astro.props;
+const t = chromeStrings(language);
+const year = new Date().getFullYear();
+---
+
+<footer class:list={['cta', 'stage', bare && 'cta-bare']}>
+  {
+    !bare && (
+      <div class="wrap cta-in rv">
+        <div>
+          <p class="label">{t.workWithMe}</p>
+          <h2>{t.callToAction}</h2>
+        </div>
+        <Button href={getLocalizedPathname('/contact', language)} arrow>
+          {t.letsTalk}
+        </Button>
+      </div>
+    )
+  }
+  <div class="wrap">
+    <div class="ft-in">
+      <div class="ft-text">
+        <p>
+          © {year} Alessandro Romano. {t.licensedUnder}{' '}
+          <TextLink href="https://creativecommons.org/licenses/by-sa/4.0/" external rel="license noopener noreferrer"
+            >CC BY-SA 4.0</TextLink
+          >
+        </p>
+        <p class="ft-mid">
+          <TextLink href="#site-notice" tap data-open-notice>{t.cookiePolicy}</TextLink>
+          <TextLink href={getLocalizedPathname('/event-horizon', language)} tap class="ft-void" rel="nofollow"
+            >{t.eventHorizon}</TextLink
+          >
+        </p>
+      </div>
+      <nav class="ft-social" aria-label={t.elsewhere}>
+        {
+          SOCIAL_LINKS.map((link) => (
+            <a class="social" href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={link.path} />
+              </svg>
+            </a>
+          ))
+        }
+        <a class="social" href="/rss.xml" aria-label={t.rss}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={RSS_PATH}></path>
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </div>
+</footer>

@@ -1,45 +1,42 @@
 ---
-import type { SupportedLanguage } from '../../types/i18n';
 import type { CollectionEntry } from 'astro:content';
-
-export interface BlogTranslations {
-    pageTitle: string;
-    pageDescription: string;
-    heading: string;
-    subheading: string;
-    noPostsMessage: string;
-}
-
-export const blogTranslations: Record<SupportedLanguage, BlogTranslations> = {
-    en: {
-        pageTitle: 'Blog',
-        pageDescription: `Alessandro Romano's thoughts.`,
-        heading: 'Blog',
-        subheading: 'My thoughts on <a href="/posts/tags">various topics.</a>',
-        noPostsMessage: 'No posts found.',
-    },
-    it: {
-        pageTitle: 'Blog',
-        pageDescription: 'I pensieri di Alessandro Romano.',
-        heading: 'Blog',
-        subheading: 'I miei pensieri su <a href="/it/posts/tags">vari argomenti.</a>',
-        noPostsMessage: 'Nessun articolo trovato.',
-    },
-};
-
-export function getBlogTranslations(language: SupportedLanguage): BlogTranslations {
-    return blogTranslations[language];
-}
+import PostList from '../posts/PostList.astro';
+import Chip from '../ui/Chip.astro';
+import PageHeader from '../ui/PageHeader.astro';
+import TextLink from '../ui/TextLink.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { getLocalizedPathname } from '../../utils/i18n';
+import { newestFirst } from '../../utils/posts';
+import { countTopics, mostUsedTopics, topicUrl, topicsIndexUrl } from '../../utils/topics';
+import { blogStrings } from '../posts/strings';
 
 interface Props {
-    language: SupportedLanguage;
-    posts: CollectionEntry<'blog'>[];
+  language: SupportedLanguage;
+  posts: CollectionEntry<'blog'>[];
+  topic?: string;
 }
 
-const { language, posts } = Astro.props;
-
-const t = getBlogTranslations(language);
+const FILTER_TOPICS = 8;
+const { language, posts, topic } = Astro.props;
+const t = blogStrings(language);
+const topics = countTopics(posts);
+const shown = newestFirst(topic ? posts.filter((post) => post.data.tags.includes(topic)) : posts);
 ---
 
-<p set:html={t.subheading} />
-{posts.length > 0 ? <slot /> : <p>{t.noPostsMessage}</p>}
+<PageHeader title={topic ? t.postsAbout(topic) : t.title} lede={topic ? undefined : t.lede}>
+  <Fragment slot="eyebrow">{t.postCount(shown.length)}</Fragment>
+  <nav class="chips" aria-label={t.topics}>
+    <Chip href={getLocalizedPathname('/blog', language)} count={posts.length} current={!topic}>{t.all}</Chip>
+    {
+      mostUsedTopics(topics, FILTER_TOPICS, topic).map((entry) => (
+        <Chip href={topicUrl(entry.topic, language)} count={entry.count} current={entry.topic === topic}>
+          {entry.topic}
+        </Chip>
+      ))
+    }
+    <TextLink href={topicsIndexUrl(language)} tap more arrow>{t.allTopics(topics.length)}</TextLink>
+  </nav>
+</PageHeader>
+<div class="wrap list">
+  {shown.length > 0 ? <PostList posts={shown} language={language} level="h2" /> : <p class="empty">{t.empty}</p>}
+</div>

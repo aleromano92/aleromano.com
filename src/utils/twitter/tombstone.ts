@@ -66,6 +66,10 @@ function collectTweetResults(): any[] {
   return results;
 }
 
+function spokenLanguage(tag: unknown): string | undefined {
+  return typeof tag === 'string' && /^[a-z]{2}$/.test(tag) ? tag : undefined;
+}
+
 function toPost(result: any, lang: string): TwitterPost | null {
   const legacy = result?.legacy;
   if (!legacy?.created_at || !legacy?.id_str) return null;
@@ -98,6 +102,7 @@ function toPost(result: any, lang: string): TwitterPost | null {
     relativeTime: formatFrozenDate(createdAt, lang),
     author_name: name,
     author_username: username,
+    language: spokenLanguage(legacy.lang),
     public_metrics: {
       retweet_count: legacy.retweet_count ?? 0,
       like_count: legacy.favorite_count ?? 0,

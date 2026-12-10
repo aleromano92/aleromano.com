@@ -1,22 +1,27 @@
 ---
-import BaseLayout from './BaseLayout.astro';
 import { Image } from 'astro:assets';
-import Tags from '../components/posts/Tags.astro';
-import { getReadingTime, stripHtmlToPlainText } from '../utils/reading-time';
-import ImageModal from '../components/ImageModal.astro';
-import BuiltInAICallout from '../components/posts/BuiltInAICallout.astro';
-import BuiltInAIBottomSheet from '../components/BuiltInAIBottomSheet.astro';
-import { findPresentationByBlogPost } from '../utils/presentations';
+import BaseLayout from './BaseLayout.astro';
+import AiSheet from '../components/overlays/AiSheet.astro';
+import PhotoZoom from '../components/overlays/PhotoZoom.astro';
+import PostAside from '../components/posts/PostAside.astro';
+import PostTools from '../components/posts/PostTools.astro';
+import TextLink from '../components/ui/TextLink.astro';
+import { postStrings } from '../components/posts/strings';
+import { formatLongDate, formatReadingTime, isoDay } from '../utils/dates';
 import { getLocalizedPathname } from '../utils/i18n';
+import { findPresentationByBlogPost } from '../utils/presentations';
+import { stripHtmlToPlainText } from '../utils/reading-time';
 
-const { frontmatter, currentLang, originalPost } = Astro.props;
+const { frontmatter, currentLang, originalPost, headings, readingMinutes } = Astro.props;
 const pageTitle = frontmatter.title;
+const t = postStrings(currentLang);
 
 const content = await Astro.slots.render('default');
-const readingTime = getReadingTime(content);
+const readingTime = readingMinutes;
 const postPlainText = stripHtmlToPlainText(content);
 
 const presentationInfo = await findPresentationByBlogPost(Astro.url.pathname, currentLang);
+const sections = headings.filter((heading: { depth: number }) => heading.depth === 2);
 
 const wordCount = postPlainText.split(/\s+/).filter(Boolean).length;
 const postUrl = `https://aleromano.com${Astro.url.pathname}`;
@@ -66,17 +71,10 @@ const i18nData = {
 };
 
 const contactHref = `${getLocalizedPathname('/contact', currentLang)}?reason=blogpost&title=${encodeURIComponent(frontmatter.title)}`;
-const contactMeFooterText =
-  currentLang === 'it'
-    ? 'Se questo articolo ti è stato utile, condividilo con chi potrebbe beneficiarne. E se vuoi <strong>discutere</strong> di questi temi, <a href="' +
-      contactHref +
-      '">scrivimi</a>.'
-    : 'If this article was useful to you, share it with who might benefit from it. And if you want <strong>to discuss</strong> these topics, <a href="' +
-      contactHref +
-      '">write to me</a>.';
 ---
 
 <BaseLayout
+  page="post"
   pageTitle={pageTitle}
   i18nData={i18nData}
   showNotACookieBannerAutomatically={false}
@@ -91,228 +89,45 @@ const contactMeFooterText =
   <Fragment slot="head">
     <link rel="alternate" type="text/markdown" href={`${Astro.url.pathname.replace(/\/$/, '')}.md`} />
   </Fragment>
-  <article class="post">
-    <header class="post-header">
-      <p class="description"><em>{frontmatter.description}</em></p>
-      <div class="post-meta">
-        <div>
-          <time datetime={frontmatter.pubDate.toISOString()}>
-            {
-              new Date(frontmatter.pubDate).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              })
-            }
-          </time>
-          <span class="reading-time">{readingTime} min read ☕️</span>
-        </div>
-        <Tags tags={frontmatter.tags} />
-      </div>
-
-      {
-        presentationInfo && (
-          <div class="presentation-actions">
-            <a
-              href={presentationInfo.url}
-              class="button"
-              title={currentLang === 'it' ? 'Visualizza come presentazione' : 'View as presentation'}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-                <line x1="8" y1="21" x2="16" y2="21" />
-                <line x1="12" y1="17" x2="12" y2="21" />
-              </svg>
-              {currentLang === 'it' ? 'Presentazione' : 'Presentation'}
-            </a>
-          </div>
-        )
-      }
+  <article class="article wrap">
+    <p class="eyebrow">
+      <TextLink href={getLocalizedPathname('/blog', currentLang)} tap back>{t.backToBlog}</TextLink>
+      <time datetime={isoDay(frontmatter.pubDate)}>{formatLongDate(frontmatter.pubDate, currentLang)}</time>
+      <span>{formatReadingTime(readingTime, currentLang)}</span>
+    </p>
+    <header class="art-head">
+      <h1>{frontmatter.title}</h1>
+      <p class="art-lede">{frontmatter.description}</p>
+      <PostTools language={currentLang} postLanguage={frontmatter.language} presentationUrl={presentationInfo?.url} />
     </header>
-
     {
       frontmatter.image && (
-        <div class="featured-image-container">
+        <figure class="art-hero">
           <Image
             src={frontmatter.image.url}
             alt={frontmatter.image.alt}
-            width={1200}
-            height={450}
-            class="featured-image"
+            widths={[640, 960, 1280, 1920]}
+            sizes="(max-width: 58rem) 100vw, 46rem"
             quality="high"
-            densities={[1, 3]}
+            loading="eager"
+            fetchpriority="high"
           />
-        </div>
+        </figure>
       )
     }
-
-    <BuiltInAICallout lang={currentLang} postLang={frontmatter.language} postText={postPlainText} />
-
-    <div class="post-content">
-      <slot />
+    <div class="prose" data-prose data-enlarge={t.enlarge}>
+      <Fragment set:html={content} />
+      <p class="art-end" set:html={t.end(contactHref)} />
     </div>
-
-    <footer class="post-footer">
-      <p set:html={contactMeFooterText} />
-    </footer>
+    <PostAside language={currentLang} sections={sections} topics={frontmatter.tags} />
   </article>
+  <Fragment slot="overlays">
+    <AiSheet language={currentLang} />
+    <PhotoZoom language={currentLang} />
+  </Fragment>
 </BaseLayout>
 
-<ImageModal />
-<BuiltInAIBottomSheet />
-
-<style>
-  @import '../styles/buttons.css';
-
-  .post-header {
-    margin-bottom: var(--space-md);
-  }
-
-  .description {
-    line-height: 1.6;
-    margin: 0 0 var(--space-md) 0;
-  }
-
-  .post-meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-sm);
-    color: var(--color-text);
-  }
-
-  .reading-time {
-    display: inline-block;
-    gap: var(--space-xs);
-  }
-
-  .reading-time::before {
-    content: '•';
-    margin-right: var(--space-xs);
-  }
-
-  .presentation-actions {
-    margin-top: var(--space-md);
-  }
-
-  .presentation-actions .button {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-sm);
-  }
-
-  .presentation-actions .button svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .featured-image-container {
-    width: 100vw;
-    transform: translateX(-50%);
-    max-width: var(--container-max-width);
-    margin: 0 0 var(--space-xl) 50%;
-  }
-
-  .featured-image {
-    width: 100%;
-    height: 450px;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    object-fit: cover;
-  }
-
-  .post-content {
-    margin: var(--space-xl) auto 0;
-    padding: 0 var(--space-xl);
-    max-width: var(--post-content-max-width);
-  }
-
-  .post-content :global(img) {
-    max-width: 100%;
-    max-height: 450px;
-    object-fit: contain;
-    height: auto;
-    display: block;
-    margin: var(--space-md) auto;
-    border-radius: 8px;
-    transition: transform 0.2s ease-in-out;
-  }
-
-  .post-content :global(img:hover) {
-    transform: scale(1.01);
-  }
-
-  .post-footer {
-    margin: var(--space-md) auto 0;
-    padding-top: var(--space-md);
-    font-style: italic;
-  }
-
-  .post-content :global(blockquote) {
-    margin: var(--space-md) 0;
-    padding: var(--space-sm);
-    border-radius: 8px;
-    background-color: var(--color-secondary);
-    border-left: 4px solid var(--color-primary);
-    position: relative;
-    font-style: italic;
-    line-height: 1.6;
-  }
-
-  .post-content :global(blockquote p) {
-    margin: 0;
-    color: var(--color-primary);
-    font-size: 1.1rem;
-  }
-
-  .post-content :global(blockquote p:not(:last-child)) {
-    margin-bottom: var(--space-md);
-  }
-
-  .post-content :global(blockquote cite) {
-    display: block;
-    margin-top: var(--space-sm);
-    font-size: 0.9rem;
-    font-weight: var(--font-weight-bold);
-    font-style: normal;
-    color: var(--color-text);
-  }
-
-  .post-content :global(code:not(pre code)) {
-    background-color: var(--color-secondary);
-    color: var(--color-primary);
-    padding: 0.2rem 0.4rem;
-    border-radius: 4px;
-    font-size: 0.9em;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-  }
-
-  .post-content :global(pre) {
-    margin: var(--space-md) 0;
-    padding: var(--space-md);
-    border-radius: 1rem;
-  }
-
-  .post-content :global(ul),
-  .post-content :global(ol) {
-    margin: 0 var(--space-md) var(--space-md);
-    padding: 0 var(--space-md);
-  }
-
-  @media screen and (max-width: 636px) {
-    .post-content {
-      padding: 0;
-    }
-  }
-</style>
+<script>
+  import { initPost } from '../scripts/post';
+  initPost();
+</script>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatIssueRange, getIssueUrl, getPicksIndexUrl, pickComment, pickCredits, sortNewestFirst, issueTitle } from './issues';
+import { formatIssueDays, formatIssueRange, getIssueUrl, getPicksIndexUrl, pickComment, pickCredits, sortNewestFirst, issueTitle } from './issues';
 
 describe('picks URLs', () => {
   it('keeps English at the root and prefixes Italian', () => {
@@ -77,5 +77,23 @@ describe('pickComment', () => {
   it('falls back to English, marked as English, when a pick has no Italian comment', () => {
     const { commentIt: _, ...englishOnly } = pick;
     expect(pickComment(englishOnly, 'it')).toEqual({ text: 'Worth it.', lang: 'en' });
+  });
+});
+
+describe('formatIssueDays', () => {
+  it('gives the days of an issue without the year', () => {
+    expect(formatIssueDays(new Date('2026-12-01'), new Date('2026-12-07'), 'en')).toMatch(/^1\s*–\s*7 Dec$/);
+    expect(formatIssueDays(new Date('2026-12-01'), new Date('2026-12-07'), 'it')).toMatch(/^0?1\s*–\s*0?7 dic$/);
+  });
+
+  it('spells out both months across a month boundary', () => {
+    expect(formatIssueDays(new Date('2026-11-24'), new Date('2026-12-01'), 'en')).toMatch(/^24 Nov\s*–\s*1 Dec$/);
+  });
+});
+
+describe('issue ranges', () => {
+  it('put a space on both sides of the dash, like every period on the site', () => {
+    expect(formatIssueRange(new Date('2026-12-01'), new Date('2026-12-07'), 'en')).toBe('1 – 7 Dec 2026');
+    expect(formatIssueDays(new Date('2026-12-01'), new Date('2026-12-07'), 'en')).toBe('1 – 7 Dec');
   });
 });

@@ -1,0 +1,36 @@
+---
+import { getImage, Image } from 'astro:assets';
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+  caption: string;
+  enlargeLabel?: string;
+}
+
+const LARGEST_WIDTH = 1600;
+const { image, alt, caption, enlargeLabel } = Astro.props;
+const large = enlargeLabel
+  ? await getImage({ src: image, width: Math.min(image.width, LARGEST_WIDTH) })
+  : undefined;
+const picture = { src: image, alt, width: 640, height: 480, fit: 'cover' as const, densities: [1, 2], quality: 'mid' };
+---
+
+<li class="snap">
+  {
+    large ? (
+      <button
+        class="zoom-btn"
+        type="button"
+        data-zoom={large.src}
+        data-caption={caption}
+        aria-label={`${enlargeLabel}: ${caption}`}
+      >
+        <Image {...picture} loading="lazy" />
+      </button>
+    ) : (
+      <Image {...picture} loading="lazy" />
+    )
+  }
+  <p>{caption}</p>
+</li>

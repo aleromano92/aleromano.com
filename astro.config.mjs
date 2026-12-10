@@ -1,16 +1,56 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
-import rehypeExternalLinks from 'rehype-external-links';
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
+import { rehypeProse } from './src/markdown/prose.ts';
 
 if (import.meta.env.DEV || process.env.NODE_ENV === 'development') {
   await import('./src/mocks/node.ts');
 }
 
+function fontFile(family, axis, style) {
+  return `@fontsource-variable/${family}/files/${family}-latin-${axis}-${style}.woff2`;
+}
+
 export default defineConfig({
   output: 'server',
+
+  fonts: [
+    {
+      provider: fontProviders.local(),
+      name: 'Fraunces',
+      cssVariable: '--face-display',
+      fallbacks: ['Georgia', 'Times New Roman', 'serif'],
+      options: {
+        variants: [
+          { src: [fontFile('fraunces', 'opsz', 'normal')], weight: '100 900', style: 'normal' },
+          { src: [fontFile('fraunces', 'opsz', 'italic')], weight: '100 900', style: 'italic' },
+        ],
+      },
+    },
+    {
+      provider: fontProviders.local(),
+      name: 'Nunito Sans',
+      cssVariable: '--face-body',
+      fallbacks: ['system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+      options: {
+        variants: [
+          { src: [fontFile('nunito-sans', 'wght', 'normal')], weight: '200 1000', style: 'normal' },
+          { src: [fontFile('nunito-sans', 'wght', 'italic')], weight: '200 1000', style: 'italic' },
+        ],
+      },
+    },
+    {
+      provider: fontProviders.local(),
+      name: 'Fira Code',
+      cssVariable: '--face-mono',
+      fallbacks: ['ui-monospace', 'SF Mono', 'Menlo', 'Consolas', 'monospace'],
+      options: {
+        variants: [{ src: [fontFile('fira-code', 'wght', 'normal')], weight: '300 700', style: 'normal' }],
+      },
+    },
+  ],
 
   adapter: node({
     mode: 'standalone'
@@ -48,7 +88,7 @@ export default defineConfig({
 
   markdown: {
     shikiConfig: {
-      theme: 'night-owl',
+      theme: 'css-variables',
       langs: [
         'typescript',
         'javascript',
@@ -59,11 +99,9 @@ export default defineConfig({
         'diff',
         'plaintext'
       ],
-      wrap: true
+      wrap: false
     },
-    rehypePlugins: [
-      [rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] }]
-    ]
+    rehypePlugins: [rehypeProse]
   },
 
   site: 'https://aleromano.com',

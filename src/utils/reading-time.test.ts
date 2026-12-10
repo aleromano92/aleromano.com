@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { stripHtmlToPlainText, getReadingTime } from './reading-time';
+import { getMarkdownReadingTime, getReadingTime, stripHtmlToPlainText, stripMarkdownToPlainText } from './reading-time';
 
 const words = (n: number) => Array.from({ length: n }, () => 'word').join(' ');
 
@@ -51,4 +51,34 @@ describe('getReadingTime', () => {
   it('strips markup before counting words', () => {
     expect(getReadingTime('<p>hello</p> [x](http://y.z)')).toBe(1);
   });
+});
+
+describe('stripMarkdownToPlainText', () => {
+    it('keeps the text of a link and drops its address', () => {
+        expect(stripMarkdownToPlainText('Read [my post](https://example.com/a-long-address) now')).toBe('Read my post now');
+    });
+
+    it('drops images', () => {
+        expect(stripMarkdownToPlainText('Before ![a photo](./photo.jpg) after')).toBe('Before after');
+    });
+
+    it('drops markup characters and HTML tags', () => {
+        expect(stripMarkdownToPlainText('## A **bold** `claim`\n> quoted <br/> text')).toBe('A bold claim quoted text');
+    });
+});
+
+describe('getMarkdownReadingTime', () => {
+    it('counts the words a visitor reads', () => {
+        expect(getMarkdownReadingTime(Array(195).fill('word').join(' '))).toBe(1);
+        expect(getMarkdownReadingTime(Array(196).fill('word').join(' '))).toBe(2);
+    });
+
+    it('does not count link addresses as words', () => {
+        const links = Array(195).fill('[word](https://example.com/some/long/address with spaces)').join(' ');
+        expect(getMarkdownReadingTime(links)).toBe(1);
+    });
+
+    it('never goes below one minute', () => {
+        expect(getMarkdownReadingTime('')).toBe(1);
+    });
 });

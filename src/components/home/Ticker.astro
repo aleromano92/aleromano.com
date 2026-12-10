@@ -1,0 +1,18 @@
+---
+import type { SupportedLanguage } from '../../types/i18n';
+import { homeStrings } from './strings';
+
+interface Props {
+  language: SupportedLanguage;
+}
+
+const t = homeStrings(Astro.props.language);
+---
+
+<div class="ticker" data-ticker>
+  <div class="ticker-track">
+    <ul aria-label={t.factsLabel}>
+      {t.facts.map((fact) => <li>{fact}</li>)}
+    </ul>
+  </div>
+</div>

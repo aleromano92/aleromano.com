@@ -41,26 +41,26 @@ const total = computed(() => $nav.value.slides.length)
 <style scoped>
 .deck-footer {
   position: absolute;
-  left: 1.5rem;
-  right: 1.5rem;
-  bottom: 1rem;
+  left: var(--sp-24);
+  right: var(--sp-24);
+  bottom: var(--sp-16);
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-family: 'Nunito Sans Variable', sans-serif;
-  font-size: 0.8rem;
+  font-family: var(--font-body);
+  font-size: var(--fs-deck-1);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--ale-fg-dim);
+  color: var(--ink-2);
   opacity: 0.7;
   pointer-events: none;
-  z-index: 10;
+  z-index: 1;
 }
 
 .page {
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--track-caption);
 }
 
 .total {

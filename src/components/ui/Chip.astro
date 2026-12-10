@@ -1,0 +1,13 @@
+---
+interface Props {
+  href: string;
+  count?: number;
+  current?: boolean;
+}
+
+const { href, count, current = false } = Astro.props;
+---
+
+<a class="chip" href={href} aria-current={current ? 'true' : undefined}
+  ><slot />{count !== undefined && <span>{count}</span>}</a
+>

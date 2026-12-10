@@ -1,15 +1,31 @@
 ---
 import type { ImageMetadata } from 'astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import NotACookieBanner from '../components/NotACookieBanner.astro';
+import { Font } from 'astro:assets';
+import Footer from '../components/chrome/Footer.astro';
+import Header from '../components/chrome/Header.astro';
+import Notice from '../components/chrome/Notice.astro';
 import SEO from '../components/SEO.astro';
-import '../styles/theme.css';
-import '../styles/global.css';
-import defaultProfileImage from '../assets/alepro.png';
+import { chromeStrings } from '../components/chrome/strings';
+import { pageMorphScript } from '../scripts/page-morph';
+import defaultSocialImage from '../assets/og-card.jpg';
+import '../styles/index.css';
+
+export type PageName =
+  | 'home'
+  | 'blog'
+  | 'tags'
+  | 'post'
+  | 'picks'
+  | 'issue'
+  | 'about'
+  | 'cv'
+  | 'contact'
+  | 'lost'
+  | 'admin';
 
 export interface Props {
   pageTitle: string;
+  page: PageName;
   i18nData?: {
     currentLang: 'en' | 'it';
     originalPost?: string;
@@ -26,6 +42,7 @@ export interface Props {
 
 const {
   pageTitle,
+  page,
   i18nData,
   showNotACookieBannerAutomatically,
   description,
@@ -38,20 +55,22 @@ const {
 } = Astro.props;
 
 const currentLang = i18nData?.currentLang || 'en';
+const t = chromeStrings(currentLang);
 
-const finalImage = image || defaultProfileImage;
+const finalImage = image || defaultSocialImage;
 const defaultImageAlt =
-  currentLang === 'it' ? 'Foto profilo di Alessandro Romano' : 'Alessandro Romano profile picture';
+  currentLang === 'it'
+    ? 'Alessandro Romano: Perspicace. Preciso. Umano.'
+    : 'Alessandro Romano: Insightful. Precise. Human.';
 const finalImageAlt = imageAlt || defaultImageAlt;
-
-const blogPostBackText = currentLang === 'it' ? 'Torna alla lista' : 'Back to overview';
-const blogPostsListUrl = `/${currentLang === 'it' ? 'it/' : ''}blog`;
+const overScene = page === 'home' || page === 'lost';
 ---
 
 <html lang={currentLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
@@ -59,6 +78,26 @@ const blogPostsListUrl = `/${currentLang === 'it' ? 'it/' : ''}blog`;
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle + ' | Alessandro Romano'}</title>
+    <Font cssVariable="--face-display" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--face-body" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--face-mono" preload />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var stored = null;
+        var motion = null;
+        try {
+          stored = localStorage.getItem('theme');
+          motion = localStorage.getItem('motion');
+        } catch (error) {
+          stored = null;
+        }
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        root.setAttribute('data-theme', stored === 'dark' || stored === 'light' ? stored : dark ? 'dark' : 'light');
+        if (motion === 'off') root.setAttribute('data-motion-off', '');
+      })();
+    </script>
+    <script is:inline set:html={pageMorphScript()} />
 
     <SEO
       title={pageTitle + ' | Alessandro Romano'}
@@ -74,61 +113,24 @@ const blogPostsListUrl = `/${currentLang === 'it' ? 'it/' : ''}blog`;
     />
     <slot name="head" />
   </head>
-  <body>
-    <Header i18nData={i18nData} />
-    <main class="container">
-      {
-        type === 'article' && (
-          <a href={blogPostsListUrl} class="back-link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <line x1="19" y1="12" x2="5" y2="12" />
-              <polyline points="12 19 5 12 12 5" />
-            </svg>
-            {blogPostBackText}
-          </a>
-        )
-      }
-      <h1 id="top">{pageTitle}</h1>
-      <slot />
-    </main>
-    <Footer language={currentLang} />
-    <NotACookieBanner showAutomatically={showNotACookieBannerAutomatically} language={currentLang} />
+  <body data-page={page}>
+    <a class="btn btn-primary skip" href="#content" data-skip>{t.skip}</a>
+    {page === 'post' && <div class="progress" aria-hidden="true" />}
+    <div class="site">
+      <Header language={currentLang} originalPost={i18nData?.originalPost} overScene={overScene} />
+      <main id="content" tabindex="-1" class={`page-${page}`}>
+        <slot />
+      </main>
+      <Footer language={currentLang} bare={page === 'contact'} />
+    </div>
+    <Notice language={currentLang} showAutomatically={showNotACookieBannerAutomatically} />
+    <slot name="overlays" />
 
     <script>
       import { initAnalytics } from '../scripts/analytics';
+      import { initChrome } from '../scripts/chrome';
+      initChrome();
       initAnalytics();
     </script>
   </body>
 </html>
-
-<style>
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-sm);
-    color: var(--color-text);
-    text-decoration: none;
-    margin-bottom: var(--space-md);
-    transition: all 0.2s ease;
-  }
-
-  .back-link:hover {
-    color: var(--color-accent);
-    transform: translateX(-4px);
-  }
-
-  .back-link svg {
-    width: 20px;
-    height: 20px;
-  }
-</style>

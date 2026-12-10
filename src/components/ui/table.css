@@ -1,0 +1,46 @@
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--sp-10) var(--sp-12);
+  border-bottom: var(--bw-1) solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  color: var(--ink-2);
+  font: var(--text-micro);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table .cell-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table .cell-path {
+  overflow-wrap: anywhere;
+}
+
+.table .cell-nowrap {
+  white-space: nowrap;
+}
+
+.table code {
+  font: var(--text-code-inline);
+}

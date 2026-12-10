@@ -1,0 +1,79 @@
+---
+import Button from '../ui/Button.astro';
+import Fold from '../ui/Fold.astro';
+import TextLink from '../ui/TextLink.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { formatLongDate, isoDay } from '../../utils/dates';
+import { getTombstoneTweets } from '../../utils/twitter/tombstone';
+import { aboutStrings, CACHE_SNIPPET } from './strings';
+
+interface Props {
+  language: SupportedLanguage;
+}
+
+const TIMELINE = 'https://x.com/_aleromano';
+const { language } = Astro.props;
+const t = aboutStrings(language);
+const posts = getTombstoneTweets(language);
+const EXCERPT_LENGTH = 48;
+const excerpt = (text: string): string =>
+  text.length > EXCERPT_LENGTH ? `${text.slice(0, EXCERPT_LENGTH - 1)}…` : text;
+const postedOn = (post: { created_at: string }): string => formatLongDate(new Date(post.created_at), language);
+---
+
+<section class="block" id="twitter" aria-labelledby="h-twitter">
+  <h2 class="h-rule" id="h-twitter">{t.xTitle} <span class="badge">{t.xBadge}</span></h2>
+  <div class="prose">
+    <p><strong>{t.xLead}</strong> <Fragment set:html={t.xStory[0]} /></p>
+    {t.xStory.slice(1).map((paragraph) => <p set:html={paragraph} />)}
+  </div>
+  {
+    posts.length > 0 && (
+      <>
+        <ul class="tweets">
+          {posts.map((post) => (
+            <li class="tweet" lang={post.language}>
+              <a class="tlink" href={post.url} target="_blank" rel="noopener noreferrer" aria-label={`${t.xPostLink}: ${postedOn(post)}, ${excerpt(post.text)}`}>
+                <time datetime={isoDay(new Date(post.created_at))}>{postedOn(post)}</time>
+              </a>
+              {post.text}
+              {(post.media ?? []).map((photo) => (
+                <img
+                  src={photo.url}
+                  width={photo.width}
+                  height={photo.height}
+                  alt={photo.alt_text === 'Image from tweet' ? t.xPhoto : photo.alt_text}
+                  loading="lazy"
+                />
+              ))}
+            </li>
+          ))}
+        </ul>
+        <p class="fine">{t.xFrozen}</p>
+      </>
+    )
+  }
+  <div class="folds">
+    <Fold summary={t.xCachingTitle}>
+      <div class="prose">
+        {t.xCaching.map((paragraph) => <p set:html={paragraph} />)}
+        <pre tabindex="0"><code>{CACHE_SNIPPET}</code></pre>
+        <p>
+          {t.xReadMore}{' '}
+          {
+            t.xPosts.map((post, index) => (
+              <>
+                {index > 0 && t.xReadMoreJoin}
+                <a href={post.href}>{post.label}</a>
+              </>
+            ))
+          }.
+        </p>
+      </div>
+    </Fold>
+  </div>
+  <div class="actions">
+    <Button href={TIMELINE} variant="secondary" external>{t.xTimeline}</Button>
+    <TextLink href="/rss.xml" tap more>{t.rss}</TextLink>
+  </div>
+</section>

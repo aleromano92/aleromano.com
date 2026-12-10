@@ -19,6 +19,11 @@ describe('isNavigationItemActive', () => {
     expect(isNavigationItemActive('/#top', '/')).toBe(true);
   });
 
+  it('marks About on the CV page', () => {
+    expect(isNavigationItemActive('/aleromano-cv', '/about')).toBe(true);
+    expect(isNavigationItemActive('/aleromano-cv', '/blog')).toBe(false);
+  });
+
   it('should handle language prefixes', () => {
     expect(isNavigationItemActive('/it/blog', '/blog')).toBe(true);
     expect(isNavigationItemActive('/en/blog', '/blog')).toBe(true);

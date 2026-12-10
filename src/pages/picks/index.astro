@@ -15,7 +15,7 @@ const issues = sortNewestFirst(await getCollection('picks'));
 export const prerender = true;
 ---
 
-<BaseLayout pageTitle={t.pageTitle} description={t.pageDescription} i18nData={{ currentLang: language }}>
+<BaseLayout page="picks" pageTitle={t.pageTitle} description={t.pageDescription} i18nData={{ currentLang: language }}>
   <link slot="head" rel="alternate" type="application/rss+xml" title={t.pageTitle} href="/picks/rss.xml" />
   <BasePicksIndex language={language} issues={issues} />
 </BaseLayout>

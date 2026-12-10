@@ -1,0 +1,56 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  level: 'h2' | 'h3';
+  image?: ImageMetadata;
+  date: { iso: string; label: string };
+  detail?: string;
+  topics: string[];
+  topicsLabel: string;
+  eager?: boolean;
+}
+
+const { href, title, description, level: Heading, image, date, detail, topics, topicsLabel, eager = false } = Astro.props;
+---
+
+<li class="card rv" data-spot>
+  <div class="card-img">{
+      image && (
+        <Image
+          src={image}
+          alt=""
+          width={600}
+          height={338}
+          fit="cover"
+          densities={[1, 2]}
+          quality="mid"
+          loading={eager ? 'eager' : 'lazy'}
+        />
+      )
+    }</div>
+  <div class="card-body">
+    <p class="card-meta">
+      <time datetime={date.iso}>{date.label}</time>
+      {detail && <span>{detail}</span>}
+    </p>
+    <Heading class="card-title"><a class="tlink" href={href}>{title}</a></Heading>
+    <p>{description}</p>
+    {
+      topics.length > 0 && (
+        <p class="card-tags">
+          <span class="sr">{topicsLabel}: </span>
+          {topics.map((topic) => (
+            <>
+              <span>#{topic}</span>{' '}
+            </>
+          ))}
+        </p>
+      )
+    }
+  </div>
+</li>

@@ -1,60 +1,32 @@
 ---
-import Tags from '../posts/Tags.astro';
+import type { CollectionEntry } from 'astro:content';
+import PageHeader from '../ui/PageHeader.astro';
+import Row from '../ui/Row.astro';
+import RowList from '../ui/RowList.astro';
+import TextLink from '../ui/TextLink.astro';
 import type { SupportedLanguage } from '../../types/i18n';
-
-export interface TagsIndexTranslations {
-    pageTitle: string;
-    pageDescription: string;
-}
-
-export const tagsIndexTranslations: Record<SupportedLanguage, TagsIndexTranslations> = {
-    en: {
-        pageTitle: 'Topics',
-        pageDescription: 'Browse all topics covered in the blog posts.',
-    },
-    it: {
-        pageTitle: 'Argomenti',
-        pageDescription: 'Esplora tutti gli argomenti trattati negli articoli del blog.',
-    },
-};
-
-export function getTagsIndexTranslations(language: SupportedLanguage): TagsIndexTranslations {
-    return tagsIndexTranslations[language];
-}
+import { getLocalizedPathname } from '../../utils/i18n';
+import { alphabeticalTopics, countTopics, topicUrl } from '../../utils/topics';
+import { blogStrings } from '../posts/strings';
 
 interface Props {
-    language: SupportedLanguage;
-    tags: string[];
+  language: SupportedLanguage;
+  posts: CollectionEntry<'blog'>[];
 }
 
-const { language, tags } = Astro.props;
-
-const t = getTagsIndexTranslations(language);
+const { language, posts } = Astro.props;
+const t = blogStrings(language);
 ---
 
-<p>{t.pageDescription}</p>
-<Tags tags={tags} />
-
-<style>
-    .tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5em;
-        margin: 1rem 0;
+<PageHeader title={t.topics} lede={t.topicsLede}>
+  <TextLink slot="eyebrow" href={getLocalizedPathname('/blog', language)} tap back>{t.backToBlog}</TextLink>
+</PageHeader>
+<div class="wrap list">
+  <RowList columns={3}>
+    {
+      alphabeticalTopics(countTopics(posts)).map((entry) => (
+        <Row href={topicUrl(entry.topic, language)} title={entry.topic} label={t.postCount(entry.count)} />
+      ))
     }
-
-    .tag {
-        padding: 0.5em 1em;
-        background-color: var(--color-accent);
-        color: var(--color-bg);
-        border-radius: 0.5em;
-        text-decoration: none;
-        font-size: 0.9em;
-        transition: all 0.2s ease;
-    }
-
-    .tag:hover {
-        background-color: var(--color-accent-dark);
-        transform: translateY(-2px);
-    }
-</style>
+  </RowList>
+</div>

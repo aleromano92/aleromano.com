@@ -1,0 +1,65 @@
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend,
+.field label {
+  display: block;
+  margin-bottom: var(--sp-8);
+  padding: 0;
+  font: var(--text-ui);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-20);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: var(--control);
+  padding: var(--sp-8) var(--sp-14);
+  border: var(--bw-1) solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.field textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+.field [aria-invalid='true'],
+.field :user-invalid {
+  border-color: var(--code-del);
+}
+
+.field-error {
+  margin-top: var(--sp-6);
+  color: var(--code-del);
+  font: var(--text-xs);
+  font-weight: 700;
+}
+
+.fields:disabled label {
+  color: var(--ink-2);
+}
+
+.fields:disabled input,
+.fields:disabled textarea {
+  border-style: dashed;
+  border-color: var(--line);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.fields .btn {
+  align-self: flex-start;
+}

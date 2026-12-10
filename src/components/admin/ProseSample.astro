@@ -1,0 +1,45 @@
+---
+import { Code } from 'astro:components';
+import { Image } from 'astro:assets';
+import photo from '../../assets/one-piece.jpg';
+
+const change = ['  const pace = readToken("--dur");', '- element.style.transition = "0.3s ease";', '+ element.style.transition = `${pace} var(--ease)`;'].join('\n');
+---
+
+<div class="prose">
+  <h2>A second-level heading</h2>
+  <p>
+    Body text sets the measure: a paragraph with a <a href="#content">link</a>, some <strong>strong words</strong>, an <em
+      >emphasis</em
+    > and a piece of <code>inline code</code>.
+  </p>
+  <h3>A third-level heading</h3>
+  <ul>
+    <li>An unordered item</li>
+    <li>Another one, long enough to wrap onto a second line when the column is as narrow as a phone screen</li>
+  </ul>
+  <ol>
+    <li>An ordered item</li>
+    <li>The next one</li>
+  </ol>
+  <h4>A fourth-level heading</h4>
+  <blockquote>
+    <p>A quote stands out from the text around it, with <strong>its strong words</strong> still readable.</p>
+  </blockquote>
+  <Code code={change} lang="diff" theme="css-variables" />
+  <table>
+    <thead>
+      <tr><th>Token</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>--ink</code></td><td>Text colour</td></tr>
+      <tr><td><code>--accent</code></td><td>Links and primary Buttons</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <Image src={photo} alt="A sample photo" width={640} />
+    <figcaption>An image with its caption.</figcaption>
+  </figure>
+  <hr />
+  <p>Text continues after a rule.</p>
+</div>

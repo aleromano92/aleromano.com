@@ -1,0 +1,82 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-8);
+  margin-top: var(--sp-28);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-8);
+  min-height: var(--tap);
+  padding: 0 var(--sp-14);
+  border: var(--bw-1) solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--text-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.chip span {
+  color: var(--ink-2);
+}
+
+.chip:hover {
+  border-color: var(--line-strong);
+}
+
+.chip[aria-current],
+.reason input:checked + .chip {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.chip[aria-current] span {
+  color: inherit;
+}
+
+.chips .more {
+  margin-left: var(--sp-12);
+}
+
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-8);
+}
+
+.reason {
+  position: relative;
+}
+
+.reason input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.reason .chip {
+  background: var(--bg);
+}
+
+.reason input:focus-visible + .chip {
+  outline: var(--bw-3) solid var(--accent);
+  outline-offset: var(--bw-3);
+}
+
+@media (max-width: 58rem) {
+  .chips .more {
+    margin-left: 0;
+  }
+}

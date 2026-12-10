@@ -1,0 +1,57 @@
+---
+type Props = {
+  id: string;
+  name: string;
+  label: string;
+  type?: 'text' | 'email';
+  multiline?: boolean;
+  rows?: number;
+  required?: boolean;
+  autocomplete?: string;
+  reportsErrors?: boolean;
+  error?: string;
+  hidden?: boolean;
+} & Record<`data-${string}`, string | boolean | undefined>;
+
+const {
+  id,
+  name,
+  label,
+  type = 'text',
+  multiline = false,
+  rows = 5,
+  required = false,
+  autocomplete,
+  reportsErrors = false,
+  error,
+  ...rest
+} = Astro.props;
+const errorId = `${id}-error`;
+const describesErrors = reportsErrors || error !== undefined;
+---
+
+<div class="field" {...rest}>
+  <label for={id}>{label}</label>
+  {
+    multiline ? (
+      <textarea id={id} name={name} rows={rows} required={required} />
+    ) : (
+      <input
+        id={id}
+        name={name}
+        type={type}
+        autocomplete={autocomplete}
+        required={required}
+        aria-describedby={describesErrors ? errorId : undefined}
+        aria-invalid={error === undefined ? undefined : 'true'}
+      />
+    )
+  }
+  {
+    describesErrors && (
+      <p class="field-error" id={errorId} data-field-error hidden={error === undefined}>
+        {error}
+      </p>
+    )
+  }
+</div>

@@ -1,0 +1,122 @@
+.cta h2 {
+  font: var(--text-h2);
+  letter-spacing: var(--track-heading);
+}
+
+.cta {
+  position: relative;
+  margin-top: var(--sp-32);
+  padding-top: var(--sp-112);
+  clip-path: circle(max(160vw, 100rem) at 54% calc(2.25rem + max(160vw, 100rem)));
+  background: radial-gradient(44rem 26rem at 84% 0%, var(--stage-glow), transparent 70%),
+    var(--stage);
+}
+
+.cta-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-32);
+  align-items: end;
+  padding-block: var(--sp-40) var(--sp-64);
+}
+
+.cta-in .btn {
+  justify-self: start;
+}
+
+.cta h2 {
+  max-width: 46rem;
+}
+
+.cta .label {
+  margin-bottom: var(--sp-16);
+}
+
+.ft-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-8) var(--sp-32);
+  padding-block: var(--sp-20) var(--sp-32);
+  border-top: var(--bw-1) solid var(--line);
+  font-size: var(--fs-100);
+  color: var(--ink-2);
+}
+
+.cta-bare {
+  padding-top: var(--sp-128);
+}
+
+.cta-bare .cta-in {
+  display: none;
+}
+
+.cta-bare .ft-in {
+  border-top: 0;
+}
+
+.ft-text {
+  flex: 1 1 24rem;
+}
+
+.ft-mid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-24);
+}
+
+.ft-social {
+  display: flex;
+  gap: var(--sp-4);
+  margin-inline: calc(-1 * var(--sp-10));
+}
+
+.social {
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  transition: color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+
+.social:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.social svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+}
+
+.ft-void::before {
+  content: '';
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--void);
+  box-shadow: var(--halo-void);
+  display: inline-block;
+  margin-right: var(--sp-8);
+}
+
+body[data-page='lost'] .cta {
+  margin-top: 0;
+}
+
+@media (max-width: 58rem) {
+  .cta-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .cta {
+    display: none;
+  }
+}

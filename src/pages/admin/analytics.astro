@@ -1,11 +1,28 @@
 ---
+import CountTable from '../../components/admin/CountTable.astro';
+import MeterList from '../../components/admin/MeterList.astro';
+import StatTiles from '../../components/admin/StatTiles.astro';
+import VisitsTable from '../../components/admin/VisitsTable.astro';
+import Chip from '../../components/ui/Chip.astro';
+import DataTable from '../../components/ui/DataTable.astro';
+import Fold from '../../components/ui/Fold.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  count,
+  eventName,
+  eventSign,
+  formatDuration,
+  formatTimestamp,
+  meters,
+  RANGES,
+  requestedDays,
+  total,
+  trafficPoints,
+} from '../../components/admin/dashboard';
 import { analyticsManager } from '../../utils/database';
 
-const daysParam = Astro.url.searchParams.get('days');
-const parsedDays = daysParam !== null ? parseInt(daysParam, 10) : NaN;
-const normalizedDays = Number.isNaN(parsedDays) ? 30 : parsedDays;
-const days = Math.min(Math.max(normalizedDays, 1), 365);
+const days = requestedDays(Astro.url.searchParams.get('days'));
 
 const summary = analyticsManager.getSummary(days);
 const aiStats = analyticsManager.getAIFeatureStats(days);
@@ -18,935 +35,226 @@ const countryStats = analyticsManager.getVisitorsByCountry(days);
 const { browsers, oses } = analyticsManager.getBrowserOSBreakdown(days);
 const eventBreakdown = analyticsManager.getEventBreakdown(days);
 
-const chartLabels = dailyStats.map((d) => d.date).reverse();
-const chartVisits = dailyStats.map((d) => d.visits).reverse();
-const chartUnique = dailyStats.map((d) => d.uniqueVisitors).reverse();
-
-const eventLabels = eventBreakdown.map((e) => {
-    const labels: Record<string, string> = {
-        page_view: 'Page Views',
-        click: 'Clicks',
-        time_on_page: 'Time on Page',
-    };
-    return labels[e.type] || e.type;
-});
-const eventCounts = eventBreakdown.map((e) => e.count);
-
-const topPagesBarLabels = topPages.slice(0, 10).map((p) => (p.path.length > 30 ? p.path.slice(0, 27) + '...' : p.path));
-const topPagesBarValues = topPages.slice(0, 10).map((p) => p.visits);
-
-const countryDataJson = JSON.stringify(countryStats);
-
-function formatDuration(seconds: number): string {
-    if (seconds < 60) return `${Math.round(seconds)}s`;
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.round(seconds % 60);
-    return `${mins}m ${secs}s`;
-}
-
-function formatTimestamp(unixSeconds: number): string {
-    return new Date(unixSeconds * 1000).toLocaleString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
-}
-
-const timeRanges = [
-    { label: '7d', value: 7 },
-    { label: '30d', value: 30 },
-    { label: '90d', value: 90 },
+const headline = [
+  { label: 'Page views', value: count(summary.totalVisits) },
+  { label: 'Unique visitors', value: count(summary.uniqueVisitors) },
+  { label: 'Events', value: count(summary.totalEvents) },
+  { label: 'Average time on page', value: formatDuration(summary.avgTimeOnPage) },
 ];
+const aiHeadline = [
+  { label: 'Pages with AI available', value: count(aiStats.detected) },
+  { label: 'Features clicked', value: count(total(aiStats.clicked)) },
+  { label: 'Features completed', value: count(total(aiStats.completed)) },
+  { label: 'Completion rate', value: `${aiStats.completionRate}%` },
+];
+const eventMeters = meters(eventBreakdown.map((event) => ({ name: eventName(event.type), value: event.count })));
+const pageMeters = meters(
+  topPages.map((page) => ({ name: page.path, value: page.visits })),
+  10,
+);
+const countryVisits = countryStats.map(({ country, visits }) => ({ country, visits }));
+const byName = <Row extends { visits: number; uniqueVisitors: number }>(rows: Row[], name: (row: Row) => string) =>
+  rows.map((row) => ({ name: name(row), visits: row.visits, uniqueVisitors: row.uniqueVisitors }));
 ---
 
-<BaseLayout pageTitle="Analytics Dashboard" description="Site analytics dashboard">
-    <meta slot="head" name="robots" content="noindex, nofollow" />
+<BaseLayout page="admin" pageTitle="Analytics" description="Site analytics dashboard">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
 
-    <div class="time-range-selector">
-        {
-            timeRanges.map((range) => (
-                <a
-                    href={`/admin/analytics?days=${range.value}`}
-                    class:list={['range-btn', { active: days === range.value }]}
-                >
-                    {range.label}
-                </a>
-            ))
-        }
+  <PageHeader title="Analytics">
+    <Fragment slot="eyebrow">Admin · last {days} days</Fragment>
+    <nav class="adm-range" aria-label="Time range">
+      {
+        RANGES.map((range) => (
+          <Chip href={`/admin/analytics?days=${range}`} current={days === range}>
+            {range} days
+          </Chip>
+        ))
+      }
+    </nav>
+  </PageHeader>
+
+  <div class="wrap adm">
+    <StatTiles tiles={headline} />
+
+    <div class="adm-split">
+      <section class="adm-panel" aria-labelledby="adm-traffic">
+        <h2 id="adm-traffic">Daily traffic</h2>
+        <div class="chart-box">
+          <canvas
+            data-chart="traffic"
+            data-points={JSON.stringify(trafficPoints(dailyStats))}
+            role="img"
+            aria-label="Page views and unique visitors per day; the same numbers are in the table below"></canvas>
+        </div>
+        <Fold summary="Daily traffic as a table">
+          <DataTable
+            caption="Daily traffic, day by day"
+            columns={[{ label: 'Day' }, { label: 'Views', numeric: true }, { label: 'Unique', numeric: true }]}
+            rows={dailyStats.length}
+            empty="No visits yet"
+          >
+            {
+              dailyStats.map((day) => (
+                <tr>
+                  <td class="cell-nowrap">{day.date}</td>
+                  <td class="cell-num">{count(day.visits)}</td>
+                  <td class="cell-num">{count(day.uniqueVisitors)}</td>
+                </tr>
+              ))
+            }
+          </DataTable>
+        </Fold>
+      </section>
+      <section class="adm-panel" aria-labelledby="adm-events">
+        <h2 id="adm-events">Events by type</h2>
+        <MeterList meters={eventMeters} empty="No event data yet" />
+      </section>
     </div>
 
-    <section class="stats-grid">
-        <div class="stat-card">
-            <h3>Total Page Views</h3>
-            <div class="value">{summary.totalVisits.toLocaleString()}</div>
-        </div>
-        <div class="stat-card">
-            <h3>Unique Visitors</h3>
-            <div class="value">{summary.uniqueVisitors.toLocaleString()}</div>
-        </div>
-        <div class="stat-card">
-            <h3>Total Events</h3>
-            <div class="value">{summary.totalEvents.toLocaleString()}</div>
-        </div>
-        <div class="stat-card">
-            <h3>Avg. Time on Page</h3>
-            <div class="value">{formatDuration(summary.avgTimeOnPage)}</div>
-        </div>
+    <div class="adm-split">
+      <section class="adm-panel" aria-labelledby="adm-countries">
+        <h2 id="adm-countries">Visitors by country</h2>
+        {
+          countryVisits.length > 0 ? (
+            <div class="chart-box" data-chart-box data-failed-text="The map could not be loaded. The table below has the numbers.">
+              <canvas
+                data-chart="countries"
+                data-points={JSON.stringify(countryVisits)}
+                role="img"
+                aria-label="Map of visits per country; the same numbers are in the table below"
+              />
+            </div>
+          ) : (
+            <p class="empty">No country data yet. Countries are recorded for new visits.</p>
+          )
+        }
+      </section>
+      <section class="adm-panel" aria-labelledby="adm-pages">
+        <h2 id="adm-pages">Top pages</h2>
+        <MeterList meters={pageMeters} empty="No page data yet" />
+      </section>
+    </div>
+
+    <section aria-labelledby="adm-ai">
+      <h2 id="adm-ai" class="adm-title">✦ Built-in AI features</h2>
+      <StatTiles tiles={aiHeadline} />
+      {
+        aiStats.clicked.length === 0 && aiStats.completed.length === 0 ? (
+          <p class="empty">No AI feature interactions recorded in this period.</p>
+        ) : (
+          <div class="adm-tables">
+            <CountTable
+              title="Clicked by feature"
+              first="Feature"
+              counted="Clicks"
+              code
+              rows={aiStats.clicked.map((row) => ({ name: row.feature, count: row.count }))}
+            />
+            <CountTable
+              title="Completed by feature"
+              first="Feature"
+              counted="Completions"
+              code
+              rows={aiStats.completed.map((row) => ({ name: row.feature, count: row.count }))}
+            />
+          </div>
+        )
+      }
     </section>
 
-    <section class="charts-row">
-        <div class="chart-card chart-wide">
-            <h2>Daily Traffic</h2>
-            <div class="chart-wrapper">
-                <canvas id="trafficChart"></canvas>
-            </div>
-        </div>
-        <div class="chart-card chart-narrow">
-            <h2>Event Breakdown</h2>
-            <div class="chart-wrapper chart-wrapper-square">
-                {eventCounts.length > 0 ? <canvas id="eventChart" /> : <div class="empty-state">No event data yet</div>}
-            </div>
-        </div>
+    <section aria-labelledby="adm-data">
+      <h2 id="adm-data" class="adm-title">Detailed data</h2>
+      <div class="adm-tables">
+        <VisitsTable
+          title="Pages"
+          first="Path"
+          rows={byName(topPages, (page) => page.path)}
+        />
+        <CountTable
+          title="Top referrers"
+          first="Source"
+          counted="Visits"
+          rows={topReferers.map((source) => ({ name: source.referer, count: source.visits }))}
+        />
+        <section class="adm-panel">
+          <h3>Average time on page</h3>
+          <DataTable
+            caption="Average time on page"
+            columns={[{ label: 'Path' }, { label: 'Average', numeric: true }, { label: 'Samples', numeric: true }]}
+            rows={avgTimeOnPage.length}
+            empty="Not enough data yet (at least 3 samples per page)"
+          >
+            {
+              avgTimeOnPage.map((item) => (
+                <tr>
+                  <td class="cell-path">{item.path}</td>
+                  <td class="cell-num">{formatDuration(item.avgDuration)}</td>
+                  <td class="cell-num">{count(item.samples)}</td>
+                </tr>
+              ))
+            }
+          </DataTable>
+        </section>
+        <VisitsTable
+          title="Countries"
+          first="Country"
+          rows={byName(countryStats, (row) => row.country)}
+        />
+        <VisitsTable
+          title="Visitors by browser"
+          first="Browser"
+          rows={byName(browsers, (row) => row.browser)}
+        />
+        <VisitsTable title="Visitors by OS" first="OS" rows={byName(oses, (row) => row.os)} />
+      </div>
+      <section class="adm-panel">
+        <h3>Recent events</h3>
+        <DataTable
+          caption="Recent events"
+          columns={[
+            { label: 'Time' },
+            { label: 'Type' },
+            { label: 'Path' },
+            { label: 'Element' },
+            { label: 'Duration', numeric: true },
+          ]}
+          rows={recentEvents.length}
+          empty="No events recorded yet"
+        >
+          {
+            recentEvents.map((event) => (
+              <tr>
+                <td class="cell-nowrap">{formatTimestamp(event.createdAt)}</td>
+                <td class="cell-nowrap">
+                  <span class="badge">
+                    {eventSign(event.type)} {event.type}
+                  </span>
+                </td>
+                <td class="cell-path">{event.path}</td>
+                <td class="cell-path">
+                  {event.type === 'click' ? (
+                    <>
+                      {event.elementTag && <code>&lt;{event.elementTag}&gt;</code>}
+                      {event.elementId && <span class="adm-el">#{event.elementId}</span>}
+                      {event.elementText && <span class="adm-el">{event.elementText}</span>}
+                      {event.href && <span class="adm-el">→ {event.href}</span>}
+                    </>
+                  ) : (
+                    '—'
+                  )}
+                </td>
+                <td class="cell-num">{event.duration ? formatDuration(event.duration / 1000) : '—'}</td>
+              </tr>
+            ))
+          }
+        </DataTable>
+      </section>
     </section>
-
-    <section class="charts-row">
-        <div class="chart-card chart-wide">
-            <h2>Visitors by Country</h2>
-            {
-                countryStats.length > 0 ? (
-                    <div class="chart-wrapper">
-                        <canvas id="geoChart" />
-                    </div>
-                ) : (
-                    <div class="empty-state">No country data yet. Geo data is collected from new visits.</div>
-                )
-            }
-        </div>
-        <div class="chart-card chart-narrow">
-            <h2>Top Pages</h2>
-            <div class="chart-wrapper">
-                {
-                    topPagesBarValues.length > 0 ? (
-                        <canvas id="topPagesChart" />
-                    ) : (
-                        <div class="empty-state">No page data yet</div>
-                    )
-                }
-            </div>
-        </div>
-    </section>
-
-    <section class="ai-section">
-        <h2>✦ Built-in AI Features</h2>
-        <div class="stats-grid ai-stats-grid">
-            <div class="stat-card">
-                <h3>Pages w/ AI Available</h3>
-                <div class="value">{aiStats.detected.toLocaleString()}</div>
-            </div>
-            <div class="stat-card">
-                <h3>Features Clicked</h3>
-                <div class="value">{aiStats.clicked.reduce((s, r) => s + r.count, 0).toLocaleString()}</div>
-            </div>
-            <div class="stat-card">
-                <h3>Features Completed</h3>
-                <div class="value">{aiStats.completed.reduce((s, r) => s + r.count, 0).toLocaleString()}</div>
-            </div>
-            <div class="stat-card">
-                <h3>Completion Rate</h3>
-                <div class="value">{aiStats.completionRate}%</div>
-            </div>
-        </div>
-
-        {(aiStats.clicked.length > 0 || aiStats.completed.length > 0) && (
-            <div class="tables-grid" style="margin-top: var(--space-md)">
-                <div class="table-card">
-                    <h3>Clicked by Feature</h3>
-                    <div class="table-scroll">
-                        <table>
-                            <thead><tr><th>Feature</th><th class="number-cell">Clicks</th></tr></thead>
-                            <tbody>
-                                {aiStats.clicked.map(r => (
-                                    <tr>
-                                        <td><code>{r.feature}</code></td>
-                                        <td class="number-cell">{r.count}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                <div class="table-card">
-                    <h3>Completed by Feature</h3>
-                    <div class="table-scroll">
-                        <table>
-                            <thead><tr><th>Feature</th><th class="number-cell">Completions</th></tr></thead>
-                            <tbody>
-                                {aiStats.completed.map(r => (
-                                    <tr>
-                                        <td><code>{r.feature}</code></td>
-                                        <td class="number-cell">{r.count}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        )}
-
-        {aiStats.clicked.length === 0 && (
-            <div class="empty-state">No AI feature interactions recorded yet in this period.</div>
-        )}
-    </section>
-
-    <section class="tables-section">
-        <h2>Detailed Data</h2>
-        <div class="tables-grid">
-            <div class="table-card">
-                <h3>Top Pages</h3>
-                {
-                    topPages.length > 0 ? (
-                        <div class="table-scroll">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Path</th>
-                                        <th class="number-cell">Views</th>
-                                        <th class="number-cell">Unique</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {topPages.map((page) => (
-                                        <tr>
-                                            <td class="path-cell" title={page.path}>
-                                                {page.path}
-                                            </td>
-                                            <td class="number-cell">{page.visits.toLocaleString()}</td>
-                                            <td class="number-cell">{page.uniqueVisitors.toLocaleString()}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : (
-                        <div class="empty-state">No data yet</div>
-                    )
-                }
-            </div>
-
-            <div class="table-card">
-                <h3>Top Referers</h3>
-                {
-                    topReferers.length > 0 ? (
-                        <div class="table-scroll">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Source</th>
-                                        <th class="number-cell">Visits</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {topReferers.map((ref) => (
-                                        <tr>
-                                            <td class="path-cell" title={ref.referer}>
-                                                {ref.referer}
-                                            </td>
-                                            <td class="number-cell">{ref.visits.toLocaleString()}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : (
-                        <div class="empty-state">No data yet</div>
-                    )
-                }
-            </div>
-
-            <div class="table-card">
-                <h3>Avg. Time on Page</h3>
-                {
-                    avgTimeOnPage.length > 0 ? (
-                        <div class="table-scroll">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Path</th>
-                                        <th class="number-cell">Avg. Time</th>
-                                        <th class="number-cell">Samples</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {avgTimeOnPage.map((item) => (
-                                        <tr>
-                                            <td class="path-cell" title={item.path}>
-                                                {item.path}
-                                            </td>
-                                            <td class="number-cell">{formatDuration(item.avgDuration)}</td>
-                                            <td class="number-cell">{item.samples}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : (
-                        <div class="empty-state">Not enough data yet (min 3 samples per page)</div>
-                    )
-                }
-            </div>
-
-            {
-                countryStats.length > 0 && (
-                    <div class="table-card">
-                        <h3>Visitors by Country</h3>
-                        <div class="table-scroll">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Country</th>
-                                        <th class="number-cell">Views</th>
-                                        <th class="number-cell">Unique</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {countryStats.map((cs) => (
-                                        <tr>
-                                            <td>{cs.country}</td>
-                                            <td class="number-cell">{cs.visits.toLocaleString()}</td>
-                                            <td class="number-cell">{cs.uniqueVisitors.toLocaleString()}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                )
-            }
-
-            {
-                browsers.length > 0 && (
-                    <div class="table-card">
-                        <h3>Visitors by Browser</h3>
-                        <div class="table-scroll">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Browser</th>
-                                        <th class="number-cell">Views</th>
-                                        <th class="number-cell">Unique</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {browsers.map((b) => (
-                                        <tr>
-                                            <td>{b.browser}</td>
-                                            <td class="number-cell">{b.visits.toLocaleString()}</td>
-                                            <td class="number-cell">{b.uniqueVisitors.toLocaleString()}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                )
-            }
-
-            {
-                oses.length > 0 && (
-                    <div class="table-card">
-                        <h3>Visitors by OS</h3>
-                        <div class="table-scroll">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>OS</th>
-                                        <th class="number-cell">Views</th>
-                                        <th class="number-cell">Unique</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {oses.map((o) => (
-                                        <tr>
-                                            <td>{o.os}</td>
-                                            <td class="number-cell">{o.visits.toLocaleString()}</td>
-                                            <td class="number-cell">{o.uniqueVisitors.toLocaleString()}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                )
-            }
-        </div>
-
-        <div class="table-card table-card-full">
-            <h3>Recent Events</h3>
-            {
-                recentEvents.length > 0 ? (
-                    <div class="table-scroll">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Time</th>
-                                    <th>Type</th>
-                                    <th>Path</th>
-                                    <th>Element</th>
-                                    <th class="number-cell">Duration</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {recentEvents.map((event) => (
-                                    <tr>
-                                        <td class="nowrap">{formatTimestamp(event.createdAt)}</td>
-                                        <td>
-                                            <span class={`event-badge event-badge-${event.type}`}>
-                                                {event.type === 'click' ? '🖱️' : event.type === 'ai_feature' ? '✦' : '⏱️'} {event.type}
-                                            </span>
-                                        </td>
-                                        <td class="path-cell" title={event.path}>
-                                            {event.path}
-                                        </td>
-                                        <td class="path-cell" title={event.href || event.elementText || ''}>
-                                            {event.type === 'click' ? (
-                                                <>
-                                                    {event.elementTag && <code>&lt;{event.elementTag}&gt;</code>}
-                                                    {event.elementId && <span class="el-id">#{event.elementId}</span>}
-                                                    {event.elementText && (
-                                                        <span class="el-text">{event.elementText}</span>
-                                                    )}
-                                                    {event.href && <span class="el-href">→ {event.href}</span>}
-                                                </>
-                                            ) : (
-                                                '—'
-                                            )}
-                                        </td>
-                                        <td class="number-cell">
-                                            {event.duration ? formatDuration(event.duration / 1000) : '—'}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                ) : (
-                    <div class="empty-state">No events recorded yet</div>
-                )
-            }
-        </div>
-    </section>
-
-    <script
-        is:inline
-        define:vars={{
-            chartLabels,
-            chartVisits,
-            chartUnique,
-            eventLabels,
-            eventCounts,
-            topPagesBarLabels,
-            topPagesBarValues,
-            countryDataJson,
-        }}
-    >
-        window.__analyticsData = {
-            chartLabels,
-            chartVisits,
-            chartUnique,
-            eventLabels,
-            eventCounts,
-            topPagesBarLabels,
-            topPagesBarValues,
-            countryDataJson,
-        };
-    </script>
-
-    <script>
-        import { Chart, registerables } from 'chart.js';
-
-        declare global {
-            interface Window {
-                __analyticsData: {
-                    chartLabels: string[];
-                    chartVisits: number[];
-                    chartUnique: number[];
-                    eventLabels: string[];
-                    eventCounts: number[];
-                    topPagesBarLabels: string[];
-                    topPagesBarValues: number[];
-                    countryDataJson: string;
-                };
-            }
-        }
-
-        Chart.register(...registerables);
-
-        const {
-            chartLabels,
-            chartVisits,
-            chartUnique,
-            eventLabels,
-            eventCounts,
-            topPagesBarLabels,
-            topPagesBarValues,
-            countryDataJson,
-        } = window.__analyticsData;
-
-        function getChartColors() {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-
-            const rootStyles = getComputedStyle(document.documentElement);
-            const cssPrimary = rootStyles.getPropertyValue('--color-primary').trim();
-            const primary = cssPrimary || '#e94560';
-
-            return {
-                text: isDark ? '#e8dcc8' : '#493572',
-                grid: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
-                primary,
-            };
-        }
-
-        const colors = getChartColors();
-
-        const trafficCanvas = document.getElementById('trafficChart') as HTMLCanvasElement | null;
-        if (trafficCanvas) {
-            new Chart(trafficCanvas, {
-                type: 'line',
-                data: {
-                    labels: chartLabels,
-                    datasets: [
-                        {
-                            label: 'Page Views',
-                            data: chartVisits,
-                            borderColor: '#e94560',
-                            backgroundColor: 'rgba(233, 69, 96, 0.1)',
-                            fill: true,
-                            tension: 0.3,
-                        },
-                        {
-                            label: 'Unique Visitors',
-                            data: chartUnique,
-                            borderColor: '#4ade80',
-                            backgroundColor: 'rgba(74, 222, 128, 0.1)',
-                            fill: true,
-                            tension: 0.3,
-                        },
-                    ],
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { intersect: false, mode: 'index' },
-                    scales: {
-                        x: {
-                            grid: { color: colors.grid },
-                            ticks: { color: colors.text, maxTicksLimit: 10 },
-                        },
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: colors.grid },
-                            ticks: { color: colors.text },
-                        },
-                    },
-                    plugins: { legend: { labels: { color: colors.text } } },
-                },
-            });
-        }
-
-        const eventCanvas = document.getElementById('eventChart') as HTMLCanvasElement | null;
-        if (eventCanvas && eventCounts.length > 0) {
-            new Chart(eventCanvas, {
-                type: 'doughnut',
-                data: {
-                    labels: eventLabels,
-                    datasets: [
-                        {
-                            data: eventCounts,
-                            backgroundColor: ['#e94560', '#3b82f6', '#4ade80'],
-                            borderWidth: 0,
-                        },
-                    ],
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { color: colors.text, padding: 16 },
-                        },
-                    },
-                },
-            });
-        }
-
-        const topPagesCanvas = document.getElementById('topPagesChart') as HTMLCanvasElement | null;
-        if (topPagesCanvas && topPagesBarValues.length > 0) {
-            new Chart(topPagesCanvas, {
-                type: 'bar',
-                data: {
-                    labels: topPagesBarLabels,
-                    datasets: [
-                        {
-                            label: 'Views',
-                            data: topPagesBarValues,
-                            backgroundColor: '#e94560',
-                            borderRadius: 4,
-                        },
-                    ],
-                },
-                options: {
-                    indexAxis: 'y',
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        x: {
-                            beginAtZero: true,
-                            grid: { color: colors.grid },
-                            ticks: { color: colors.text },
-                        },
-                        y: {
-                            grid: { display: false },
-                            ticks: { color: colors.text, font: { size: 11 } },
-                        },
-                    },
-                    plugins: { legend: { display: false } },
-                },
-            });
-        }
-
-        const geoCanvas = document.getElementById('geoChart') as HTMLCanvasElement | null;
-        if (geoCanvas && countryDataJson) {
-            type CountryVisit = { country: string; visits: number };
-            const parsedCountryData: CountryVisit[] = JSON.parse(countryDataJson);
-
-            if (parsedCountryData.length > 0) {
-                Promise.all([
-                    import('chartjs-chart-geo'),
-                    fetch('/data/countries-110m.json').then((r) => r.json()),
-                    fetch('/data/country-centroids.json').then((r) => r.json()),
-                ])
-                    .then(([geo, topoData, countryCentroids]) => {
-                        const { BubbleMapController, GeoFeature, ProjectionScale, SizeScale } = geo;
-                        Chart.register(BubbleMapController, GeoFeature, ProjectionScale, SizeScale);
-
-                        const topojson = geo.topojson;
-                        const countriesGeo = (topojson.feature as any)(topoData, topoData.objects.countries).features;
-
-                        const bubbleData = parsedCountryData
-                            .filter((d) => countryCentroids[d.country])
-                            .map((d) => ({
-                                latitude: countryCentroids[d.country][0],
-                                longitude: countryCentroids[d.country][1],
-                                value: d.visits,
-                            }));
-
-                        const bubbleLabels = parsedCountryData
-                            .filter((d) => countryCentroids[d.country])
-                            .map((d) => d.country);
-
-                        new Chart(geoCanvas, {
-                            type: 'bubbleMap' as const,
-                            data: {
-                                labels: bubbleLabels,
-                                datasets: [
-                                    {
-                                        label: 'Visitors',
-                                        outline: countriesGeo,
-                                        data: bubbleData,
-                                        backgroundColor: colors.primary + '99',
-                                        borderColor: colors.primary,
-                                        borderWidth: 1,
-                                    },
-                                ],
-                            },
-                            options: {
-                                showOutline: true,
-                                showGraticule: false,
-                                plugins: {
-                                    legend: { display: false },
-                                    tooltip: {
-                                        callbacks: {
-                                            label: (ctx: any) => {
-                                                const label = ctx.chart.data.labels?.[ctx.dataIndex] || '';
-                                                const val = ctx.raw?.value ?? 0;
-                                                return `${label}: ${val} visits`;
-                                            },
-                                        },
-                                    },
-                                },
-                                scales: {
-                                    projection: {
-                                        axis: 'x' as const,
-                                        projection: 'equalEarth',
-                                    },
-                                    size: {
-                                        axis: 'x' as const,
-                                        size: [4, 30],
-                                        legend: {
-                                            position: 'bottom-right' as const,
-                                            align: 'bottom' as const,
-                                        },
-                                    },
-                                },
-                            },
-                        } as any);
-                    })
-                    .catch((err: unknown) => {
-                        console.warn('[Analytics] Could not load geo chart:', err);
-                    });
-            }
-        }
-    </script>
+  </div>
 </BaseLayout>
 
-<style>
-    :global(.container) {
-        max-width: 1400px;
-    }
+<script>
+  import { initAnalyticsCharts } from '../../scripts/analytics-charts';
 
-    .time-range-selector {
-        display: flex;
-        gap: var(--space-xs);
-        margin-bottom: var(--space-lg);
-    }
-
-    .range-btn {
-        padding: var(--space-xs) var(--space-sm);
-        border: 1px solid var(--color-border-light);
-        border-radius: var(--border-radius);
-        text-decoration: none;
-        color: var(--color-text-secondary);
-        font-size: var(--font-size-sm);
-        transition: all 0.2s ease;
-    }
-
-    .range-btn:hover {
-        border-color: var(--color-accent);
-        color: var(--color-accent);
-        transform: none;
-        text-shadow: none;
-    }
-
-    .range-btn.active {
-        background: var(--color-accent);
-        color: var(--color-bg);
-        border-color: var(--color-accent);
-    }
-
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: var(--space-md);
-        margin-bottom: var(--space-lg);
-    }
-
-    .stat-card {
-        background: var(--color-bg-secondary);
-        border: 1px solid var(--color-border-light);
-        border-radius: var(--border-radius-lg);
-        padding: var(--space-md);
-    }
-
-    .stat-card h3 {
-        font-size: var(--font-size-sm);
-        color: var(--color-text-secondary);
-        font-weight: 500;
-        margin: 0 0 var(--space-xs);
-    }
-
-    .stat-card .value {
-        font-size: var(--font-size-xl);
-        font-weight: 700;
-        color: var(--color-accent);
-    }
-
-    .charts-row {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: var(--space-md);
-        margin-bottom: var(--space-lg);
-    }
-
-    .chart-card {
-        background: var(--color-bg-secondary);
-        border: 1px solid var(--color-border-light);
-        border-radius: var(--border-radius-lg);
-        padding: var(--space-md);
-    }
-
-    .chart-card h2 {
-        font-size: var(--font-size-md);
-        margin: 0 0 var(--space-sm);
-    }
-
-    .chart-wrapper {
-        height: 300px;
-        position: relative;
-    }
-
-    .chart-wrapper-square {
-        height: 260px;
-    }
-
-    .tables-section {
-        margin-top: var(--space-lg);
-    }
-
-    .tables-section > h2 {
-        font-size: var(--font-size-lg);
-        margin-bottom: var(--space-md);
-    }
-
-    .tables-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-        gap: var(--space-md);
-    }
-
-    .table-card {
-        background: var(--color-bg-secondary);
-        border: 1px solid var(--color-border-light);
-        border-radius: var(--border-radius-lg);
-        padding: var(--space-md);
-    }
-
-    .table-card h3 {
-        font-size: var(--font-size-md);
-        margin: 0 0 var(--space-sm);
-    }
-
-    .table-card-full {
-        margin-top: var(--space-md);
-    }
-
-    .table-scroll {
-        overflow-x: auto;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    th,
-    td {
-        text-align: left;
-        padding: 0.625rem 0.75rem;
-        border-bottom: 1px solid var(--color-border-light);
-    }
-
-    th {
-        color: var(--color-text-secondary);
-        font-weight: 500;
-        font-size: var(--font-size-xs);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-    }
-
-    td {
-        font-size: var(--font-size-sm);
-    }
-
-    tr:last-child td {
-        border-bottom: none;
-    }
-
-    .path-cell {
-        word-break: break-all;
-    }
-
-    .number-cell {
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }
-
-    .nowrap {
-        white-space: nowrap;
-    }
-
-    .event-badge {
-        display: inline-block;
-        padding: 0.125rem var(--space-xs);
-        border-radius: var(--border-radius-sm);
-        font-size: var(--font-size-xs);
-        font-weight: 500;
-    }
-
-    .event-badge-click {
-        background: oklch(0.6 0.15 250 / 0.2);
-        color: oklch(0.6 0.15 250);
-    }
-
-    .event-badge-time_on_page {
-        background: oklch(0.7 0.2 145 / 0.2);
-        color: oklch(0.7 0.2 145);
-    }
-
-    .event-badge-ai_feature {
-        background: oklch(0.7 0.18 300 / 0.2);
-        color: oklch(0.7 0.18 300);
-    }
-
-    .ai-section {
-        margin: var(--space-lg) 0;
-    }
-
-    .ai-section > h2 {
-        font-size: var(--font-size-lg);
-        margin-bottom: var(--space-md);
-        color: var(--color-accent);
-    }
-
-    .ai-stats-grid {
-        margin-bottom: 0;
-    }
-
-    .el-id {
-        color: oklch(0.75 0.18 85);
-        font-size: var(--font-size-xs);
-        margin-left: var(--space-xs);
-    }
-
-    .el-text {
-        color: var(--color-text-secondary);
-        font-size: var(--font-size-xs);
-        margin-left: var(--space-xs);
-    }
-
-    .el-href {
-        color: var(--color-accent);
-        font-size: var(--font-size-xs);
-        margin-left: var(--space-xs);
-    }
-
-    code {
-        background: var(--color-bg);
-        padding: 0.125rem var(--space-xs);
-        border-radius: var(--border-radius-sm);
-        font-size: var(--font-size-xs);
-    }
-
-    .empty-state {
-        text-align: center;
-        padding: var(--space-lg);
-        color: var(--color-text-secondary);
-    }
-
-    @media (max-width: 768px) {
-        .charts-row {
-            grid-template-columns: 1fr;
-        }
-
-        .tables-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .stats-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-</style>
+  initAnalyticsCharts();
+</script>

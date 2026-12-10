@@ -1,26 +1,19 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BaseIndex, { getHomeTranslations } from '../../components/pages/BaseIndex.astro';
+import BaseIndex from '../../components/pages/BaseIndex.astro';
+import { homeStrings } from '../../components/home/strings';
 import type { SupportedLanguage } from '../../types/i18n';
 
-const pageTitle = 'Home';
-
 const language: SupportedLanguage = 'it';
-
-const t = getHomeTranslations(language);
-
-const pageDescription = t.pageDescription;
-
-const i18nData = {
-    currentLang: language,
-};
+const t = homeStrings(language);
 ---
 
 <BaseLayout
-    pageTitle={pageTitle}
-    showNotACookieBannerAutomatically={true}
-    description={pageDescription}
-    i18nData={i18nData}
+  page="home"
+  pageTitle={t.pageTitle}
+  showNotACookieBannerAutomatically={true}
+  description={t.pageDescription}
+  i18nData={{ currentLang: language }}
 >
-    <BaseIndex language={language} />
+  <BaseIndex language={language} />
 </BaseLayout>

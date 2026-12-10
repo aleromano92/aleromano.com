@@ -1,0 +1,39 @@
+---
+interface Column {
+  label: string;
+  numeric?: boolean;
+}
+
+interface Props {
+  caption: string;
+  columns: Column[];
+  rows: number;
+  empty: string;
+}
+
+const { caption, columns, rows, empty } = Astro.props;
+---
+
+{
+  rows === 0 ? (
+    <p class="empty">{empty}</p>
+  ) : (
+    <div class="table-scroll" role="region" aria-label={caption} tabindex="0">
+      <table class="table">
+        <caption class="sr">{caption}</caption>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th scope="col" class:list={{ 'cell-num': column.numeric }}>
+                {column.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <slot />
+        </tbody>
+      </table>
+    </div>
+  )
+}

@@ -1,0 +1,146 @@
+.zoom-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: none;
+  cursor: zoom-in;
+}
+
+dialog {
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.sheet {
+  width: min(44rem, 100vw);
+  max-width: none;
+  max-height: 80vh;
+  margin: auto auto 0;
+  padding: var(--sp-20) var(--sp-24) var(--sp-24);
+  border: var(--bw-1) solid var(--line);
+  border-bottom: 0;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  box-shadow: var(--elev-3);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-16);
+}
+
+.sheet h2 {
+  font: var(--text-title);
+  letter-spacing: var(--track-heading);
+}
+
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-body {
+  flex: 1 1 auto;
+  min-height: 9rem;
+  margin-top: var(--sp-12);
+  overflow-y: auto;
+  font: var(--text-sm);
+  white-space: pre-line;
+}
+
+.sheet-body[aria-busy='true']::after {
+  content: '…';
+  color: var(--ink-2);
+}
+
+.sheet-body > * + * {
+  margin-top: var(--sp-12);
+}
+
+.sheet-body ul,
+.sheet-body ol {
+  padding-left: var(--sp-24);
+  list-style: square;
+}
+
+.sheet-body li::marker {
+  color: var(--accent);
+}
+
+.sheet-foot {
+  flex: none;
+  padding-top: var(--sp-12);
+  border-top: var(--bw-1) solid var(--line);
+}
+
+.zoom {
+  max-width: min(92vw, var(--wrap));
+  overflow: visible;
+  background: transparent;
+}
+
+.zoom::backdrop {
+  background: var(--scrim-deep);
+}
+
+.zoom img {
+  width: min(88vw, var(--wrap));
+  max-height: 82vh;
+  object-fit: contain;
+  margin-inline: auto;
+  border-radius: var(--r-lg);
+}
+
+.zoom figcaption {
+  margin-top: var(--sp-10);
+  color: var(--on-stage);
+  font: var(--text-label);
+  letter-spacing: var(--track-caption);
+  text-align: center;
+}
+
+.zoom .x {
+  top: calc(-1 * var(--sp-8));
+  right: calc(-1 * var(--sp-8));
+  border-color: var(--on-stage);
+  background: var(--stage);
+  color: var(--on-stage);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: sheet-up var(--dur-slow) var(--ease);
+  }
+
+  .zoom[open] {
+    animation: zoom-in var(--dur) var(--ease);
+  }
+
+  :root[data-motion-off] :is(.sheet[open], .zoom[open]) {
+    animation: none;
+  }
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes zoom-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}

@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+type Props = {
+  href: string;
+  tap?: boolean;
+  external?: boolean;
+  more?: boolean;
+  arrow?: boolean;
+  back?: boolean;
+} & Omit<HTMLAttributes<'a'>, 'href'>;
+
+const { href, tap = false, external = false, more = false, arrow = false, back = false, class: className, ...rest } = Astro.props;
+const classes = ['link', tap && 'tap', external && 'ext', more && 'more', className];
+const outbound = external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const returning = back ? { 'data-back': '' } : {};
+---
+
+<a class:list={classes} href={href} {...outbound} {...returning} {...rest}
+  >{back && <Icon name="back" class="arr-back" />}<slot />{
+    arrow && (
+      <>
+        {' '}
+        <span class="arr" aria-hidden="true">
+          →
+        </span>
+      </>
+    )
+  }</a
+>

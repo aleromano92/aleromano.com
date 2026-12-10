@@ -59,27 +59,27 @@ class: text-center
 
 <style>
 h1 {
-  font-size: 4rem !important;
+  font-size: var(--fs-deck-12) !important;
   line-height: 1.1 !important;
   font-weight: 900 !important;
 }
 .gradient {
-  background: linear-gradient(90deg, var(--ale-fg), var(--ale-accent) 50%, oklch(0.78 0.16 40));
+  background: linear-gradient(90deg, var(--ink), var(--accent) 50%, var(--ember));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 h3 {
-  margin-top: 1.5rem !important;
-  font-size: 1.75rem !important;
-  color: var(--ale-fg-dim) !important;
+  margin-top: var(--sp-24) !important;
+  font-size: var(--fs-deck-7) !important;
+  color: var(--ink-2) !important;
   font-weight: 600 !important;
 }
 .byline {
-  margin-top: 3rem;
-  font-size: 1rem;
-  color: var(--ale-fg-dim);
-  letter-spacing: 0.05em;
+  margin-top: var(--sp-48);
+  font-size: var(--fs-deck-2);
+  color: var(--ink-2);
+  letter-spacing: var(--track-caption);
 }
 </style>
 
@@ -102,7 +102,7 @@ I have heard this sentence with my own ears more than 10 years ago. It was me.
 
 ---
 
-<div style="padding-right: 23rem">
+<div class="beside-portrait">
 
 ## Who Am I? 👋 from 🇮🇹
 
@@ -130,20 +130,20 @@ I have heard this sentence with my own ears more than 10 years ago. It was me.
 
 <style>
 .slidev-layout ul {
-  font-size: 1.5rem;
+  font-size: var(--fs-deck-5);
 }
 .name {
-  font-size: 1.6rem;
+  font-size: var(--fs-deck-6);
   font-weight: 700;
-  color: var(--ale-accent);
-  margin: -0.5rem 0 1.5rem;
+  color: var(--accent);
+  margin: calc(-1 * var(--sp-8)) 0 var(--sp-24);
 }
 .portrait {
   position: absolute;
-  right: 2rem;
+  right: var(--sp-32);
   bottom: 0;
   height: 88%;
-  filter: drop-shadow(0 0 2.5rem oklch(0.5 0.15 300 / 0.6));
+  filter: drop-shadow(0 0 var(--sp-40) var(--stage-glow));
 }
 </style>
 
@@ -337,29 +337,29 @@ When someone says "I'm on it" during an incident, everyone feels relief. That pe
 <style>
 .bubble {
   display: flex;
-  gap: 1rem;
+  gap: var(--sp-16);
   align-items: flex-start;
-  margin-top: 2.5rem;
-  max-width: 46rem;
-  padding: 1rem 1.25rem;
-  border-radius: 1rem;
-  background: var(--ale-surface);
-  border: 1px solid oklch(0.45 0.1 294.79);
-  font-size: 1.6rem;
+  margin-top: var(--sp-40);
+  max-width: var(--deck-measure);
+  padding: var(--sp-16) var(--sp-20);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: var(--bw-1) solid var(--line);
+  font-size: var(--fs-deck-6);
   line-height: 1.4;
 }
 .avatar {
-  font-size: 2.6rem;
+  font-size: var(--fs-deck-10);
   line-height: 1;
 }
 .who {
   font-weight: 700;
-  font-size: 1.15rem;
-  margin-bottom: 0.25rem;
+  font-size: var(--fs-deck-3);
+  margin-bottom: var(--sp-4);
 }
 .who span {
   font-weight: 400;
-  color: var(--ale-fg-dim);
+  color: var(--ink-2);
 }
 </style>
 
@@ -495,14 +495,13 @@ class: text-center
 
 <style>
 .slidev-layout .beat {
-  font-size: 2.1rem;
-  margin: 1.5rem 0;
+  margin: var(--sp-24) 0;
 }
 .slidev-layout .punchline {
-  margin-top: 3rem;
-  font-size: 4rem;
+  margin-top: var(--sp-48);
+  font-size: var(--fs-deck-12);
   font-weight: 900;
-  color: var(--ale-accent);
+  color: var(--accent);
 }
 .slidev-layout .punchline.slidev-vclick-hidden {
   scale: 0.6;

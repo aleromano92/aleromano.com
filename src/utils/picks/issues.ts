@@ -21,7 +21,19 @@ export function formatIssueRange(from: Date, to: Date, language: SupportedLangua
     month: 'short',
     year: 'numeric',
     timeZone: 'UTC',
-  }).formatRange(from, to);
+  })
+    .formatRange(from, to)
+    .replace(/\s*–\s*/, ' – ');
+}
+
+export function formatIssueDays(from: Date, to: Date, language: SupportedLanguage): string {
+  return new Intl.DateTimeFormat(DATE_LOCALES[language], {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  })
+    .formatRange(from, to)
+    .replace(/\s*–\s*/, ' – ');
 }
 
 export function issueTitle(issueNumber: number): string {

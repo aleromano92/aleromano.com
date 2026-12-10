@@ -1,0 +1,51 @@
+---
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import TextLink from '../ui/TextLink.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { postStrings } from './strings';
+
+interface Props {
+  language: SupportedLanguage;
+  postLanguage: string;
+  presentationUrl?: string;
+}
+
+const { language, postLanguage, presentationUrl } = Astro.props;
+const t = postStrings(language);
+---
+
+<div
+  class="art-tools"
+  data-ai-tools
+  data-post-language={postLanguage}
+  data-downloading={t.downloading}
+  hidden={!presentationUrl}
+>
+  {
+    presentationUrl && (
+      <Button size="sm" href={presentationUrl} title={t.presentationTitle}>
+        <Icon slot="icon" name="screen" class="i" />
+        {t.presentation}
+      </Button>
+    )
+  }
+  <Button variant="secondary" size="sm" data-ai="tldr" data-sheet-title={t.tldr} hidden>
+    <span slot="icon" aria-hidden="true">✦</span>
+    {t.tldr}
+  </Button>
+  <Button variant="secondary" size="sm" data-ai="key-points" data-sheet-title={t.keyPoints} hidden>
+    <span slot="icon" aria-hidden="true">✦</span>
+    {t.keyPoints}
+  </Button>
+  <Button variant="secondary" size="sm" data-ai="translate" data-sheet-title={t.translation} hidden>
+    <span slot="icon" aria-hidden="true">✦</span>
+    <span data-ai-label data-template={t.translateTo}>{t.translate}</span>
+  </Button>
+</div>
+<p class="fine art-tools-note" data-ai-status role="status" hidden></p>
+<p class="fine art-tools-note" data-ai-note hidden>
+  <span aria-hidden="true">✦</span>{' '}
+  {t.aiNote}{' '}
+  <TextLink href={t.learnMoreUrl}>{t.learnMore}</TextLink>
+</p>

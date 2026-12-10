@@ -1,0 +1,116 @@
+.log a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.term {
+  overflow: hidden;
+  border: var(--bw-1) solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+  box-shadow: var(--elev-2);
+  font: var(--text-code);
+}
+
+.term-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  min-height: var(--tap);
+  padding-inline: var(--sp-20);
+  border-bottom: var(--bw-1) solid var(--line);
+  color: var(--ink-2);
+}
+
+.term-body {
+  padding: var(--sp-16) var(--sp-20) var(--sp-20);
+}
+
+.term-cmd {
+  color: var(--ink-2);
+}
+
+.term-cmd b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 0.1em;
+  background: var(--accent);
+  vertical-align: text-bottom;
+}
+
+.log {
+  margin-top: var(--sp-8);
+}
+
+.log li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  gap: var(--sp-16);
+  align-items: baseline;
+  align-content: center;
+  min-height: var(--tap);
+  padding-block: var(--sp-4);
+}
+
+.sha {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.log time {
+  font-size: var(--fs-50);
+  white-space: nowrap;
+}
+
+.term[data-armed] .log li {
+  opacity: 0;
+  transform: translateY(0.375rem);
+}
+
+.term[data-armed] .log li.on {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+@media (max-width: 58rem) {
+  .log li {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 0 var(--sp-16);
+  }
+
+  .log time {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .caret {
+    animation: blink var(--dur-blink) steps(2, jump-none) infinite;
+  }
+
+  :root[data-motion-off] .caret {
+    animation-play-state: paused;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+.term-error {
+  color: var(--code-del);
+}

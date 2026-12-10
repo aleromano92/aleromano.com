@@ -1,0 +1,39 @@
+---
+import onePiece from '../../assets/one-piece.jpg';
+import rpg from '../../assets/rpg.webp';
+import running from '../../assets/running.png';
+import speaking from '../../assets/speaking.png';
+import Snap from '../ui/Snap.astro';
+import TextLink from '../ui/TextLink.astro';
+import type { SupportedLanguage } from '../../types/i18n';
+import { getLocalizedPathname } from '../../utils/i18n';
+import { homeStrings } from './strings';
+
+interface Props {
+  language: SupportedLanguage;
+}
+
+const IMAGES = { rpg, onePiece, running, speaking };
+const { language } = Astro.props;
+const t = homeStrings(language);
+const about = getLocalizedPathname('/about', language);
+---
+
+<section class="sec about wrap" aria-labelledby="h-about">
+  <div class="about-text rv">
+    <p class="label">{t.aboutLabel}</p>
+    <h2 id="h-about">{t.aboutTitle}</h2>
+    {t.aboutText.map((paragraph) => <p>{paragraph}</p>)}
+    <div class="actions">
+      <TextLink href={about} tap more arrow>{t.moreAbout}</TextLink>
+      <TextLink href={`${about}#now`} tap more arrow>{t.now}</TextLink>
+    </div>
+  </div>
+  <ul class="snaps rv" aria-label={t.snapsLabel}>
+    {
+      t.snaps.map((snap) => (
+        <Snap image={IMAGES[snap.image]} alt={snap.alt} caption={snap.caption} />
+      ))
+    }
+  </ul>
+</section>

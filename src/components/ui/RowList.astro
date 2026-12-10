@@ -1,0 +1,11 @@
+---
+interface Props {
+  columns?: 3;
+}
+
+const { columns } = Astro.props;
+---
+
+<ul class:list={['rows', columns === 3 && 'rows-3']}>
+  <slot />
+</ul>

@@ -20,3 +20,19 @@ export function getReadingTime(content: string): number {
 
     return Math.max(1, minutes);
 } 
+export function stripMarkdownToPlainText(markdown: string): string {
+    return markdown
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/[#*_~`>|]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+export function getMarkdownReadingTime(markdown: string): number {
+    const text = stripMarkdownToPlainText(markdown);
+    const words = text === '' ? 0 : text.split(' ').length;
+
+    return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
+}

@@ -43,62 +43,63 @@ function isFocused(index: number) {
 .agenda {
   list-style: none;
   padding: 0;
-  margin: 2.5rem auto 0;
+  margin: var(--sp-40) auto 0;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
-  max-width: 46rem;
+  gap: var(--sp-18);
+  max-width: var(--deck-measure);
 }
 
 .agenda li {
   display: grid;
-  grid-template-columns: 3rem 1fr auto;
+  grid-template-columns: var(--sp-48) 1fr auto;
   align-items: center;
-  gap: 1.25rem;
-  padding: 0.9rem 1.5rem;
-  border-radius: 1rem;
-  border: 2px solid transparent;
-  font-size: 1.6rem;
-  filter: blur(6px);
+  gap: var(--sp-20);
+  padding: var(--sp-14) var(--sp-24);
+  border-radius: var(--r-lg);
+  border: var(--bw-2) solid transparent;
+  font-size: var(--fs-deck-6);
+  filter: blur(var(--sp-6));
   opacity: 0.35;
   transform: scale(0.96);
-  transition: filter 700ms ease, opacity 700ms ease, transform 700ms ease,
-    border-color 700ms ease, background-color 700ms ease;
-  transition-delay: 250ms;
+  transition: filter var(--dur-theme) var(--ease), opacity var(--dur-theme) var(--ease),
+    transform var(--dur-theme) var(--ease), border-color var(--dur-theme) var(--ease),
+    background-color var(--dur-theme) var(--ease);
+  transition-delay: var(--dur);
 }
 
 .agenda.dense {
-  margin-top: 1.5rem;
-  gap: 0.7rem;
-  max-width: 34rem;
+  margin-top: var(--sp-24);
+  gap: var(--sp-12);
+  max-width: var(--deck-measure-dense);
 }
 
 .agenda.dense li {
-  padding: 0.55rem 1.25rem;
-  font-size: 1.35rem;
+  padding: var(--sp-8) var(--sp-20);
+  font-size: var(--fs-deck-4);
 }
 
 .agenda.dense .number {
-  width: 2.4rem;
-  height: 2.4rem;
+  width: var(--sp-40);
+  height: var(--sp-40);
 }
 
 .agenda li.focused {
   filter: none;
   opacity: 1;
   transform: scale(1.04);
-  border-color: var(--ale-accent);
-  background-color: var(--ale-surface);
+  border-color: var(--accent);
+  background-color: var(--surface);
 }
 
 .number {
   display: grid;
   place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 999px;
-  background: var(--ale-fg);
-  color: var(--ale-bg);
+  width: var(--sp-48);
+  height: var(--sp-48);
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--bg);
   font-weight: 800;
 }
 
@@ -108,6 +109,6 @@ function isFocused(index: number) {
 }
 
 .icon {
-  font-size: 2rem;
+  font-size: var(--fs-deck-9);
 }
 </style>

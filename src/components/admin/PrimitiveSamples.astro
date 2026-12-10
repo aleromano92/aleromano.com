@@ -1,0 +1,207 @@
+---
+import photo from '../../assets/one-piece.jpg';
+import Button from '../ui/Button.astro';
+import Card from '../ui/Card.astro';
+import Chip from '../ui/Chip.astro';
+import ChoiceChips from '../ui/ChoiceChips.astro';
+import DataTable from '../ui/DataTable.astro';
+import Field from '../ui/Field.astro';
+import Fold from '../ui/Fold.astro';
+import Icon from '../ui/Icon.astro';
+import IconButton from '../ui/IconButton.astro';
+import Row from '../ui/Row.astro';
+import RowList from '../ui/RowList.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import Snap from '../ui/Snap.astro';
+import TextLink from '../ui/TextLink.astro';
+import Toc from '../ui/Toc.astro';
+
+interface Props {
+  prefix: string;
+}
+
+const { prefix } = Astro.props;
+const id = (name: string) => `${prefix}-${name}`;
+const place = prefix === 'stage' ? 'on the Stage' : 'on the page';
+const icons = ['sun', 'moon', 'screen', 'pause', 'play', 'close'] as const;
+const date = { iso: '2026-12-09', label: '9 Dec 2026' };
+const description =
+  'A description is always shown whole, however long it is, so two cards in a row can differ in height and the grid still lines them up.';
+---
+
+<div class="samples">
+  <div class="sample">
+    <h3 class="label" id={id('button')}>Button</h3>
+    <div class="sample-row">
+      <Button>Primary</Button>
+      <Button href="#content" arrow>Primary link</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="secondary" href="https://example.com" external>External</Button>
+      <Button disabled>Disabled</Button>
+      <Button variant="secondary" disabled>Disabled</Button>
+    </div>
+    <div class="sample-row">
+      <Button size="sm">Small</Button>
+      <Button variant="secondary" size="sm">Small secondary</Button>
+      <Button variant="secondary" size="sm" disabled>Small disabled</Button>
+    </div>
+  </div>
+
+  <div class="sample">
+    <h3 class="label" id={id('link')}>Link</h3>
+    <p>
+      In a sentence, a <TextLink href="#content">text link</TextLink> and an
+      <TextLink href="https://example.com" external>external link</TextLink> follow the text around them.
+    </p>
+    <div class="sample-row">
+      <TextLink href="#content" tap>Tap-sized link</TextLink>
+      <TextLink href="#content" tap more>More link</TextLink>
+      <TextLink href="#content" tap arrow>Arrow link</TextLink>
+    </div>
+    <p class="sample-title"><a class="tlink" href="#content">Title link</a></p>
+  </div>
+
+  <div class="sample">
+    <h3 class="label" id={id('icon')}>Icon button</h3>
+    <div class="sample-row">
+      {
+        icons.map((name) => (
+          <IconButton label={`Sample ${name}`}>
+            <Icon name={name} />
+          </IconButton>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="sample">
+    <h3 class="label" id={id('chip')}>Chip</h3>
+    <div class="sample-row">
+      <Chip href="#content">Topic</Chip>
+      <Chip href="#content" count={12}>With a count</Chip>
+      <Chip href="#content" current>Current</Chip>
+      <Chip href="#content" count={3} current>Current with a count</Chip>
+    </div>
+    <ChoiceChips
+      legend="Choice chips"
+      name={id('choice')}
+      choices={[
+        { value: 'one', label: 'First choice' },
+        { value: 'two', label: 'Second choice' },
+        { value: 'three', label: 'Third choice' },
+      ]}
+    />
+  </div>
+
+  <div class="sample">
+    <h3 class="label" id={id('badge')}>Badge, Label and Eyebrow</h3>
+    <div class="sample-row">
+      <span class="badge">Badge</span>
+      <span class="status status-ongoing">Ongoing</span>
+      <span class="status status-completed">Completed</span>
+      <span class="status status-dropped">Dropped</span>
+    </div>
+    <p class="eyebrow">Eyebrow above a title</p>
+    <p class="label">Label · with a detail</p>
+  </div>
+
+  <div class="sample">
+    <h3 class="label" id={id('card')}>Card</h3>
+    <ul class="cards">
+      <Card
+        href="#content"
+        title="A card with a picture"
+        description={description}
+        level="h3"
+        image={photo}
+        date={date}
+        detail="6 min read"
+        topics={['Design', 'Tokens']}
+        topicsLabel="Topics"
+      />
+      <Card
+        href="#content"
+        title="A card without a picture and with a title long enough to wrap onto a second line"
+        description="A short description."
+        level="h3"
+        date={date}
+        topics={[]}
+        topicsLabel="Topics"
+      />
+    </ul>
+  </div>
+
+  <div class="sample">
+    <h3 class="label" id={id('rows')}>Row list</h3>
+    <RowList>
+      <Row href="#content" title="A row with a title" label="9 Dec 2026" />
+      <Row href="#content" title="Another row, with a longer title that may wrap on a narrow screen" label="2 Dec 2026" />
+    </RowList>
+  </div>
+
+  <div class="sample sample-narrow">
+    <h3 class="label" id={id('field')}>Field</h3>
+    <Field id={id('name')} name="name" label="Text field" autocomplete="off" />
+    <Field id={id('email')} name="email" type="email" label="Field with an error" error="This address does not look right." />
+    <Field id={id('message')} name="message" label="Multi-line field" multiline rows={3} />
+    <fieldset class="fields" disabled>
+      <Field id={id('off')} name="off" label="Disabled field" />
+    </fieldset>
+  </div>
+
+  <div class="sample sample-narrow">
+    <h3 class="label" id={id('fold')}>Fold</h3>
+    <Fold summary="A fold that opens">
+      <p>What was folded away.</p>
+    </Fold>
+  </div>
+
+  <div class="sample">
+    <h3 class="label" id={id('heading')}>Section heading</h3>
+    <SectionHeading id={id('heading-sample')} title="Section heading">
+      <TextLink href="#content" tap more>All of them</TextLink>
+    </SectionHeading>
+  </div>
+
+  <div class="sample sample-narrow">
+    <h3 class="label" id={id('toc')}>Table of contents</h3>
+    <Toc
+      id={id('toc-title')}
+      title={`Contents, ${place}`}
+      sections={[
+        { slug: id('button'), text: 'Button' },
+        { slug: id('card'), text: 'Card' },
+        { slug: id('table'), text: 'Table' },
+      ]}
+    />
+  </div>
+
+  <div class="sample">
+    <h3 class="label" id={id('snap')}>Snap</h3>
+    <ul class="snaps">
+      <Snap image={photo} alt="A sample photo" caption="A photo with a caption that opens enlarged" enlargeLabel="Enlarge" />
+    </ul>
+  </div>
+
+  <div class="sample">
+    <h3 class="label" id={id('table')}>Table</h3>
+    <DataTable
+      caption={`Sample table, ${place}`}
+      columns={[{ label: 'Name' }, { label: 'Views', numeric: true }, { label: 'Unique', numeric: true }]}
+      rows={2}
+      empty="No rows"
+    >
+      <tr>
+        <td class="cell-path">/posts/a-long-address-that-wraps-anywhere</td>
+        <td class="cell-num">1,204</td>
+        <td class="cell-num">987</td>
+      </tr>
+      <tr>
+        <td class="cell-path"><code>inline-code</code></td>
+        <td class="cell-num">12</td>
+        <td class="cell-num">9</td>
+      </tr>
+    </DataTable>
+    <DataTable caption="Empty table" columns={[{ label: 'Name' }]} rows={0} empty="An empty table says so." />
+  </div>
+</div>

@@ -1,0 +1,20 @@
+.ph {
+  padding-block: var(--page-top) var(--sp-32);
+}
+
+.ph h1 {
+  margin-top: var(--sp-8);
+  font: var(--text-h1);
+  letter-spacing: var(--track-display);
+}
+
+.ph-lede {
+  max-width: 42rem;
+  margin-top: var(--sp-18);
+  font: var(--text-lede);
+  color: var(--ink-2);
+}
+
+.ph-more {
+  margin-top: var(--sp-12);
+}

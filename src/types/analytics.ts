@@ -69,3 +69,14 @@ export interface EventTypeBreakdown {
   type: string;
   count: number;
 }
+
+export interface TrafficPoints {
+  labels: string[];
+  visits: number[];
+  unique: number[];
+}
+
+export interface CountryVisits {
+  country: string;
+  visits: number;
+}

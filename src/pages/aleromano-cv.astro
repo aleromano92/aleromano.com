@@ -1,0 +1,15 @@
+---
+import { cvStrings } from '../components/cv/strings';
+import BaseCV from '../components/pages/BaseCV.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { SupportedLanguage } from '../types/i18n';
+
+export const prerender = true;
+
+const language: SupportedLanguage = 'en';
+const t = cvStrings(language);
+---
+
+<BaseLayout page="cv" pageTitle={t.pageTitle} description={t.description} i18nData={{ currentLang: language }}>
+  <BaseCV language={language} />
+</BaseLayout>

@@ -1,0 +1,23 @@
+---
+interface Tile {
+  label: string;
+  value: string;
+}
+
+interface Props {
+  tiles: Tile[];
+}
+
+const { tiles } = Astro.props;
+---
+
+<dl class="tiles">
+  {
+    tiles.map((tile) => (
+      <div class="tile">
+        <dt class="label">{tile.label}</dt>
+        <dd class="tile-value">{tile.value}</dd>
+      </div>
+    ))
+  }
+</dl>

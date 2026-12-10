@@ -1,0 +1,13 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  label: string;
+}
+
+const { href, title, label } = Astro.props;
+---
+
+<li>
+  <a class="row" href={href}><span class="row-title">{title}</span><span class="label">{label}</span></a>
+</li>

@@ -1,0 +1,33 @@
+---
+import type { NowCard, NowEntryStatus } from './now';
+
+interface Props {
+  cards: NowCard[];
+  statuses: Record<NowEntryStatus, string>;
+}
+
+const { cards, statuses } = Astro.props;
+---
+
+<div class="now">
+  {
+    cards.map((card) => (
+      <div class="now-cat">
+        <h3>{card.title}</h3>
+        <ul>
+          {card.entries.map((entry) => (
+            <li>
+              {entry.status && (
+                <>
+                  <span class={`status status-${entry.status}`}>{statuses[entry.status]}</span>{' '}
+                </>
+              )}
+              <Fragment set:html={entry.text} />
+              {entry.comment && <span class="why">— {entry.comment}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</div>
