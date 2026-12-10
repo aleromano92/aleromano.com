@@ -1,28 +1,28 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { stripHtmlToPlainText, getReadingTime } from './reading-time';
+import { stripHtmlToPlainText, getMarkdownReadingTime } from './reading-time';
 
 describe('reading-time properties', () => {
-  it('getReadingTime always returns a whole number of at least 1 minute', () => {
+  it('getMarkdownReadingTime always returns a whole number of at least 1 minute', () => {
     fc.assert(
       fc.property(fc.string(), (content) => {
-        const minutes = getReadingTime(content);
+        const minutes = getMarkdownReadingTime(content);
         return Number.isInteger(minutes) && minutes >= 1;
       })
     );
   });
 
-  it('getReadingTime never throws and never returns NaN, even for unicode/whitespace', () => {
+  it('getMarkdownReadingTime never throws and never returns NaN, even for unicode/whitespace', () => {
     fc.assert(
       fc.property(fc.oneof(fc.string(), fc.string({ unit: 'binary' }), fc.constantFrom('', '   ', '\n\t')), (content) => {
-        expect(Number.isFinite(getReadingTime(content))).toBe(true);
+        expect(Number.isFinite(getMarkdownReadingTime(content))).toBe(true);
       })
     );
   });
 
-  it('stripHtmlToPlainText returns a string with no complete HTML tags remaining', () => {
+  it('stripHtmlToPlainText leaves no tag behind when the text holds no entities', () => {
     fc.assert(
-      fc.property(fc.string(), (content) => {
+      fc.property(fc.string().filter((content) => !content.includes('&')), (content) => {
         const out = stripHtmlToPlainText(content);
         return typeof out === 'string' && !/<[^>]+>/.test(out);
       })

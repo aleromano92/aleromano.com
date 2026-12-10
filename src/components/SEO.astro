@@ -1,6 +1,7 @@
 ---
 import { getAlternateLinks } from '../utils/i18n';
 import { publicAddress, SITE_ORIGIN } from '../utils/site-address';
+import { serializeJsonLd } from '../utils/json-ld';
 import type { ImageMetadata } from 'astro';
 
 export interface Props {
@@ -78,4 +79,4 @@ const imageUrl = image ? new URL(image.src, SITE_ORIGIN).href : undefined;
     )
 }
 
-{structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
+{structuredData && <script is:inline type="application/ld+json" set:html={serializeJsonLd(structuredData)} />}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getMarkdownReadingTime, getReadingTime, stripHtmlToPlainText, stripMarkdownToPlainText } from './reading-time';
+import { getMarkdownReadingTime, minutesToRead, stripHtmlToPlainText, stripMarkdownToPlainText } from './reading-time';
 
 const words = (n: number) => Array.from({ length: n }, () => 'word').join(' ');
 
@@ -8,48 +8,47 @@ describe('stripHtmlToPlainText', () => {
     expect(stripHtmlToPlainText('<p>Hello <strong>world</strong></p>')).toBe('Hello world');
   });
 
-  it('removes markdown emphasis/symbol characters', () => {
-    expect(stripHtmlToPlainText('**bold** _italic_ `code` ~strike~ # heading')).toBe(
-      'bold italic code strike heading'
+  it('keeps characters that Markdown would treat as syntax, since the input is already rendered', () => {
+    expect(stripHtmlToPlainText('<p>C# and snake_case, `ticks` ~tilde~ *star*</p>')).toBe(
+      'C# and snake_case, `ticks` ~tilde~ *star*'
+    );
+    expect(stripHtmlToPlainText('<pre><code>arr[0](x) and ![a](b) and [[c]]</code></pre>')).toBe(
+      'arr[0](x) and ![a](b) and [[c]]'
     );
   });
 
-  it('removes markdown links but keeps surrounding text', () => {
-    expect(stripHtmlToPlainText('see [the docs](https://example.com) now')).toBe('see  now');
+  it('keeps the text of links and drops images without leaving gaps', () => {
+    expect(stripHtmlToPlainText('see <a href="https://example.com">the docs</a> now')).toBe('see the docs now');
+    expect(stripHtmlToPlainText('before <img src="/img.png" alt="alt text"> after')).toBe('before after');
   });
 
-  it('strips the link body of an image reference (current behavior leaves the "!")', () => {
-    expect(stripHtmlToPlainText('before ![alt text](/img.png) after')).toBe('before ! after');
+  it('decodes named and numeric entities once', () => {
+    expect(stripHtmlToPlainText('Tom &amp; Jerry &lt;div&gt; &quot;q&quot; &#39;s&#x27; &#x3C;&#60;')).toBe(
+      'Tom & Jerry <div> "q" \'s\' <<'
+    );
+    expect(stripHtmlToPlainText('&amp;lt; stays &amp;lt;')).toBe('&lt; stays &lt;');
   });
 
-  it('removes wiki-style links', () => {
-    expect(stripHtmlToPlainText('link to [[Some Page]] here')).toBe('link to  here');
+  it('leaves unknown or invalid entities as written', () => {
+    expect(stripHtmlToPlainText('&bogus; &#0; &#x110000;')).toBe('&bogus; &#0; &#x110000;');
   });
 
-  it('collapses repeated whitespace and trims', () => {
-    expect(stripHtmlToPlainText('  a   b\n\nc  ')).toBe('a b c');
+  it('drops the content of script and style elements', () => {
+    expect(stripHtmlToPlainText('a<script>const x = "<p>";</script> b <style>p { color: red }</style>c')).toBe('a b c');
+  });
+
+  it('collapses all whitespace, non-breaking spaces included, and trims', () => {
+    expect(stripHtmlToPlainText('  a&nbsp;&nbsp;b\n\n<br>c  ')).toBe('a b c');
   });
 });
 
-describe('getReadingTime', () => {
-  it('rounds up to whole minutes (195 words = 1 minute)', () => {
-    expect(getReadingTime(words(195))).toBe(1);
-  });
 
-  it('crosses to 2 minutes at 196 words (boundary of 195 wpm + ceil)', () => {
-    expect(getReadingTime(words(196))).toBe(2);
-  });
-
-  it('computes longer texts: 600 words = 4 minutes', () => {
-    expect(getReadingTime(words(600))).toBe(4);
-  });
-
-  it('returns at least 1 minute for very short content', () => {
-    expect(getReadingTime('one short line')).toBe(1);
-  });
-
-  it('strips markup before counting words', () => {
-    expect(getReadingTime('<p>hello</p> [x](http://y.z)')).toBe(1);
+describe('minutesToRead', () => {
+  it('rounds up at 195 words a minute, with a floor of one minute', () => {
+    expect(minutesToRead(0)).toBe(1);
+    expect(minutesToRead(195)).toBe(1);
+    expect(minutesToRead(196)).toBe(2);
+    expect(minutesToRead(600)).toBe(4);
   });
 });
 

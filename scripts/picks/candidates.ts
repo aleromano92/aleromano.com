@@ -1,4 +1,4 @@
-import { getReadingTime } from '../../src/utils/reading-time.ts';
+import { minutesToRead } from '../../src/utils/reading-time.ts';
 import { countWords, truncateWords } from './html-text.ts';
 import { toIsoDate } from './week.ts';
 
@@ -74,7 +74,7 @@ export function toCandidate(item: RawItem, source: SourceRef): Candidate {
     summary: item.summary,
     excerpt: truncateWords(item.text, EXCERPT_WORDS),
     wordCount,
-    readingMinutes: item.readingMinutes ?? (previewOnly ? null : getReadingTime(item.text)),
+    readingMinutes: item.readingMinutes ?? (previewOnly ? null : minutesToRead(wordCount)),
     previewOnly,
     paywalled: isPaywalled(item.text) || (source.mayBePaywalled === true && previewOnly),
     alsoIn: [],
