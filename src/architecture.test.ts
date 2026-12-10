@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
+import { parseSync } from 'rolldown/utils';
+import { parse as parseAstro } from '@astrojs/compiler-rs';
 
 const SRC = import.meta.dirname;
 const WORKFLOWS = path.join(SRC, '..', '.github', 'workflows');
@@ -39,19 +41,45 @@ function sourceFiles(dir: string, exts = ['.ts', '.astro']): string[] {
     .map((e) => path.join(root, e));
 }
 
-function importSpecifiers(file: string): string[] {
-  const content = readFileSync(file, 'utf8');
-  const specifiers: string[] = [];
-  const patterns = [
-    /\bimport\s+[^'"]*?\bfrom\s+['"]([^'"]+)['"]/g,
-    /\bexport\s+[^'"]*?\bfrom\s+['"]([^'"]+)['"]/g,
-    /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
-    /\bimport\s+['"]([^'"]+)['"]/g,
-  ];
-  for (const re of patterns) {
-    for (const m of content.matchAll(re)) specifiers.push(m[1]);
+const MODULE_REFERENCES = new Set([
+  'ImportDeclaration',
+  'ExportNamedDeclaration',
+  'ExportAllDeclaration',
+  'ImportExpression',
+  'TSImportType',
+]);
+
+type AstNode = { type?: string; source?: { type?: string; value?: unknown } | null };
+
+function moduleReference(node: AstNode): string[] {
+  if (!node.type || !MODULE_REFERENCES.has(node.type)) return [];
+  const source = node.source;
+  return source?.type === 'Literal' && typeof source.value === 'string' ? [source.value] : [];
+}
+
+function collectModuleReferences(node: unknown, found: string[]): string[] {
+  if (Array.isArray(node)) {
+    for (const child of node) collectModuleReferences(child, found);
+  } else if (node && typeof node === 'object') {
+    found.push(...moduleReference(node as AstNode));
+    for (const value of Object.values(node)) collectModuleReferences(value, found);
   }
-  return specifiers;
+  return found;
+}
+
+function parseModule(file: string, source: string): unknown {
+  if (file.endsWith('.astro')) return parseAstro(source).ast;
+  const { program, errors } = parseSync(file, source);
+  if (errors.length > 0) throw new Error(`${file} does not parse: ${errors[0].message}`);
+  return program;
+}
+
+function moduleSpecifiers(file: string, source: string): string[] {
+  return collectModuleReferences(parseModule(file, source), []);
+}
+
+function importSpecifiers(file: string): string[] {
+  return moduleSpecifiers(file, readFileSync(file, 'utf8'));
 }
 
 function resolveLocal(fromFile: string, spec: string): string | null {
@@ -115,6 +143,47 @@ describe('selfHostedJobRisks', () => {
 
   it('ignores GitHub-hosted jobs, secrets or not', () => {
     expect(selfHostedJobRisks('on: pull_request\njobs:\n  ci:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ${{ secrets.X }}\n')).toEqual([]);
+  });
+});
+
+describe('moduleSpecifiers', () => {
+  it('finds static imports, re-exports, side-effect imports, dynamic imports and import types', () => {
+    const source = [
+      "import a from './a';",
+      "import type { B } from './b';",
+      "import './c';",
+      "export { d } from './d';",
+      "export * from './e';",
+      "const f = await import('./f');",
+      "type G = typeof import('./g');",
+    ].join('\n');
+    expect(moduleSpecifiers('x.ts', source)).toEqual(['./a', './b', './c', './d', './e', './f', './g']);
+  });
+
+  it('reads a multi-line import whose inline comment holds a quote', () => {
+    const source = ["import {", "  a, // the 'main' one", "  b,", "} from './pages/x';"].join('\n');
+    expect(moduleSpecifiers('x.ts', source)).toEqual(['./pages/x']);
+  });
+
+  it('ignores import statements written inside strings', () => {
+    const source = "const snippet = `import a from './pages/x'`;\nconst other = \"export * from './pages/y'\";";
+    expect(moduleSpecifiers('x.ts', source)).toEqual([]);
+  });
+
+  it('reads the frontmatter and the scripts of an Astro component', () => {
+    const source = [
+      '---',
+      "import Base from '../components/pages/BaseAbout.astro';",
+      "const hint = \"import x from './not-an-import'\";",
+      '---',
+      '<Base />',
+      "<script>import { track } from '../utils/analytics';</script>",
+    ].join('\n');
+    expect(moduleSpecifiers('x.astro', source)).toEqual(['../components/pages/BaseAbout.astro', '../utils/analytics']);
+  });
+
+  it('fails loudly on a file it cannot parse instead of seeing no imports', () => {
+    expect(() => moduleSpecifiers('x.ts', "import a from './a'\nconst = ;")).toThrow(/does not parse/);
   });
 });
 
