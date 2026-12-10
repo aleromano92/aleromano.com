@@ -214,10 +214,6 @@ body[data-page='lost'] .site {
   white-space: nowrap;
 }
 
-.lost[data-devoured] :is(.lost-stage, .lost-far) {
-  visibility: hidden;
-}
-
 .lost[data-devoured] .lost-after {
   visibility: visible;
   opacity: 1;

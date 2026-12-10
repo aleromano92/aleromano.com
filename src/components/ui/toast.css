@@ -22,15 +22,13 @@
   visibility: hidden;
   transition: opacity var(--dur-slow) var(--ease),
     translate var(--dur-slow) var(--ease),
-    visibility var(--dur-none) linear var(--dur-slow);
+    visibility var(--dur-slow);
 }
 
 .toast[data-shown] {
   translate: 0 0;
   opacity: 1;
   visibility: visible;
-  transition: opacity var(--dur-slow) var(--ease),
-    translate var(--dur-slow) var(--ease);
 }
 
 .toast-dot {
