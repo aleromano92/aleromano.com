@@ -24,10 +24,10 @@ const t = lostStrings(language);
   </div>
   <div class="wrap lost-in">
     <p class="label">{t.label}</p>
-    <h1>{t.title}</h1>
-    <p class="lost-text">{t.text}</p>
+    <h1 data-pull-words>{t.title}</h1>
+    <p class="lost-text" data-pull-words>{t.text}</p>
     <div class="actions">
-      <Button href={getLocalizedPathname('/', language)} arrow>{t.home}</Button>
+      <Button href={getLocalizedPathname('/', language)} arrow data-pull-last>{t.home}</Button>
       <Button href={getLocalizedPathname('/blog', language)} variant="secondary">{t.blog}</Button>
     </div>
     <p class="lost-path">
@@ -35,6 +35,11 @@ const t = lostStrings(language);
       <span class="sr">{address}</span><span data-stretch aria-hidden="true">{address}</span>
     </p>
   </div>
+  <p class="lost-warning" data-warning data-warnings={JSON.stringify(t.warnings)} aria-live="polite"></p>
+  <p class="lost-after">
+    {t.devoured}{' '}
+    <a href={getLocalizedPathname('/', language)}>{t.climbOut}</a>
+  </p>
 </section>
 
 <script>

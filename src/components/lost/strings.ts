@@ -9,6 +9,9 @@ export interface LostStrings {
   home: string;
   blog: string;
   lastSignal: string;
+  warnings: readonly string[];
+  devoured: string;
+  climbOut: string;
 }
 
 const strings: Record<SupportedLanguage, LostStrings> = {
@@ -21,6 +24,14 @@ const strings: Record<SupportedLanguage, LostStrings> = {
     home: 'Take me home',
     blog: 'Read the blog',
     lastSignal: 'Last signal from',
+    warnings: [
+      "Don't hang around. It's still hungry, so get home safely while you can.",
+      'Feel that pull? It gets stronger the longer you stay.',
+      'It has started eating the page. Home is still one click away.',
+      'Last chance: Take me home, now!',
+    ],
+    devoured: 'Told you. Everything crossed the event horizon, including the way home.',
+    climbOut: 'Climb back out →',
   },
   it: {
     pageTitle: 'Pagina Non Trovata',
@@ -31,6 +42,14 @@ const strings: Record<SupportedLanguage, LostStrings> = {
     home: 'Portami alla home',
     blog: 'Leggi il blog',
     lastSignal: 'Ultimo segnale da',
+    warnings: [
+      'Non restare qui troppo a lungo. Ha ancora fame: torna a casa finché sei in tempo.',
+      'Senti come tira? Più resti, più diventa forte.',
+      'Ha cominciato a mangiarsi la pagina. Casa è ancora a un clic di distanza.',
+      'Ultima occasione: Portami alla home, adesso!',
+    ],
+    devoured: "Te l'avevo detto. Tutto ha oltrepassato l'orizzonte degli eventi, compresa la strada di casa.",
+    climbOut: 'Risali in superficie →',
   },
 };
 

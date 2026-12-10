@@ -5,6 +5,7 @@ import { onThemeChange } from '../../scripts/theme';
 import { fallDelay, fallPose, fallProgress, fallTurn, spelledAddress, stretchedLetter, type FallStart } from './fall';
 import { drawFlow, flowCount, spawnFlow, type FlowParticle, type FlowTones } from './flow';
 import { flowLines, type FlowLine } from './lines';
+import { createSwallow } from './swallow';
 import { drawSky, paintFarStars, seedSky, type DriftingStar, type HoleArea, type SkySize } from './sky';
 
 const SKY_PIXELS = 700_000;
@@ -16,6 +17,7 @@ const MIN_PARTICLES = 90;
 const STAR_SHARE_KEPT = 0.8;
 const LONGEST_FRAME = 0.05;
 const STILL_FRAME = 0.016;
+const LONGEST_PULL_STEP = 1;
 
 interface Surfaces {
   section: HTMLElement;
@@ -156,6 +158,7 @@ export function mountLost(section: HTMLElement): void {
   let load = CALM_LOAD;
   let frameRequest = 0;
   let lastFrame = 0;
+  const swallow = createSwallow(section, surface.stage);
 
   const paint = (time: number, skySeconds: number, flowSeconds: number): void => {
     if (!layout) return;
@@ -179,14 +182,16 @@ export function mountLost(section: HTMLElement): void {
   };
 
   const frame = (now: number): void => {
-    const seconds = Math.min(LONGEST_FRAME, (now - lastFrame) / 1000);
+    const passed = (now - lastFrame) / 1000;
+    const seconds = Math.min(LONGEST_FRAME, passed);
     lastFrame = now;
     const guard = shedLoad({ load, count: particles.length }, seconds, MIN_PARTICLES);
     if (guard.count < particles.length) stars.length = Math.round(stars.length * STAR_SHARE_KEPT);
     load = guard.load;
     particles.length = guard.count;
-    paint(now, seconds, seconds);
+    if (!swallow.over()) paint(now, seconds, seconds);
     advanceFall(now);
+    swallow.advance(Math.min(LONGEST_PULL_STEP, passed));
     frameRequest = requestAnimationFrame(frame);
   };
 
@@ -213,6 +218,7 @@ export function mountLost(section: HTMLElement): void {
     section.removeAttribute('data-swallowed');
     letters = spellAddress(surface, address);
     fallStarted = performance.now();
+    swallow.reset();
   };
 
   const start = (replay: boolean): void => {
@@ -220,10 +226,12 @@ export function mountLost(section: HTMLElement): void {
     if (document.hidden || !rebuild()) return;
     section.setAttribute('data-live', '');
     if (!motion().allowed()) {
+      swallow.reset();
       paint(0, 0, STILL_FRAME);
       return;
     }
     if (replay || !swallowed) beginFall();
+    if (layout) swallow.measure(layout.scale);
     lastFrame = performance.now();
     frameRequest = requestAnimationFrame(frame);
   };
