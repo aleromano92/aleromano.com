@@ -1,5 +1,6 @@
 import { createHash } from 'crypto';
 import { getDatabase } from './connection';
+import { createEventBuffer } from './event-buffer';
 import type { VisitRecord, EventRecord, DailyStats, TopPage, TopReferer, CountryStats, EventTypeBreakdown, BrowserStats, OSStats } from '../../types/analytics';
 
 const HASH_SALT = (() => {
@@ -44,31 +45,16 @@ function ensureRetentionJobStarted(): void {
   cleanupTimer.unref?.();
 }
 
-const eventBuffer: EventRecord[] = [];
-let flushTimer: ReturnType<typeof setTimeout> | null = null;
-const FLUSH_INTERVAL_MS = 5000;
-const FLUSH_THRESHOLD = 50;
+const EVENT_BUFFER_CAPACITY = 1000;
 
-function scheduleFlush(): void {
-  if (flushTimer) return;
-  
-  flushTimer = setTimeout(() => {
-    flushEventBuffer();
-    flushTimer = null;
-  }, FLUSH_INTERVAL_MS);
-}
-
-function flushEventBuffer(): void {
-  if (eventBuffer.length === 0) return;
-  
+function writeEvents(events: EventRecord[]): void {
   const db = getDatabase();
   const stmt = db.prepare(`
     INSERT INTO analytics_events 
     (type, path, visitor_hash, element_tag, element_id, element_text, href, duration)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
-  
-  const insertMany = db.transaction((events: EventRecord[]) => {
+  db.transaction(() => {
     for (const event of events) {
       stmt.run(
         event.type,
@@ -81,17 +67,17 @@ function flushEventBuffer(): void {
         event.duration || null
       );
     }
-  });
-  
-  const eventsToFlush = eventBuffer.splice(0, eventBuffer.length);
-  
-  try {
-    insertMany(eventsToFlush);
-  } catch (error) {
-    console.error('[Analytics] Failed to flush events:', error);
-    eventBuffer.unshift(...eventsToFlush);
-  }
+  })();
 }
+
+const eventBuffer = createEventBuffer<EventRecord>({
+  write: writeEvents,
+  capacity: EVENT_BUFFER_CAPACITY,
+  flushThreshold: 50,
+  flushIntervalMs: 5000,
+  onWriteFailure: ({ error, kept, dropped }) =>
+    console.error(`[Analytics] Failed to write events; ${kept} kept for retry, ${dropped} oldest dropped:`, error),
+});
 
 export function getDaysAgoTimestamp(days: number): number {
   return Math.floor(Date.now() / 1000) - (days * 24 * 60 * 60);
@@ -133,22 +119,12 @@ export const analyticsManager = {
   queueEvent(event: EventRecord): void {
     ensureRetentionJobStarted();
     eventBuffer.push(event);
-
-    if (eventBuffer.length >= FLUSH_THRESHOLD) {
-      flushEventBuffer();
-    } else {
-      scheduleFlush();
-    }
   },
 
   deleteOldRecords,
 
   flush(): void {
-    if (flushTimer) {
-      clearTimeout(flushTimer);
-      flushTimer = null;
-    }
-    flushEventBuffer();
+    eventBuffer.flush();
   },
 
   getDailyStats(days: number = 30): DailyStats[] {

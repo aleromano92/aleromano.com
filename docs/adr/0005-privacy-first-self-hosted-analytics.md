@@ -30,3 +30,8 @@ that nothing stored can identify or follow a visitor over time.
   that filters accidental clicks and bots.
 - **High-frequency events are micro-batched** in memory and flushed on an interval or a size
   threshold. Page views are written directly.
+  The batch is best-effort: when a write fails, it is kept and retried on the next interval
+  (not on every new event), and the buffer never holds more than 1,000 events, so the oldest
+  are dropped during a long database outage. Each failed write is logged once, with how many
+  events were kept and dropped. Losing some analytics beats exhausting memory or flooding the
+  logs, and a broken database never fails the request that queued the event.

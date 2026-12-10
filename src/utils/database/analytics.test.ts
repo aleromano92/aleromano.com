@@ -409,3 +409,37 @@ describe('deleteOldRecords', () => {
     expect(visitPaths()).toEqual(['/at-cutoff']);
   });
 });
+
+describe('analyticsManager event queue', () => {
+  const eventPaths = () =>
+    (getDatabase().prepare('SELECT path FROM analytics_events ORDER BY id').all() as { path: string }[]).map((row) => row.path);
+
+  beforeEach(() => {
+    getDatabase().exec('DELETE FROM analytics_events');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('writes queued events to the database on flush', () => {
+    analyticsManager.queueEvent({ type: 'click', path: '/queued' });
+    analyticsManager.flush();
+    expect(eventPaths()).toEqual(['/queued']);
+  });
+
+  it('survives a failing database without throwing, and writes the events once it recovers', () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const db = getDatabase();
+    db.exec('ALTER TABLE analytics_events RENAME TO analytics_events_away');
+    try {
+      expect(() => analyticsManager.queueEvent({ type: 'click', path: '/during-outage' })).not.toThrow();
+      expect(() => analyticsManager.flush()).not.toThrow();
+      expect(logged).toHaveBeenCalledWith(expect.stringContaining('1 kept for retry, 0 oldest dropped'), expect.anything());
+    } finally {
+      db.exec('ALTER TABLE analytics_events_away RENAME TO analytics_events');
+    }
+    analyticsManager.flush();
+    expect(eventPaths()).toEqual(['/during-outage']);
+  });
+});
