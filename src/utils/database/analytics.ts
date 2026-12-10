@@ -2,8 +2,6 @@ import { createHash } from 'crypto';
 import { getDatabase } from './connection';
 import type { VisitRecord, EventRecord, DailyStats, TopPage, TopReferer, CountryStats, EventTypeBreakdown, BrowserStats, OSStats } from '../../types/analytics';
 
-export type { VisitRecord, EventRecord, DailyStats, TopPage, TopReferer, CountryStats, EventTypeBreakdown, BrowserStats, OSStats };
-
 const HASH_SALT = (() => {
   const salt = import.meta.env.ANALYTICS_SALT || process.env.ANALYTICS_SALT;
   if (!salt) {
