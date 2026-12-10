@@ -22,6 +22,7 @@ const { mockResolveMx } = vi.hoisted(() => ({ mockResolveMx: vi.fn() }));
 vi.mock('node:dns/promises', () => ({ resolveMx: mockResolveMx }));
 
 import { POST } from './contact';
+import { apiContext } from '../../test/api-context';
 import { issueToken, TOKEN_MIN_AGE_MS } from '../../utils/contact-token';
 
 const RECIPIENT = 'ale@example.com';
@@ -43,7 +44,7 @@ function makeRequest(body: unknown, headers: Record<string, string> = {}): Reque
 }
 
 function call(request: Request) {
-  return POST({ request } as Parameters<typeof POST>[0]);
+  return POST(apiContext({ request }));
 }
 
 const validPayload = {

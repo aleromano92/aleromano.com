@@ -20,6 +20,7 @@ vi.mock('nodemailer', () => ({
 }));
 
 import { POST } from './contact';
+import { apiContext } from '../../test/api-context';
 
 const ORIGINAL_ENV = { ...process.env };
 const ALLOWED_STATUSES = new Set([200, 400, 413, 500]);
@@ -30,7 +31,7 @@ function call(body: string, contentType = 'application/json') {
     headers: { 'Content-Type': contentType },
     body,
   });
-  return POST({ request } as Parameters<typeof POST>[0]);
+  return POST(apiContext({ request }));
 }
 
 beforeEach(() => {

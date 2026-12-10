@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { GET } from './contact-token';
+import { apiContext } from '../../test/api-context';
 import { verifyToken, TOKEN_MIN_AGE_MS } from '../../utils/contact-token';
 
 function call() {
   const request = new Request('http://localhost/api/contact-token');
-  return GET({ request } as Parameters<typeof GET>[0]);
+  return GET(apiContext({ request }));
 }
 
 describe('GET /api/contact-token', () => {

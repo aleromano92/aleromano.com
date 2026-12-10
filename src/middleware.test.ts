@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import type { APIContext, MiddlewareNext } from 'astro';
+import { apiContext } from './test/api-context';
 
 vi.mock('astro:middleware', () => ({ defineMiddleware: (fn: unknown) => fn }));
 
@@ -12,8 +14,12 @@ async function loadMiddleware(env: { user?: string; pass?: string }) {
   else process.env.ADMIN_USER = env.user;
   if (env.pass === undefined) delete process.env.ADMIN_PASS;
   else process.env.ADMIN_PASS = env.pass;
-  const mod = await import('./middleware');
-  return mod.onRequest as (context: unknown, next: unknown) => Promise<Response>;
+  const { onRequest } = await import('./middleware');
+  return async (context: APIContext, next: MiddlewareNext): Promise<Response> => {
+    const response = await onRequest(context, next);
+    if (!(response instanceof Response)) throw new Error('the middleware returned no Response');
+    return response;
+  };
 }
 
 function basicAuth(user: string, pass: string): string {
@@ -24,7 +30,7 @@ function contextFor(pathname: string, authHeader?: string) {
   const url = new URL(`http://localhost${pathname}`);
   const headers = new Headers();
   if (authHeader) headers.set('Authorization', authHeader);
-  return { request: new Request(url, { headers }), url };
+  return apiContext({ request: new Request(url, { headers }) });
 }
 
 const okNext = () => vi.fn(async () => new Response('ok', { status: 200 }));
