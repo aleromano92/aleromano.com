@@ -11,6 +11,7 @@ import {
     submitWithTokenRecovery,
     TOKEN_RETRY_WAIT_MS,
 } from './contact-form';
+import { issueToken, verifyToken } from '../utils/contact-token';
 
 describe('getReasonView', () => {
     it('shows the form dimmed when no reason is selected yet', () => {
@@ -292,5 +293,12 @@ describe('submitWithTokenRecovery', () => {
         expect(outcome.success).toBe(false);
         expect(outcome.code).toBe('invalid-token');
         expect(tokens).toEqual(['stale-token']);
+    });
+});
+
+describe('TOKEN_RETRY_WAIT_MS', () => {
+    it('waits long enough for a fresh token to pass the server\'s minimum age check', () => {
+        const issuedAt = 1_700_000_000_000;
+        expect(verifyToken(issueToken(issuedAt), issuedAt + TOKEN_RETRY_WAIT_MS)).toEqual({ valid: true });
     });
 });

@@ -1,3 +1,5 @@
+import { TOKEN_MIN_AGE_MS } from '../utils/contact-token-policy';
+
 export const MESSAGE_REASONS = ['consultancy', 'mentoring', 'job', 'blogpost', 'general'] as const;
 export const VALID_REASONS = [...MESSAGE_REASONS, 'problems'] as const;
 
@@ -97,7 +99,9 @@ export async function submitContactForm(
 
 export const TOKEN_ENDPOINT = '/api/contact-token';
 
-export const TOKEN_RETRY_WAIT_MS = 3_500;
+const TOKEN_RETRY_MARGIN_MS = 500;
+
+export const TOKEN_RETRY_WAIT_MS = TOKEN_MIN_AGE_MS + TOKEN_RETRY_MARGIN_MS;
 
 export async function fetchContactToken(endpoint = TOKEN_ENDPOINT): Promise<string | null> {
     try {

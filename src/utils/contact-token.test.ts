@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { issueToken, verifyToken, TOKEN_MIN_AGE_MS, TOKEN_MAX_AGE_MS } from './contact-token';
+import { issueToken, verifyToken } from './contact-token';
+import { TOKEN_MIN_AGE_MS, TOKEN_MAX_AGE_MS } from './contact-token-policy';
 
 const ISSUED_AT = 1_700_000_000_000;
 

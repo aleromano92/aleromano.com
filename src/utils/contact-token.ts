@@ -1,9 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { TOKEN_MAX_AGE_MS, TOKEN_MIN_AGE_MS } from './contact-token-policy';
 
 const SECRET = randomBytes(32);
-
-export const TOKEN_MIN_AGE_MS = 3_000;
-export const TOKEN_MAX_AGE_MS = 60 * 60 * 1_000;
 
 const SIGNATURE_HEX_LENGTH = 64;
 

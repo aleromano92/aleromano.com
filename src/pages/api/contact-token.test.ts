@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { GET } from './contact-token';
 import { apiContext } from '../../test/api-context';
-import { verifyToken, TOKEN_MIN_AGE_MS } from '../../utils/contact-token';
+import { verifyToken } from '../../utils/contact-token';
+import { TOKEN_MIN_AGE_MS } from '../../utils/contact-token-policy';
 
 function call() {
   const request = new Request('http://localhost/api/contact-token');

@@ -23,7 +23,8 @@ vi.mock('node:dns/promises', () => ({ resolveMx: mockResolveMx }));
 
 import { POST } from './contact';
 import { apiContext } from '../../test/api-context';
-import { issueToken, TOKEN_MIN_AGE_MS } from '../../utils/contact-token';
+import { issueToken } from '../../utils/contact-token';
+import { TOKEN_MIN_AGE_MS } from '../../utils/contact-token-policy';
 
 const RECIPIENT = 'ale@example.com';
 const SMTP_USER = 'sender@example.com';
