@@ -1,4 +1,4 @@
-import { captureProgress, captureTimes, coverGrowth, devoured, holeGrowth, nightfall, pullPose, tug, warningStage, type Offset } from './pull';
+import { captureTimes, coverGrowth, devoured, holeGrowth, nightfall, tug, tugPose, warningStage, type Offset, type TugPose } from './pull';
 
 const PULLED_ALWAYS = [
   '[data-header] .brand',
@@ -21,17 +21,25 @@ export function pulledSelector(byWord: boolean): string {
   return [...PULLED_ALWAYS, byWord ? '.lost-in [data-pull-words] > span' : '.lost-in [data-pull-words]'].join(',');
 }
 
-interface Pulled {
+export interface Sink<Picture> {
+  draw(element: HTMLElement): Picture | null;
+  take(picture: Picture, pose: TugPose): void;
+}
+
+interface Pulled<Picture> {
   element: HTMLElement;
   rest: Offset;
   pinned: boolean;
   capturedAt: number;
   phase: number;
+  picture: Picture | null;
+  drawn: boolean;
+  gone: boolean;
 }
 
 export interface Swallow {
   measure(holeRadius: number): void;
-  advance(seconds: number): void;
+  advance(seconds: number, hole: Offset): void;
   over(): boolean;
   growth(): number;
   reset(): void;
@@ -52,14 +60,13 @@ function splitWords(target: HTMLElement): void {
   });
 }
 
-function centreOf(element: Element): Offset {
+export function centreOf(element: Element): Offset {
   const box = element.getBoundingClientRect();
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 }
 
 function clearPose(element: HTMLElement): void {
   element.style.transform = '';
-  element.style.opacity = '';
   element.style.visibility = '';
   element.style.willChange = '';
 }
@@ -74,12 +81,19 @@ function viewportCorners(hole: Offset): Offset[] {
   ];
 }
 
-export function createSwallow(section: HTMLElement, stage: HTMLElement, light: boolean): Swallow {
+function tidalTransform(pose: TugPose, offset: Offset): string {
+  const shift = `translate(${(pose.x - offset.x).toFixed(1)}px,${(pose.y - offset.y).toFixed(1)}px)`;
+  const squeeze = `scale(${pose.stretch.toFixed(3)},${pose.squash.toFixed(3)})`;
+  return `${shift} rotate(${pose.angle.toFixed(3)}rad) ${squeeze} rotate(${(-pose.angle).toFixed(3)}rad)`;
+}
+
+export function createSwallow<Picture>(section: HTMLElement, stage: HTMLElement, light: boolean, sink: Sink<Picture>): Swallow {
   const warning = section.querySelector<HTMLElement>('[data-warning]');
   const messages: string[] = JSON.parse(warning?.dataset.warnings ?? '[]');
   if (!light) section.querySelectorAll<HTMLElement>('[data-pull-words]').forEach(splitWords);
   const pulledElements = pulledSelector(!light);
-  let pulled: Pulled[] = [];
+  let pulled: Pulled<Picture>[] = [];
+  let gone = new WeakSet<HTMLElement>();
   let cover = 1;
   let shownWarning = -1;
   let elapsed = 0;
@@ -95,27 +109,36 @@ export function createSwallow(section: HTMLElement, stage: HTMLElement, light: b
     else delete document.body.dataset.pull;
   };
 
-  const place = (item: Pulled, hole: Offset): void => {
-    if (tug(elapsed, item.capturedAt) === 0) return;
-    const { style } = item.element;
-    if (captureProgress(elapsed, item.capturedAt) >= 1) {
-      style.visibility = 'hidden';
-      style.willChange = '';
-      return;
+  const capture = (item: Pulled<Picture>, pose: TugPose): void => {
+    item.gone = true;
+    gone.add(item.element);
+    item.element.style.transform = '';
+    item.element.style.willChange = '';
+    item.element.style.visibility = 'hidden';
+    if (item.picture) sink.take(item.picture, pose);
+  };
+
+  const place = (item: Pulled<Picture>, hole: Offset): void => {
+    if (item.gone || tug(elapsed, item.capturedAt) === 0) return;
+    if (!item.drawn) {
+      item.drawn = true;
+      item.picture = sink.draw(item.element);
     }
     const scroll = item.pinned ? 0 : window.scrollY;
     const offset = { x: item.rest.x - hole.x, y: item.rest.y - scroll - hole.y };
-    const pose = pullPose(offset, elapsed, item.capturedAt, item.phase);
-    const shift = `translate(${(pose.x - offset.x).toFixed(1)}px,${(pose.y - offset.y).toFixed(1)}px)`;
-    style.willChange = 'transform, opacity';
-    style.transform = `${shift} rotate(${pose.rotate.toFixed(3)}rad) scale(${pose.stretch.toFixed(3)},${pose.squash.toFixed(3)})`;
-    style.opacity = pose.opacity.toFixed(3);
+    const pose = tugPose(offset, elapsed, item.capturedAt, item.phase);
+    if (elapsed >= item.capturedAt) {
+      capture(item, pose);
+      return;
+    }
+    item.element.style.willChange = 'transform';
+    item.element.style.transform = tidalTransform(pose, offset);
   };
 
   return {
     measure(holeRadius) {
       const candidates = outermost([...document.querySelectorAll<HTMLElement>(pulledElements)]);
-      [...pulled.map(({ element }) => element), ...candidates].forEach(clearPose);
+      candidates.filter((element) => !gone.has(element)).forEach(clearPose);
       const hole = centreOf(stage);
       cover = coverGrowth(holeRadius, viewportCorners(hole));
       const visible = candidates.filter((element) => element.getClientRects().length > 0);
@@ -133,17 +156,18 @@ export function createSwallow(section: HTMLElement, stage: HTMLElement, light: b
         ...rests[index],
         capturedAt: times[index],
         phase: index * 2.399,
+        picture: null,
+        drawn: false,
+        gone: gone.has(element),
       }));
     },
 
-    advance(seconds) {
+    advance(seconds, hole) {
       elapsed += Math.max(0, seconds);
-      stage.style.scale = holeGrowth(elapsed, cover).toFixed(4);
       section.style.setProperty('--night', nightfall(elapsed).toFixed(3));
       showWarning(devoured(elapsed) ? -1 : warningStage(elapsed));
       section.toggleAttribute('data-devoured', devoured(elapsed));
       document.body.toggleAttribute('data-devoured', devoured(elapsed));
-      const hole = centreOf(stage);
       pulled.forEach((item) => place(item, hole));
     },
 
@@ -157,9 +181,14 @@ export function createSwallow(section: HTMLElement, stage: HTMLElement, light: b
 
     reset() {
       elapsed = 0;
-      stage.style.scale = '';
+      gone = new WeakSet();
       section.style.removeProperty('--night');
-      pulled.forEach(({ element }) => clearPose(element));
+      pulled.forEach((item) => {
+        item.gone = false;
+        item.drawn = false;
+        item.picture = null;
+        clearPose(item.element);
+      });
       showWarning(-1);
       section.removeAttribute('data-devoured');
       document.body.removeAttribute('data-devoured');

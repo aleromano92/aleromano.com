@@ -10,10 +10,9 @@ the point of these pages, so a Scene that stutters is worse than a slightly soft
 - **Every canvas has a pixel budget.** Its backing store is scaled by
   `min(devicePixelRatio, 2, sqrt(budget / cssArea))`, so the work per frame stays roughly
   constant whatever the window size. The Horizon band gets 2.6 megapixels and its light beams
-  0.9; the 404 sky and flow get 0.7 each and its far star sheet 1.6.
+  0.9; the 404 Scene gets 1.6 ([ADR-0019](0019-the-404-black-hole-is-simulated-not-drawn.md)).
 - **Whatever does not move is painted once, and not on a canvas as large as the page.** The
-  404 star sheet is rendered to an image and set as a CSS background. The Horizon's stars are
-  a few dozen dots in an SVG. A full-size canvas that never changes still has to be composited
+  Horizon's stars are a few dozen dots in an SVG. A full-size canvas that never changes still has to be composited
   on every frame: as a third canvas, the Horizon's stars cost a third of the frame rate at
   2560×1440 in software rendering (37 frames per second instead of 60).
 - **The Horizon draws in a worker.** Its band is drawn once, but with dozens of blurred strokes
@@ -27,7 +26,8 @@ the point of these pages, so a Scene that stutters is worse than a slightly soft
   The worker starts once the browser reports the portrait as painted (its largest paint, with
   a two-second limit), so on a small machine it does not take the CPU from the first paint.
 - **A load guard sheds work.** Each Scene tracks a running average of its frame time. Above
-  about 25 ms it drops a share of its particles and carries on, instead of slowing down.
+  about 25 ms the Horizon drops a share of its particles and carries on, instead of slowing
+  down. The 404 Scene gives up pixels instead (ADR-0019).
 - **A Scene only runs when it can be seen and motion is wanted.** It stops when the tab is
   hidden, when it is scrolled out of view, under `prefers-reduced-motion: reduce` and when the
   visitor pauses motion. In the last two cases it shows a still frame.
@@ -40,7 +40,7 @@ the point of these pages, so a Scene that stutters is worse than a slightly soft
   soft glow, so the loss is hard to see; text and the portrait are DOM and stay sharp.
 - Measured on the prototype in headless Chromium with software rendering on two cores: 61
   frames per second at 1280×800 and 59 at 2560×1440 for the Horizon, 56 and 53 for the 404
-  Scene. Before the budget, the large window was the case reported as slow.
+  Scene as it was then. Before the budget, the large window was the case reported as slow.
 - Measured on the site in the same environment, with the Horizon in its worker: 61 frames per
   second at 1280×800 and 60 at 2560×1440, and the first and the largest paint arrive at the
   same time with the worker blocked (about 1.05 and 1.5 seconds there).

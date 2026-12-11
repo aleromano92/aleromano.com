@@ -92,7 +92,7 @@ A part of a page that is dark in both Themes: the footer band, the 404 page, the
 _Avoid_: dark section, inverted block
 
 **Scene**:
-An animation drawn on a canvas that carries a page's identity. There are two: the Horizon and the 404 Scene.
+An animation drawn on a canvas that carries a page's identity. There are two: the Horizon and the 404 Scene, a simulated black hole that pulls the page in.
 _Avoid_: animation, background, effect
 
 **Horizon**:

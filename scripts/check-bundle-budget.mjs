@@ -9,6 +9,7 @@ const CHUNK_BUDGETS = {
   'sheet.js': 58_000,
   'build.js': 90_000,
 };
+const OUTSIDE_THE_BUDGET = new Set(['BaseNotFound.js']);
 const DEFAULT_CHUNK_BUDGET = 25_000;
 const APP_JS_BUDGET = 370_000;
 const CSS_BUDGET = 60_000;
@@ -44,14 +45,17 @@ for (const { file, size } of jsFiles) {
 const failures = [];
 const rows = [];
 
-for (const [name, size] of [...chunks].sort((a, b) => b[1] - a[1])) {
+const budgeted = [...chunks].filter(([name]) => !OUTSIDE_THE_BUDGET.has(name));
+const exempt = [...chunks].filter(([name]) => OUTSIDE_THE_BUDGET.has(name));
+
+for (const [name, size] of budgeted.sort((a, b) => b[1] - a[1])) {
   const budget = CHUNK_BUDGETS[name] ?? DEFAULT_CHUNK_BUDGET;
   const ok = size <= budget;
   if (!ok) failures.push(`chunk ${name}: ${size} B > budget ${budget} B`);
   rows.push({ name, size, budget, ok });
 }
 
-const appJs = [...chunks].reduce((s, [, v]) => s + v, 0);
+const appJs = budgeted.reduce((s, [, v]) => s + v, 0);
 const cssTotal = cssFiles.reduce((s, f) => s + f.size, 0);
 
 if (appJs > APP_JS_BUDGET) failures.push(`app JS: ${appJs} B > budget ${APP_JS_BUDGET} B`);
@@ -61,6 +65,9 @@ const kb = (b) => (b / 1024).toFixed(1).padStart(8) + ' KB';
 console.log('\nClient bundle budget\n' + '─'.repeat(54));
 for (const r of rows) {
   console.log(`${r.ok ? '✓' : '✗'} ${kb(r.size)} / ${kb(r.budget)}  ${r.name}`);
+}
+for (const [name, size] of exempt) {
+  console.log(`· ${kb(size)} / ${'not budgeted'.padStart(11)}  ${name}`);
 }
 console.log('─'.repeat(54));
 console.log(`  app JS:                      ${kb(appJs)} / ${kb(APP_JS_BUDGET)}`);

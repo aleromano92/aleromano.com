@@ -1,70 +1,72 @@
-import { CALM_LOAD, fitCanvas, readToken, shedLoad } from '../canvas';
-import type { Point } from '../gargantua';
+import { afterFirstPaint, readToken } from '../canvas';
 import { motion } from '../../scripts/motion';
 import { onThemeChange } from '../../scripts/theme';
-import { fallDelay, fallPose, fallProgress, fallTurn, spelledAddress, stretchedLetter, type FallStart } from './fall';
-import { drawFlow, flowCount, spawnFlow, type FlowParticle, type FlowTones } from './flow';
-import { flowLines, type FlowLine } from './lines';
-import { streaksFor } from './pull';
-import { createSwallow } from './swallow';
-import { drawSky, paintFarStars, seedSky, type DriftingStar, type HoleArea, type SkySize } from './sky';
+import { launchFor } from './debris';
+import { fallDelay, spelledAddress, stretchedLetter } from './fall';
+import { calmPace, keepPace } from './pace';
+import { createInfall, type Infall } from './infall';
+import type { Offset, TugPose } from './pull';
+import type { Sprite } from './raster';
+import { createSpace, linearTone, type Space, type SpaceTones, type SpaceView } from './space';
+import { cameraRadiusForShadow, lapse, shadowAngle } from './spacetime';
+import { centreOf, createSwallow } from './swallow';
 
-const SKY_PIXELS = 700_000;
-const FLOW_PIXELS = 700_000;
-const FAR_PIXELS = 1_600_000;
+const SPACE_PIXELS = 1_600_000;
+const FEWEST_PIXELS = 250_000;
+const SHARPEST = 2;
 const LIGHT_DEVICES = '(max-width: 58rem), (pointer: coarse)';
 const LIGHT_BUDGET = 0.5;
-const TILT = (-10 * Math.PI) / 180;
+const FINE_GRAIN = 6;
+const COARSE_GRAIN = 10;
 const HOLE_SHARE_OF_STAGE = 10.6 / 84;
-const MIN_PARTICLES = 90;
-const STAR_SHARE_KEPT = 0.8;
+const FAR_CAMERA = 60;
+const LATITUDE = 0.12;
+const ROLL = (10 * Math.PI) / 180;
+const CLOCK_RATE = 26;
+const SKY_TURN_RATE = 0.0005;
+const MARCH_STEPS = 180;
+const EXPOSURE = 1.5;
+const EXPOSURE_EASES = 0.7;
+const ADDRESS_SERIAL = 7;
+const FLARE_PER_PIECE = 0.3;
+const BRIGHTEST_FLARE = 1.5;
+const FLARE_FADES = 0.7;
 const LONGEST_FRAME = 0.05;
-const STILL_FRAME = 0.016;
 const LONGEST_PULL_STEP = 1;
+const PREPARE_AFTER = 300;
 
 interface Surfaces {
   section: HTMLElement;
   stage: HTMLElement;
-  far: HTMLElement;
   code: HTMLElement;
   record: HTMLElement;
-  sky: HTMLCanvasElement;
-  flow: HTMLCanvasElement;
-  skyContext: CanvasRenderingContext2D;
-  flowContext: CanvasRenderingContext2D;
-  farSheet: HTMLCanvasElement;
+  canvas: HTMLCanvasElement;
 }
 
 interface LostLayout {
   key: string;
   width: number;
   height: number;
-  stageWidth: number;
-  stageHeight: number;
-  scale: number;
-  sky: SkySize;
-  hole: HoleArea;
+  holeX: number;
+  holeY: number;
+  shadow: number;
+  focal: number;
 }
 
-interface FallingLetter {
+interface Letter {
   element: HTMLElement;
-  start: FallStart;
-  lastX: number;
-  lastY: number;
+  sprite: Sprite | null;
+  delay: number;
+  released: boolean;
 }
 
 function surfaces(section: HTMLElement): Surfaces | null {
   const stage = section.querySelector<HTMLElement>('.lost-stage');
-  const far = section.querySelector<HTMLElement>('.lost-far');
   const code = section.querySelector<HTMLElement>('.lost-code');
   const record = section.querySelector<HTMLElement>('[data-stretch]');
-  const sky = section.querySelector<HTMLCanvasElement>('.lost-sky');
-  const flow = section.querySelector<HTMLCanvasElement>('.lost-flow');
-  const skyContext = sky?.getContext('2d');
-  const flowContext = flow?.getContext('2d');
-  if (!stage || !far || !code || !record || !sky || !flow || !skyContext || !flowContext) return null;
-  const farSheet = document.createElement('canvas');
-  return { section, stage, far, code, record, sky, flow, skyContext, flowContext, farSheet };
+  const canvas = section.querySelector<HTMLCanvasElement>('.lost-space');
+  if (!stage || !code || !record || !canvas) return null;
+  return { section, stage, code, record, canvas };
 }
 
 function measure(surface: Surfaces): LostLayout | null {
@@ -73,32 +75,27 @@ function measure(surface: Surfaces): LostLayout | null {
   const width = surface.section.clientWidth;
   const height = surface.section.clientHeight;
   if (!width || !stage.width) return null;
-  const scale = stage.width * HOLE_SHARE_OF_STAGE;
-  const sky = { width: surface.sky.clientWidth, height: surface.sky.clientHeight, scale };
+  const shadow = stage.width * HOLE_SHARE_OF_STAGE;
   return {
-    key: [width, height, stage.width, stage.height, sky.width, sky.height].join('x'),
+    key: [width, height, stage.width, stage.height, window.innerWidth, window.innerHeight].join('x'),
     width,
     height,
-    stageWidth: stage.width,
-    stageHeight: stage.height,
-    scale,
-    sky,
-    hole: {
-      x: stage.left - box.left + stage.width / 2,
-      y: stage.top - box.top + stage.height / 2,
-      width: sky.width,
-      height: sky.height,
-    },
+    holeX: stage.left - box.left + stage.width / 2,
+    holeY: stage.top - box.top + stage.height / 2,
+    shadow,
+    focal: shadow / Math.tan(shadowAngle(FAR_CAMERA)),
   };
 }
 
-function fitSurfaces(surface: Surfaces, layout: LostLayout, budget: number): void {
-  fitCanvas(surface.sky, layout.sky.width, layout.sky.height, SKY_PIXELS * budget);
-  fitCanvas(surface.flow, layout.stageWidth, layout.stageHeight, FLOW_PIXELS * budget);
-  fitCanvas(surface.farSheet, layout.width, layout.height, FAR_PIXELS * budget);
-  surface.flowContext.translate(layout.stageWidth / 2, layout.stageHeight / 2);
-  surface.flowContext.rotate(TILT);
-  surface.flowContext.translate(-layout.stageWidth / 2, -layout.stageHeight / 2);
+function readTones(): SpaceTones {
+  return {
+    void: linearTone(readToken('--tone-void')),
+    hot: linearTone(readToken('--tone-hot')),
+    body: linearTone(readToken('--tone-body')),
+    edge: linearTone(readToken('--tone-edge')),
+    haze: linearTone(readToken('--tone-haze')),
+    star: linearTone(readToken('--tone-star')),
+  };
 }
 
 function letterSpans(target: HTMLElement, text: string): HTMLElement[] {
@@ -120,133 +117,167 @@ function stretchRecord(record: HTMLElement, address: string): void {
   });
 }
 
-function spellAddress(surface: Surfaces, address: string): FallingLetter[] {
-  const stage = surface.stage.getBoundingClientRect();
-  const centreX = stage.left + stage.width / 2;
-  const centreY = stage.top + stage.height / 2;
-  return letterSpans(surface.code, spelledAddress(address)).map((element, index, spans) => {
-    const box = element.getBoundingClientRect();
-    const x = box.left + box.width / 2 - centreX;
-    const y = box.top + box.height / 2 - centreY;
-    return { element, start: { x, y, delay: fallDelay(index, spans.length) }, lastX: x, lastY: y };
-  });
+function spellAddress(code: HTMLElement, address: string, infall: Infall): Letter[] {
+  return letterSpans(code, spelledAddress(address)).map((element, index, spans) => ({
+    element,
+    sprite: element.textContent?.trim() ? infall.draw(element) : null,
+    delay: fallDelay(index, spans.length),
+    released: false,
+  }));
 }
 
-function moveLetter(letter: FallingLetter, progress: number, scale: number): void {
-  const pose = fallPose(letter.start, progress, scale);
-  const heading = Math.atan2(pose.y - letter.lastY, pose.x - letter.lastX) * fallTurn(progress);
-  const shift = `translate(${(pose.x - letter.start.x).toFixed(1)}px,${(pose.y - letter.start.y).toFixed(1)}px)`;
-  letter.lastX = pose.x;
-  letter.lastY = pose.y;
-  letter.element.style.transform = `${shift} rotate(${heading.toFixed(3)}rad) scale(${pose.stretch.toFixed(3)},${pose.squash.toFixed(3)})`;
-  letter.element.style.opacity = pose.opacity.toFixed(3);
-  letter.element.style.setProperty('--fall', pose.burn.toFixed(3));
+function atRest(offset: Offset): TugPose {
+  return { x: offset.x, y: offset.y, angle: 0, stretch: 1, squash: 1 };
 }
 
-export function mountLost(section: HTMLElement): void {
-  const surface = surfaces(section);
-  if (!surface) return;
-  const address = surface.record.textContent ?? '';
-  const random = Math.random;
+function pixelBudget(layout: LostLayout, light: boolean): number {
+  const ratio = Math.min(window.devicePixelRatio || 1, SHARPEST);
+  return Math.min(SPACE_PIXELS * (light ? LIGHT_BUDGET : 1), layout.width * layout.height * ratio * ratio);
+}
+
+function whenIdle(work: () => void): void {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(work);
+  else setTimeout(work, PREPARE_AFTER);
+}
+
+function ignite(surface: Surfaces, space: Space, infall: Infall, address: string): void {
+  const { section } = surface;
+  const light = window.matchMedia(LIGHT_DEVICES).matches;
+  const grain = light ? COARSE_GRAIN : FINE_GRAIN;
   let layout: LostLayout | null = null;
   let builtFor = '';
-  let tones: FlowTones = ['', '', ''];
-  let starTone = '';
-  let lines: FlowLine[] = [];
-  let particles: FlowParticle[] = [];
-  let stars: DriftingStar[] = [];
-  let letters: FallingLetter[] = [];
-  let swallowed = false;
+  let tones = readTones();
+  let letters: Letter[] = [];
   let fallStarted = 0;
-  let load = CALM_LOAD;
+  let serial = 0;
+  let clock = 0;
+  let flare = 0;
+  let pace = calmPace(SPACE_PIXELS);
   let frameRequest = 0;
-  let lastFrame = 0;
-  const light = window.matchMedia(LIGHT_DEVICES).matches;
-  const swallow = createSwallow(section, surface.stage, light);
+  let lastFrame = Number.NaN;
+  let scripting = 0;
 
-  const paint = (time: number, skySeconds: number, flowSeconds: number): void => {
-    if (!layout) return;
-    const scale = layout.scale;
-    drawSky(surface.skyContext, stars, layout.sky, { time, seconds: skySeconds }, starTone, random);
-    drawFlow(surface.flowContext, particles, flowSeconds, () => spawnFlow(lines, scale, tones, random, false));
+  const cameraRadius = (): number =>
+    layout ? cameraRadiusForShadow((layout.shadow * swallow.growth()) / layout.focal) : FAR_CAMERA;
+
+  const launch = (order: number) => launchFor(order, cameraRadius(), layout?.focal ?? 1, grain);
+
+  const swallow = createSwallow<Sprite>(section, surface.stage, light, {
+    draw: (element) => infall.draw(element),
+    take: (sprite, pose) => infall.take(sprite, pose, launch(serial++)),
+  });
+
+  const view = (layout: LostLayout, camera: number): SpaceView => ({
+    holeX: layout.holeX,
+    holeY: layout.holeY,
+    focal: layout.focal,
+    cameraRadius: camera,
+    latitude: LATITUDE,
+    roll: ROLL,
+    time: clock,
+    skyTurn: clock * SKY_TURN_RATE,
+    flare,
+    exposure: EXPOSURE * swallow.growth() ** -EXPOSURE_EASES,
+    steps: MARCH_STEPS,
+  });
+
+  const releaseLetters = (now: number, hole: Offset): void => {
+    for (const letter of letters) {
+      if (letter.released || now - fallStarted < letter.delay) continue;
+      const centre = centreOf(letter.element);
+      letter.released = true;
+      letter.element.style.visibility = 'hidden';
+      if (letter.sprite) infall.take(letter.sprite, atRest({ x: centre.x - hole.x, y: centre.y - hole.y }), launch(ADDRESS_SERIAL));
+    }
   };
 
-  const advanceFall = (now: number): void => {
-    if (swallowed || !layout) return;
-    let pending = false;
-    for (const letter of letters) {
-      const progress = fallProgress(now - fallStarted, letter.start.delay);
-      if (progress < 1) pending = true;
-      if (progress > 0) moveLetter(letter, progress, layout.scale);
-    }
-    if (pending) return;
-    swallowed = true;
-    surface.code.setAttribute('data-done', '');
-    section.setAttribute('data-swallowed', '');
+  const easeLoad = (layout: LostLayout, seconds: number): void => {
+    const next = keepPace(pace, { seconds, scripting }, FEWEST_PIXELS);
+    const shed = next.budget < pace.budget;
+    pace = next;
+    if (shed) space.resize(layout.width, layout.height, pace.budget);
   };
 
   const frame = (now: number): void => {
-    const passed = (now - lastFrame) / 1000;
+    const began = performance.now();
+    if (!layout) return;
+    if (space.lost()) {
+      section.removeAttribute('data-live');
+      return;
+    }
+    const passed = Number.isNaN(lastFrame) ? 0 : (now - lastFrame) / 1000;
     const seconds = Math.min(LONGEST_FRAME, passed);
     lastFrame = now;
-    const guard = shedLoad({ load, count: particles.length }, seconds, MIN_PARTICLES);
-    if (guard.count < particles.length) stars.length = Math.round(stars.length * STAR_SHARE_KEPT);
-    load = guard.load;
-    particles.length = streaksFor(guard.count, swallow.growth(), MIN_PARTICLES);
-    if (!swallow.over()) paint(now, seconds, seconds);
-    advanceFall(now);
-    swallow.advance(Math.min(LONGEST_PULL_STEP, passed));
+    easeLoad(layout, seconds);
+    const hole = centreOf(surface.stage);
+    swallow.advance(Math.min(LONGEST_PULL_STEP, passed), hole);
+    if (swallow.over()) {
+      infall.clear();
+      lastFrame = Number.NaN;
+      return;
+    }
+    releaseLetters(now, hole);
+    const camera = cameraRadius();
+    const rate = CLOCK_RATE / lapse(camera);
+    clock += seconds * rate;
+    const swallowed = infall.advance(seconds, { rate, cameraRadius: camera, focal: layout.focal, holeX: hole.x, holeY: hole.y });
+    flare = Math.min(BRIGHTEST_FLARE, flare * Math.exp(-seconds / FLARE_FADES) + FLARE_PER_PIECE * swallowed);
+    space.paint(view(layout, camera), tones);
+    scripting = (performance.now() - began) / 1000;
     frameRequest = requestAnimationFrame(frame);
-  };
-
-  const seedFlow = (stageWidth: number, scale: number): void => {
-    particles = Array.from({ length: flowCount(stageWidth) }, () => spawnFlow(lines, scale, tones, random, true));
   };
 
   const rebuild = (): boolean => {
     layout = measure(surface);
     if (!layout) return false;
     if (layout.key === builtFor) return true;
-    const { stageWidth, stageHeight, scale } = layout;
-    const toPixels = ([x, y]: Point): Point => [stageWidth / 2 + x * scale, stageHeight / 2 + y * scale];
     builtFor = layout.key;
-    fitSurfaces(surface, layout, light ? LIGHT_BUDGET : 1);
-    tones = [readToken('--tone-hot'), readToken('--tone-lost-mid'), readToken('--tone-lost-edge')];
-    starTone = readToken('--tone-star-far');
-    lines = flowLines(toPixels);
-    seedFlow(stageWidth, scale);
-    stars = seedSky(layout.sky.width, layout.sky.height, random);
-    surface.far.style.backgroundImage = paintFarStars(surface.farSheet, layout, starTone, random);
+    pace = calmPace(pixelBudget(layout, light));
+    tones = readTones();
+    space.resize(layout.width, layout.height, pace.budget);
+    infall.fit();
+    infall.clear();
     return true;
   };
 
   const beginFall = (): void => {
-    if (layout) seedFlow(layout.stageWidth, layout.scale);
-    swallowed = false;
-    surface.code.removeAttribute('data-done');
-    section.removeAttribute('data-swallowed');
-    letters = spellAddress(surface, address);
-    fallStarted = performance.now();
+    infall.clear();
     swallow.reset();
+    clock = 0;
+    flare = 0;
+    letters = spellAddress(surface.code, address, infall);
+    fallStarted = performance.now();
+  };
+
+  const holdStill = (layout: LostLayout): void => {
+    swallow.reset();
+    infall.clear();
+    letters = [];
+    surface.code.textContent = '';
+    clock = 0;
+    flare = 0;
+    space.paint(view(layout, FAR_CAMERA), tones);
   };
 
   const start = (replay: boolean): void => {
     cancelAnimationFrame(frameRequest);
-    if (document.hidden || !rebuild()) return;
-    section.setAttribute('data-live', '');
-    if (!motion().allowed()) {
-      swallow.reset();
-      paint(0, 0, STILL_FRAME);
+    if (document.hidden || space.lost() || !rebuild() || !layout) {
+      lastFrame = Number.NaN;
       return;
     }
-    if (replay || !swallowed) beginFall();
-    if (layout) swallow.measure(layout.scale);
-    lastFrame = performance.now();
+    section.setAttribute('data-live', '');
+    if (!motion().allowed()) {
+      lastFrame = Number.NaN;
+      holdStill(layout);
+      return;
+    }
+    if (replay || letters.some((letter) => !letter.released) || letters.length === 0) beginFall();
+    swallow.measure(layout.shadow);
     frameRequest = requestAnimationFrame(frame);
   };
 
-  stretchRecord(surface.record, address);
   start(false);
+  whenIdle(() => infall.prepare());
   void document.fonts?.ready.then(() => start(false));
   window.addEventListener('resize', () => start(false));
   document.addEventListener('visibilitychange', () => start(false));
@@ -254,5 +285,17 @@ export function mountLost(section: HTMLElement): void {
   onThemeChange(() => {
     builtFor = '';
     start(false);
+  });
+}
+
+export function mountLost(section: HTMLElement): void {
+  const surface = surfaces(section);
+  if (!surface) return;
+  const address = surface.record.textContent ?? '';
+  stretchRecord(surface.record, address);
+  afterFirstPaint(async () => {
+    const space = await createSpace(surface.canvas);
+    const infall = space && createInfall();
+    if (space && infall) ignite(surface, space, infall, address);
   });
 }

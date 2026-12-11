@@ -19,7 +19,8 @@ change doesn't trip a spurious failure.
   little client JS, so compiled client bundles have per-chunk and aggregate budgets, set a
   little above current size. Raising one is a visible, deliberate edit. Any chunk without its
   own line must stay under a default ceiling, so a new heavy chunk forces a budget entry.
-  Slidev decks are separate apps outside `_astro/` and are not budgeted (ADR-0012). Rolldown (Astro 7) splits the analytics page's geo-chart
+  Slidev decks are separate apps outside `_astro/` and are not budgeted (ADR-0012). The 404
+  page's script is listed as outside the budget, because only that page loads it (ADR-0019). Rolldown (Astro 7) splits the analytics page's geo-chart
   dependencies into their own `build.js` chunk, so that chunk has a line too.
 - **Tripwire constants in tests**: a test that pins a cache key or TTL hardcodes the value
   instead of importing it from the module under test, so changing it fails a test and must be

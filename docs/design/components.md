@@ -541,8 +541,10 @@ lede; on the right the form in a Panel.
 
 `src/pages/404.astro` becomes the 404 Scene (`.lost.stage`), dark in both Themes.
 
-- Centre: the Mark, large. The address the visitor asked for is spelled out next to it
-  (`.lost-code`, at most 30 characters, then an ellipsis) and is swallowed by the black hole.
+- Centre: a black hole and its disc, ray-traced on a canvas (`.lost-space`). The large Mark
+  holds the place until the first frame, and stays when the browser cannot run the simulation.
+  The address the visitor asked for is spelled out next to it (`.lost-code`, at most 30
+  characters, then an ellipsis) and is swallowed by the black hole.
 - Text: the label "Error 404 · signal lost", the `h1` "This page crossed the event horizon."
   (`--text-h1-scene`), a short explanation, and the Buttons "Take me home →" (primary) and "Read
   the blog" (secondary).
@@ -611,7 +613,7 @@ all CSS animations and transitions are cut to `--dur-none`.
 | Page change | Navigation | Cross-fade; a post's image and title travel between the Card and the post | `--dur` for the cross-fade, `--dur-slow` for the travel | `--ease`; `--ease-move` for the travel, which starts and lands slowly so the eye can follow it |
 | Sheet, zoom, notice | Open | Slide up, scale in, fade up | `--dur-slow`, `--dur`, `--dur-slow` | `--ease` |
 | Progress bar | Scroll | Grows with reading position | Scroll-driven | Linear |
-| 404 Scene | Page load | See below | About 5 seconds, then ambient | |
+| 404 Scene | Page load | See below | About 8 seconds for the address, then 75 seconds for the page | |
 
 ### The Horizon
 
@@ -636,29 +638,43 @@ SVG, scattered once. In the light Theme a warm glow under the band replaces the 
 
 ### The 404 Scene
 
-Source: `reference/src/js/scene-lost.js`, with the Mark's geometry from
-`reference/src/gargantua.js`. A star field drifts slowly and light flows along the streamlines
-of the Mark's disc. After 0.8 seconds the characters of the requested address are pulled into
-the black hole one by one, the last character first, 70ms apart: each spirals in over 2.4
-seconds, stretched and reddened as it falls, and vanishes at the horizon. When the last one is
-gone the Mark pulses once and the Scene keeps its ambient motion.
+Source: `src/scenes/lost/`. The Reference (`reference/src/js/scene-lost.js`) shows an earlier,
+drawn version; the site simulates the hole instead (ADR-0019).
+
+A black hole with a thin disc of glowing gas, seen from just above the plane of the disc and
+tilted like the Mark. The picture is computed, not drawn: every pixel follows a light ray
+through the curved space around the hole. So the far side of the disc appears lifted over the
+top, its underside appears below, a thin ring of light circles the shadow, and the side of
+the disc turning towards the viewer is the bright one. The stars behind are bent around the
+hole: stretched into arcs near it, with a second, tiny image of each close to the shadow. The
+disc turns and the sky drifts slowly.
+
+After 0.8 seconds the characters of the requested address let go one by one, the last
+character first, 70ms apart. Each becomes a piece of the simulation: it spirals in, is drawn
+out into a thread, winds around the hole, reddens and fades at the horizon. Its mirror image
+shows on the other side of the hole, close to the shadow. The disc flares briefly when a piece
+is swallowed.
 
 - "Replay" in the Reference's bar restarts it; the site has no such control.
-- Reduced motion shows the still Scene without the falling address; the address remains in
-  the "Last signal from" line.
-- The motion toggle freezes the Scene; resuming replays the fall.
-- The same budget, guard and visibility rules as the Horizon apply.
+- Reduced motion shows one still frame of the simulation without the falling address; the
+  address remains in the "Last signal from" line.
+- The motion toggle shows the same still frame; resuming replays the fall.
+- Colours come from the `--tone-*` Tokens. The Scene is dark in both Themes.
+- The Scene has a pixel budget and gives up pixels when frames arrive late (ADR-0019). It
+  stops when the tab is hidden.
+- Without WebGL 2, or when it would run in software, the Mark stays and nothing moves.
 
-**Staying too long.** The longer the visitor stays, the more the black hole grows and pulls the
-page in; after 75 seconds of visible time (the clock stops while the tab is hidden) everything
-is gone. Elements tremble and lean towards the hole first, then spiral in over 6 seconds,
-nearest first: the header, the text word by word, the Buttons and the footer. "Take me home"
-always goes last. A warning Toast appears at 4 s and grows more urgent at 24, 45 and 61 s; from
-55 s the screen fades to black. The pause control is never pulled in: pausing puts the page
-back together, and resuming starts the 75 seconds again. Reduced motion shows none of this.
-On small or touch screens the Scene stays lighter: half the canvas pixels, and the text is
-pulled in whole paragraphs instead of word by word. On every screen fewer streaks of light are
-drawn as the hole grows past the edges.
+**Staying too long.** The longer the visitor stays, the closer the view comes to the hole, so
+it grows and the page is pulled in; after 75 seconds of visible time (the clock stops while
+the tab is hidden) everything is gone. An element first trembles, leans towards the hole and
+is stretched along the line to it. Then it is torn off the page and falls like the address
+did, nearest first, between 20 and 60 seconds: the header, the text word by word, the Buttons
+and the footer. "Take me home" always goes last, at 66 seconds. The later a piece goes, the
+closer the hole and the faster the fall. A warning Toast appears at 4 s and grows more urgent
+at 24, 45 and 61 s; from 55 s the screen fades to black. The pause control is never pulled in:
+pausing puts the page back together, and resuming starts the 75 seconds again. Reduced motion
+shows none of this. On small or touch screens the Scene stays lighter: half the canvas pixels,
+coarser pieces, and the text is pulled in whole paragraphs instead of word by word.
 
 ## Accessibility
 

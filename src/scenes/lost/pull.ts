@@ -9,12 +9,12 @@ const COVER_MARGIN = 1.15;
 const FIRST_CAPTURE = 20;
 const LAST_OF_THE_REST = 60;
 const FINAL_CAPTURE = 66;
-const CAPTURE_LASTS = 6;
 const TUG_BEFORE = 15;
 const LEAN = 0.1;
 const TREMBLE_PIXELS = 3;
 const TREMBLE_RATE = 23;
-const SPIRAL_TURNS = 1.6;
+const TIDE_STRETCH = 0.22;
+const TIDE_SQUASH = 0.1;
 const NIGHT_FALLS_FROM = 55;
 const NIGHT_FALLS_BY = 71;
 
@@ -23,13 +23,19 @@ export interface Offset {
   y: number;
 }
 
-export interface PullPose {
+export interface TugPose {
   x: number;
   y: number;
-  rotate: number;
+  angle: number;
   stretch: number;
   squash: number;
-  opacity: number;
+}
+
+export interface Tide {
+  acrossX: number;
+  acrossY: number;
+  downX: number;
+  downY: number;
 }
 
 export function coverGrowth(holeRadius: number, corners: readonly Offset[]): number {
@@ -40,10 +46,6 @@ export function coverGrowth(holeRadius: number, corners: readonly Offset[]): num
 export function holeGrowth(seconds: number, cover: number): number {
   const along = clamp((seconds - GROWTH_STARTS) / (DEVOURED_AT - GROWTH_STARTS), 0, 1);
   return 1 + (cover - 1) * along ** GROWTH_CURVE;
-}
-
-export function streaksFor(count: number, growth: number, floor: number): number {
-  return Math.min(count, Math.max(floor, Math.round(count / growth)));
 }
 
 export function nightfall(seconds: number): number {
@@ -71,28 +73,31 @@ export function captureTimes(distances: readonly number[], last: readonly boolea
   return times;
 }
 
-export function captureProgress(seconds: number, capturedAt: number): number {
-  return clamp((seconds - capturedAt) / CAPTURE_LASTS, 0, 1);
-}
-
 export function tug(seconds: number, capturedAt: number): number {
   return clamp(1 - (capturedAt - seconds) / TUG_BEFORE, 0, 1) ** 2;
 }
 
-export function pullPose(offset: Offset, seconds: number, capturedAt: number, phase: number): PullPose {
+export function tugPose(offset: Offset, seconds: number, capturedAt: number, phase: number): TugPose {
   const grip = tug(seconds, capturedAt);
-  const progress = captureProgress(seconds, capturedAt);
-  const distance = Math.hypot(offset.x, offset.y) * (1 - LEAN * grip);
-  const radius = distance * (1 - progress) ** 1.6;
-  const angle = Math.atan2(offset.y, offset.x) + SPIRAL_TURNS * Math.PI * progress ** 2;
-  const tremble = TREMBLE_PIXELS * grip * (1 - progress);
-  const squash = (1 - progress) ** 1.2;
+  const lean = 1 - LEAN * grip;
+  const tremble = TREMBLE_PIXELS * grip;
   return {
-    x: radius * Math.cos(angle) + tremble * Math.sin(seconds * TREMBLE_RATE + phase),
-    y: radius * Math.sin(angle) + tremble * Math.cos(seconds * TREMBLE_RATE * 1.3 + phase),
-    rotate: SPIRAL_TURNS * Math.PI * progress ** 2 + 0.04 * grip * Math.sin(seconds * 7 + phase),
-    stretch: squash * (1 + 1.8 * Math.sin(Math.PI * progress)),
-    squash: squash * squash,
-    opacity: 1 - progress ** 3,
+    x: offset.x * lean + tremble * Math.sin(seconds * TREMBLE_RATE + phase),
+    y: offset.y * lean + tremble * Math.cos(seconds * TREMBLE_RATE * 1.3 + phase),
+    angle: Math.atan2(offset.y, offset.x),
+    stretch: 1 + TIDE_STRETCH * grip,
+    squash: 1 - TIDE_SQUASH * grip,
+  };
+}
+
+export function tide(pose: TugPose, width: number, height: number): Tide {
+  const cosine = Math.cos(pose.angle);
+  const sine = Math.sin(pose.angle);
+  const shear = cosine * sine * (pose.stretch - pose.squash);
+  return {
+    acrossX: (cosine * cosine * pose.stretch + sine * sine * pose.squash) * width,
+    acrossY: shear * width,
+    downX: shear * height,
+    downY: (sine * sine * pose.stretch + cosine * cosine * pose.squash) * height,
   };
 }

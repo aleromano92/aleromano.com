@@ -228,8 +228,8 @@
   --tone-under-2: 176, 48, 150;
   --tone-under-3: 34, 12, 66;
   --tone-under-4: 30, 11, 58;
-  --tone-lost-mid: 255, 214, 96;
-  --tone-lost-edge: 255, 150, 70;
+  --tone-void: 1, 1, 5;
+  --tone-burn: 208, 30, 28;
   --hz-shine: 0.3;
   --hz-under: 1;
   --hz-stars: 0;

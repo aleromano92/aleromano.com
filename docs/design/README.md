@@ -12,8 +12,10 @@ This folder holds the approved design of aleromano.com and the rules for buildin
 | `reference/tools/dslint.cjs` | The Token checker the fitness function in `src/design-system.test.ts` is ported from. |
 
 The decisions behind it are [ADR-0017](../adr/0017-raw-visual-values-live-only-in-the-token-file.md)
-(Tokens and Primitives, enforced) and
-[ADR-0018](../adr/0018-animated-scenes-draw-on-a-pixel-budget.md) (Scenes on a pixel budget).
+(Tokens and Primitives, enforced),
+[ADR-0018](../adr/0018-animated-scenes-draw-on-a-pixel-budget.md) (Scenes on a pixel budget) and
+[ADR-0019](../adr/0019-the-404-black-hole-is-simulated-not-drawn.md) (the 404 black hole is a
+simulation).
 The vocabulary is in the Design section of [`CONTEXT.md`](../../CONTEXT.md).
 
 ## Looking at the Reference
@@ -43,7 +45,6 @@ node tools/dslint.cjs src/theme.css src/site.css src/pages.css src/js/*.js
 | `src/site.css`, `src/pages.css` | `src/styles/base.css`, `src/styles/prose.css` and the `.css` file next to each component |
 | The markup of each component | `src/components/ui/` (Primitives) and `src/components/<area>/` |
 | `src/js/scene-horizon.js`, `src/js/scene-lost.js` | `src/scenes/horizon/`, `src/scenes/lost/` |
-| `src/gargantua.js` | `src/scenes/gargantua.ts` |
 | `src/js/core.js`, `src/js/site.js` | `src/scripts/` |
 | `tools/dslint.cjs` | `src/design-system/checker.ts`, run by `src/design-system.test.ts` |
 
@@ -53,7 +54,9 @@ These parts of the Reference are prototype, not design, and have no counterpart 
 the hash router and the page switcher bar (`proto.css`, `[data-go]`, `[data-page-select]`); the
 canned AI answers and the simulated form submission in `js/site.js`; the Google Fonts link (the
 site self-hosts its fonts); the generated HTML fragments as content (they are snapshots of real
-content, there to show the markup).
+content, there to show the markup); the streamlines of the Mark in `src/gargantua.js` and the
+drawing code of `js/scene-lost.js`, because the site simulates the 404 black hole instead
+([ADR-0019](../adr/0019-the-404-black-hole-is-simulated-not-drawn.md)).
 
 ## Rules for design work
 
