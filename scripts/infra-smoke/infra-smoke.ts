@@ -7,6 +7,8 @@ export const PROMETHEUS_DATASOURCE = 'prometheus';
 export const TEMPO_DATASOURCE = 'tempo';
 export const LOKI_DATASOURCE = 'loki';
 export const SPAN_ACCEPTED = '200';
+export const PROBE_SERVICE = 'infra-smoke';
+export const SPAN_METRIC_CALLS = `sum(traces_spanmetrics_calls_total{service="${PROBE_SERVICE}"})`;
 export const STATIC_BURST = 200;
 export const API_BURST = 60;
 export const STACK_SERVICES = [
@@ -49,6 +51,7 @@ export interface Observation {
   contactPoints: string[];
   collectorSpanStatus: string;
   traceInTempo: boolean;
+  spanMetricCalls: number;
   serviceStates: Record<string, string>;
 }
 
@@ -224,8 +227,8 @@ export function otlpTracePayload(traceId: string, spanId: string, nowMs: number)
   return JSON.stringify({
     resourceSpans: [
       {
-        resource: { attributes: [{ key: 'service.name', value: { stringValue: 'infra-smoke' } }] },
-        scopeSpans: [{ scope: { name: 'infra-smoke' }, spans: [span] }],
+        resource: { attributes: [{ key: 'service.name', value: { stringValue: PROBE_SERVICE } }] },
+        scopeSpans: [{ scope: { name: PROBE_SERVICE }, spans: [span] }],
       },
     ],
   });
@@ -235,6 +238,7 @@ function traceFailures(seen: Observation): string[] {
   return [
     ...unless(seen.collectorSpanStatus === SPAN_ACCEPTED, `OTLP span sent to the collector from another container → ${seen.collectorSpanStatus}`),
     ...unless(seen.traceInTempo, 'the span sent through the collector has not reached Tempo'),
+    ...unless(seen.spanMetricCalls >= 1, 'the span sent through the collector has not become a request metric in Prometheus'),
   ];
 }
 

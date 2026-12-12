@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
 import { parseSync } from 'rolldown/utils';
@@ -123,6 +124,12 @@ type ComposeService = { volumes?: unknown[]; labels?: Record<string, unknown> };
 
 function configHashVariable(service: string): string {
   return `${service.toUpperCase().replaceAll('-', '_')}_CONFIG_SHA`;
+}
+
+function holdsRepositoryFiles(root: string, mount: string): boolean {
+  const listed = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', mount], { cwd: root, encoding: 'utf8' });
+  if (listed.status !== 0) throw new Error(`git ls-files failed for ${mount}: ${listed.stderr}`);
+  return listed.stdout.trim() !== '';
 }
 
 function unhashedConfigMounts(composeYaml: string, deployScript: string, isInRepository: (mount: string) => boolean): string[] {
@@ -353,7 +360,7 @@ describe('architectural fitness functions', () => {
     const deploy = readFileSync(path.join(WORKFLOWS, 'deploy.yml'), 'utf8');
     expect(deploy).toMatch(/up -d --remove-orphans/);
     expect(deploy).not.toMatch(/docker-compose[^\n]* down\b/);
-    expect(unhashedConfigMounts(compose, deploy, (mount) => existsSync(path.join(root, mount)))).toEqual([]);
+    expect(unhashedConfigMounts(compose, deploy, (mount) => holdsRepositoryFiles(root, mount))).toEqual([]);
   });
 
   it('R9: raw form controls and dialogs live only in components/ui; everything else composes Primitives', () => {

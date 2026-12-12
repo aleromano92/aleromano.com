@@ -19,6 +19,7 @@ import {
   type Seed,
   serviceStates,
   SPAN_ACCEPTED,
+  SPAN_METRIC_CALLS,
   STACK_SERVICES,
   STATIC_BURST,
   uidsOf,
@@ -96,16 +97,17 @@ async function datasourceHealth(uid: string, ca: string): Promise<string> {
 
 let spanAccepted = false;
 
-function collectorSpanStatus(): string {
-  if (spanAccepted) return SPAN_ACCEPTED;
+function collectorSpanStatus(spanIsCounted: boolean): string {
+  if (spanAccepted && spanIsCounted) return SPAN_ACCEPTED;
   const status = sendSpan(TRACE_ID);
-  spanAccepted = status === SPAN_ACCEPTED;
-  return status;
+  spanAccepted = spanAccepted || status === SPAN_ACCEPTED;
+  return spanAccepted ? SPAN_ACCEPTED : status;
 }
 
 async function observe(expected: Expectations, ca: string): Promise<Observation> {
   const datasourceStatus: Record<string, string> = {};
   for (const uid of expected.datasourceUids) datasourceStatus[uid] = await datasourceHealth(uid, ca);
+  const spanMetricCalls = firstSampleValue(await prometheus(SPAN_METRIC_CALLS, ca));
   return {
     hybridGroup: await negotiatedGroup(edge(ca), `${HYBRID_GROUP}:${CLASSICAL_GROUP}`),
     classicalGroup: await negotiatedGroup(edge(ca), CLASSICAL_GROUP),
@@ -117,8 +119,9 @@ async function observe(expected: Expectations, ca: string): Promise<Observation>
     dashboardUids: uidsOf(await grafana('/api/search?type=dash-db&limit=100', ca)),
     alertRuleUids: uidsOf(await grafana('/api/v1/provisioning/alert-rules', ca)),
     contactPoints: namesOf(await grafana('/api/v1/provisioning/contact-points', ca)),
-    collectorSpanStatus: collectorSpanStatus(),
+    collectorSpanStatus: collectorSpanStatus(spanMetricCalls >= 1),
     traceInTempo: await traceFound(TRACE_ID, ca),
+    spanMetricCalls,
     serviceStates: serviceStates(capture([...COMPOSE, 'ps', '--all', '--format', 'json'])),
   };
 }
@@ -147,7 +150,7 @@ function finish(failures: readonly string[], expected: Expectations, seed?: Seed
     console.log(
       `Infra smoke test passed: nginx loads its config without warnings and negotiates ${HYBRID_GROUP}, Grafana serves ${expected.dashboardUids.length} dashboards, ` +
         `${expected.alertRuleUids.length} alert rules and ${expected.datasourceUids.length} healthy datasources, ` +
-        `Prometheus scrapes ${expected.scrapeJobs.join(', ')}, a span sent through the collector reaches Tempo, every service is running, ` +
+        `Prometheus scrapes ${expected.scrapeJobs.join(', ')}, a span sent through the collector reaches Tempo and becomes a request metric in Prometheus, every service is running, ` +
         `a burst of ${STATIC_BURST} asset requests plus ${API_BURST} API calls is served without a 429, and ${upgradeSummary(seed)}.`,
     );
   }
