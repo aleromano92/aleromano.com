@@ -304,6 +304,17 @@ jobs:
             echo "TELEGRAM_BOT_TOKEN=${{ secrets.TELEGRAM_BOT_TOKEN }}" >> .env
             echo "TELEGRAM_CHAT_ID=${{ secrets.TELEGRAM_CHAT_ID }}" >> .env
 
+            config_sha() {
+              find "$@" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16
+            }
+            echo "NGINX_CONFIG_SHA=$(config_sha nginx/prod.conf)" >> .env
+            echo "PROMETHEUS_CONFIG_SHA=$(config_sha observability/prometheus/prometheus.yml)" >> .env
+            echo "GRAFANA_CONFIG_SHA=$(config_sha observability/grafana/provisioning observability/grafana/dashboards)" >> .env
+            echo "LOKI_CONFIG_SHA=$(config_sha observability/loki/config.yml)" >> .env
+            echo "PROMTAIL_CONFIG_SHA=$(config_sha observability/promtail/config.yml)" >> .env
+            echo "TEMPO_CONFIG_SHA=$(config_sha observability/tempo/config.yml)" >> .env
+            echo "OTEL_COLLECTOR_CONFIG_SHA=$(config_sha observability/otel/collector.yml)" >> .env
+
             # Login to GitHub Container Registry
             echo "🔑 Logging into GitHub Container Registry..."
             if ! echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin; then
@@ -324,13 +335,8 @@ jobs:
               exit 1
             fi
 
-            # Stop and remove existing containers
-            echo "🛑 Stopping existing containers..."
-            docker-compose -f docker-compose.yml -f docker-compose.prod.yml down --remove-orphans
-
-            # Start new containers with production configuration
-            echo "🚀 Starting new containers..."
-            if ! docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d; then
+            echo "🚀 Recreating the containers that changed (ADR-0020)..."
+            if ! docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d --remove-orphans; then
               echo "❌ Failed to start containers"
               echo "📋 Docker compose logs:"
               docker-compose -f docker-compose.yml -f docker-compose.prod.yml logs

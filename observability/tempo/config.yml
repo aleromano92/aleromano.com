@@ -1,5 +1,6 @@
 server:
   http_listen_port: 3200
+  log_level: warn
 
 distributor:
   receivers:
@@ -9,6 +10,12 @@ distributor:
           endpoint: 0.0.0.0:4317
         http:
           endpoint: 0.0.0.0:4318
+
+query_frontend:
+  search:
+    max_duration: 720h
+  metrics:
+    max_duration: 720h
 
 storage:
   trace:
@@ -27,7 +34,7 @@ metrics_generator:
 overrides:
   defaults:
     compaction:
-      block_retention: 168h
+      block_retention: 720h
     metrics_generator:
       processors:
         - service-graphs

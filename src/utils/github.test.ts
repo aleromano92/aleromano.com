@@ -209,15 +209,42 @@ describe('GitHub Repository Commits API utilities', () => {
       expect(resultEn.commits[0].relativeTime).not.toBe(resultIt.commits[0].relativeTime);
     });
 
-    it('should use stale cache as fallback when API fails', async () => {
-      server.use(githubErrorHandlers.networkError);
-      vi.mocked(mockCache.getStale).mockReturnValue(JSON.stringify(mockGitHubCommits));
+    it('answers with expired commits at once and refreshes them behind the response', async () => {
+      const expired = [{ ...mockGitHubCommits[0], sha: 'expired1234567' }];
+      vi.mocked(mockCache.getStale).mockReturnValue(JSON.stringify(expired));
 
       const result = await service.getCommitsData('en');
 
-      expect(result.commits.length).toBeGreaterThan(0);
-      expect(result.error).toBeUndefined();
-      expect(mockConsoleWarn).toHaveBeenCalledWith(expect.stringContaining('stale'));
+      expect(result.commits.map((commit) => commit.sha)).toEqual(['expired']);
+      expect(mockCache.set).not.toHaveBeenCalled();
+      await vi.waitFor(() =>
+        expect(mockCache.set).toHaveBeenCalledWith(GITHUB_CACHE_KEY, JSON.stringify(mockGitHubCommits), CACHE_TTL),
+      );
+    });
+
+    it('asks GitHub once while a refresh is already running', async () => {
+      vi.mocked(mockCache.getStale).mockReturnValue(JSON.stringify(mockGitHubCommits));
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+      await Promise.all([service.getCommitsData('en'), service.getCommitsData('it'), service.getCommitsData('en')]);
+
+      await vi.waitFor(() => expect(mockCache.set).toHaveBeenCalledTimes(1));
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps serving expired commits when the refresh fails, and tries again on the next request', async () => {
+      server.use(githubErrorHandlers.networkError);
+      vi.mocked(mockCache.getStale).mockReturnValue(JSON.stringify(mockGitHubCommits));
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+      const first = await service.getCommitsData('en');
+      await vi.waitFor(() => expect(mockConsoleError).toHaveBeenCalledWith(expect.stringContaining('refreshing'), expect.anything()));
+      const second = await service.getCommitsData('en');
+
+      expect(first.error).toBeUndefined();
+      expect(second.commits.length).toBeGreaterThan(0);
+      await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(2));
+      expect(mockCache.set).not.toHaveBeenCalled();
     });
 
     it('should return error when both API and cache are unavailable', async () => {

@@ -59,6 +59,7 @@ Several conventions below are not just guidance — they are **mechanically enfo
 - Every workflow's `node-version` is the Node major of the Dockerfile's base image, so tests run on the runtime production ships.
 - Raw `<button>`, `<dialog>`, `<input>`, `<textarea>` and `<select>` elements appear only in `src/components/ui/`; everything else composes Primitives.
 - Pages under `src/pages/` carry no `<style>` block; styles live next to components and use Tokens.
+- The deploy never runs `down`, and every config file a production service mounts from the repository is hashed into that service's `config-sha` label, so `up -d` recreates exactly what changed ([ADR-0020](docs/adr/0020-the-deploy-recreates-only-what-changed.md)). A new mount needs its `*_CONFIG_SHA` line in `deploy.yml`.
 
 When you change one of these intentionally, update the test first — it's the gate.
 

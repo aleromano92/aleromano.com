@@ -22,6 +22,7 @@ const PERSONAL_GITHUB_TOKEN = import.meta.env.PERSONAL_GITHUB_TOKEN || process.e
 
 const CACHE_TTL = 10 * 60 * 1000;
 const GITHUB_CACHE_KEY = 'github:commits';
+const GITHUB_TIMEOUT_MS = 5000;
 
 function formatDate(dateString: string, lang: string = 'en'): string {
   const date = new Date(dateString);
@@ -132,7 +133,7 @@ async function fetchRepositoryCommits(): Promise<any[]> {
     headers['Authorization'] = `token ${PERSONAL_GITHUB_TOKEN}`;
   }
 
-  const response = await fetch(url, { headers });
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS) });
 
   if (!response.ok) {
     throw new Error(`GitHub API error: ${response.status}`);
@@ -167,6 +168,8 @@ function extractCommitsFromRepositoryData(commits: any[], language: string = 'en
 }
 
 export class GitHubService {
+  private refreshing: Promise<any[]> | null = null;
+
   constructor(private cache: CacheManager) {}
 
   async getCommitsData(language: string = 'en'): Promise<GitHubCommitsData> {
@@ -187,25 +190,34 @@ export class GitHubService {
   private async fetchRawCommits(): Promise<any[]> {
     const cached = this.cache.get(GITHUB_CACHE_KEY);
     if (cached) {
-      console.log('Using cached GitHub data');
       return JSON.parse(cached);
     }
 
-    try {
-      const commits = await fetchRepositoryCommits();
-      this.cache.set(GITHUB_CACHE_KEY, JSON.stringify(commits), CACHE_TTL);
-      return commits;
-    } catch (error) {
-      console.error('Error fetching GitHub commits:', error);
-
-      const staleCached = this.cache.getStale(GITHUB_CACHE_KEY);
-      if (staleCached) {
-        console.warn('Using stale cached GitHub data due to API error');
-        return JSON.parse(staleCached);
-      }
-
-      throw error;
+    const staleCached = this.cache.getStale(GITHUB_CACHE_KEY);
+    if (staleCached) {
+      this.refreshInBackground();
+      return JSON.parse(staleCached);
     }
+
+    return this.refresh();
+  }
+
+  private refresh(): Promise<any[]> {
+    this.refreshing ??= fetchRepositoryCommits()
+      .then((commits) => {
+        this.cache.set(GITHUB_CACHE_KEY, JSON.stringify(commits), CACHE_TTL);
+        return commits;
+      })
+      .finally(() => {
+        this.refreshing = null;
+      });
+    return this.refreshing;
+  }
+
+  private refreshInBackground(): void {
+    this.refresh().catch((error) => {
+      console.error('Error refreshing GitHub commits, still serving the previous ones:', error);
+    });
   }
 }
 

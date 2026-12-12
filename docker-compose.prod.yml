@@ -40,6 +40,8 @@ services:
   nginx:
     image: nginx:1.31.10-alpine
     restart: unless-stopped
+    labels:
+      config-sha: ${NGINX_CONFIG_SHA:-}
     ports:
       - "80:80"
       - "443:443"
@@ -48,6 +50,7 @@ services:
       - ./acme-challenge:/var/www/acme-challenge # Added for Let's Encrypt
       - /var/docker/aleromano.com/nginx/logs:/var/log/nginx
       - nginx_cache:/var/cache/nginx # Use Docker volume instead of host mount
+      - nginx_image_cache:/var/cache/nginx-images
       - /etc/letsencrypt/live:/etc/letsencrypt/live:ro
       - /etc/letsencrypt/archive:/etc/letsencrypt/archive:ro
       - /etc/letsencrypt/renewal:/etc/letsencrypt/renewal:ro
@@ -59,13 +62,15 @@ services:
   prometheus:
     image: prom/prometheus:v3.16.0
     restart: unless-stopped
+    labels:
+      config-sha: ${PROMETHEUS_CONFIG_SHA:-}
     expose:
       - 9090
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
-      - "--storage.tsdb.retention.time=7d"
-      - "--storage.tsdb.retention.size=1GB"
+      - "--storage.tsdb.retention.time=90d"
+      - "--storage.tsdb.retention.size=6GB"
     volumes:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
@@ -111,6 +116,8 @@ services:
   grafana:
     image: grafana/grafana:13.3.2
     restart: unless-stopped
+    labels:
+      config-sha: ${GRAFANA_CONFIG_SHA:-}
     expose:
       - 3000
     environment:
@@ -118,6 +125,7 @@ services:
       - GF_SERVER_SERVE_FROM_SUB_PATH=true
       - GF_SECURITY_ADMIN_USER=${ADMIN_USER}
       - GF_SECURITY_ADMIN_PASSWORD=${ADMIN_PASS}
+      - GF_LOG_FILTERS=search-manifest-watcher:error
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
       - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
     volumes:
@@ -136,6 +144,8 @@ services:
   loki:
     image: grafana/loki:3.7.11
     restart: unless-stopped
+    labels:
+      config-sha: ${LOKI_CONFIG_SHA:-}
     expose:
       - 3100
     command:
@@ -151,6 +161,8 @@ services:
   promtail:
     image: grafana/promtail:3.0.0
     restart: unless-stopped
+    labels:
+      config-sha: ${PROMTAIL_CONFIG_SHA:-}
     command:
       - "-config.file=/etc/promtail/config.yml"
     volumes:
@@ -169,6 +181,8 @@ services:
   tempo:
     image: grafana/tempo:3.1.1
     restart: unless-stopped
+    labels:
+      config-sha: ${TEMPO_CONFIG_SHA:-}
     expose:
       - 3200
       - 4317
@@ -185,6 +199,8 @@ services:
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.166.0
     restart: unless-stopped
+    labels:
+      config-sha: ${OTEL_COLLECTOR_CONFIG_SHA:-}
     expose:
       - 4317
       - 4318
@@ -201,6 +217,8 @@ services:
 
 volumes:
   nginx_cache:
+    driver: local
+  nginx_image_cache:
     driver: local
   prometheus_data:
     driver: local
