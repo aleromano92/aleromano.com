@@ -111,7 +111,7 @@ I've set up a GitHub Actions workflow to automate the deployment process. The wo
 
 1. **Build**: Runs `npm run build` to build the Astro project (emitting "web" files).
 2. **Docker Build**: Builds the Docker images using the `Dockerfile` in the root directory.
-3. **Deploy**: SSH into Hetzner VPS and down and up the `docker-compose` production file.
+3. **Deploy**: SSH into the Hetzner VPS and run `docker-compose up -d` on the production files, which recreates only the containers that changed ([ADR-0020](docs/adr/0020-the-deploy-recreates-only-what-changed.md)).
 
 > To trigger the deployment, simply push changes to the `main` branch or create a new release.
 

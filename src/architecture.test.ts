@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
 import { parseSync } from 'rolldown/utils';
@@ -118,6 +118,56 @@ function selfHostedJobRisks(workflowYaml: string): string[] {
     return risks;
   });
 }
+
+type ComposeService = { volumes?: unknown[]; labels?: Record<string, unknown> };
+
+function configHashVariable(service: string): string {
+  return `${service.toUpperCase().replaceAll('-', '_')}_CONFIG_SHA`;
+}
+
+function unhashedConfigMounts(composeYaml: string, deployScript: string, isInRepository: (mount: string) => boolean): string[] {
+  const compose = parse(composeYaml) as { services?: Record<string, ComposeService> };
+  return Object.entries(compose.services ?? {}).flatMap(([name, service]) => {
+    const mounts = (service.volumes ?? [])
+      .map((volume) => String(volume).split(':')[0])
+      .filter((source) => source.startsWith('./'))
+      .map((source) => source.slice(2))
+      .filter(isInRepository);
+    if (mounts.length === 0) return [];
+    const variable = configHashVariable(name);
+    const gaps: string[] = [];
+    if (service.labels?.['config-sha'] !== `\${${variable}:-}`) gaps.push(`${name}: no config-sha label reading ${variable}`);
+    const hashed = new RegExp(`${variable}=\\$\\(config_sha ([^)]+)\\)`).exec(deployScript)?.[1].split(/\s+/) ?? [];
+    gaps.push(...mounts.filter((mount) => !hashed.includes(mount)).map((mount) => `${name}: the deploy does not hash ${mount}`));
+    return gaps;
+  });
+}
+
+describe('unhashedConfigMounts', () => {
+  const compose = (labels: string) =>
+    `services:\n  otel-collector:\n${labels}    volumes:\n      - ./observability/otel/collector.yml:/etc/config.yml:ro\n      - ./acme-challenge:/var/www\n      - data:/data\n`;
+  const label = '    labels:\n      config-sha: ${OTEL_COLLECTOR_CONFIG_SHA:-}\n';
+  const deploy = 'echo "OTEL_COLLECTOR_CONFIG_SHA=$(config_sha observability/otel/collector.yml)" >> .env';
+  const tracked = (mount: string) => mount.startsWith('observability/');
+
+  it('accepts a service whose mounted config is hashed into its label', () => {
+    expect(unhashedConfigMounts(compose(label), deploy, tracked)).toEqual([]);
+  });
+
+  it('flags a service that mounts config without the label', () => {
+    expect(unhashedConfigMounts(compose(''), deploy, tracked)).toEqual(['otel-collector: no config-sha label reading OTEL_COLLECTOR_CONFIG_SHA']);
+  });
+
+  it('flags a mounted file the deploy leaves out of the hash', () => {
+    expect(unhashedConfigMounts(compose(label), 'echo "OTEL_COLLECTOR_CONFIG_SHA=$(config_sha observability/otel)"', tracked)).toEqual([
+      'otel-collector: the deploy does not hash observability/otel/collector.yml',
+    ]);
+  });
+
+  it('ignores volumes and host directories that are not in the repository', () => {
+    expect(unhashedConfigMounts(compose(''), '', () => false)).toEqual([]);
+  });
+});
 
 describe('selfHostedJobRisks', () => {
   const job = (body: string) => `on:\n  schedule:\n    - cron: '0 5 * * 2'\njobs:\n  home:\n${body}`;
@@ -295,6 +345,15 @@ describe('architectural fitness functions', () => {
     const majors = nodeMajorsInWorkflows();
     expect(majors.length).toBeGreaterThan(0);
     expect(majors.filter((entry) => !entry.endsWith(`: ${shipped}`))).toEqual([]);
+  });
+
+  it('R11: every config file a production service mounts from the repository is hashed into its config-sha label, so a deploy that recreates only what changed still applies it', () => {
+    const root = path.join(SRC, '..');
+    const compose = readFileSync(path.join(root, 'docker-compose.prod.yml'), 'utf8');
+    const deploy = readFileSync(path.join(WORKFLOWS, 'deploy.yml'), 'utf8');
+    expect(deploy).toMatch(/up -d --remove-orphans/);
+    expect(deploy).not.toMatch(/docker-compose[^\n]* down\b/);
+    expect(unhashedConfigMounts(compose, deploy, (mount) => existsSync(path.join(root, mount)))).toEqual([]);
   });
 
   it('R9: raw form controls and dialogs live only in components/ui; everything else composes Primitives', () => {
