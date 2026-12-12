@@ -30,7 +30,7 @@ function contextFor(pathname: string, authHeader?: string) {
   const url = new URL(`http://localhost${pathname}`);
   const headers = new Headers();
   if (authHeader) headers.set('Authorization', authHeader);
-  return apiContext({ request: new Request(url, { headers }) });
+  return apiContext({ request: new Request(url, { headers }), routePattern: pathname });
 }
 
 const okNext = () => vi.fn(async () => new Response('ok', { status: 200 }));
