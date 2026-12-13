@@ -21,6 +21,7 @@ import {
   type Expectations,
   type Observation,
   serviceStates,
+  SPAN_METRIC_CALLS,
   STACK_SERVICES,
   uidsOf,
   upByJob,
@@ -47,6 +48,7 @@ const healthy: Observation = {
   contactPoints: ['telegram-disk-alerts'],
   collectorSpanStatus: '200',
   traceInTempo: true,
+  spanMetricCalls: 1,
   serviceStates: Object.fromEntries(STACK_SERVICES.map((service) => [service, 'running'])),
 };
 
@@ -264,10 +266,24 @@ describe('infraFailures', () => {
   });
 
   it('fails when the collector refuses a span from another container', () => {
-    expect(infraFailures(expected, { ...healthy, collectorSpanStatus: '000', traceInTempo: false })).toEqual([
+    expect(infraFailures(expected, { ...healthy, collectorSpanStatus: '000', traceInTempo: false, spanMetricCalls: 0 })).toEqual([
       'OTLP span sent to the collector from another container → 000',
       'the span sent through the collector has not reached Tempo',
+      'the span sent through the collector has not become a request metric in Prometheus',
     ]);
+  });
+
+  it('fails when Tempo stores the span and writes no request metric from it', () => {
+    expect(infraFailures(expected, { ...healthy, spanMetricCalls: 0 })).toEqual([
+      'the span sent through the collector has not become a request metric in Prometheus',
+    ]);
+  });
+
+  it('counts the requests of the service that sends the probe span', () => {
+    const probe = JSON.parse(otlpTracePayload('0af7651916cd43dd8448eb211c80319c', 'b7ad6b7169203331', 0));
+    const service: string = probe.resourceSpans[0].resource.attributes[0].value.stringValue;
+
+    expect(SPAN_METRIC_CALLS).toContain(`service="${service}"`);
   });
 
   it('fails when the collector accepts a span that never reaches Tempo', () => {

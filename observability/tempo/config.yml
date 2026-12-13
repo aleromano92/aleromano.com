@@ -30,6 +30,21 @@ metrics_generator:
     external_labels:
       source: tempo
       cluster: aleromano
+  processor:
+    span_metrics:
+      histogram_buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]
+      dimensions:
+        - http.response.status_code
+  storage:
+    path: /var/tempo/generator/wal
+    remote_write:
+      - url: http://prometheus:9090/api/v1/write
+        write_relabel_configs:
+          - action: drop
+            source_labels: [__name__]
+            regex: traces_spanmetrics_size_total
+          - action: labeldrop
+            regex: __metrics_gen_instance
 
 overrides:
   defaults:
