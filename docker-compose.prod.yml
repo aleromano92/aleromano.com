@@ -198,7 +198,7 @@ services:
           memory: 384M
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.166.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     restart: unless-stopped
     labels:
       config-sha: ${OTEL_COLLECTOR_CONFIG_SHA:-}
