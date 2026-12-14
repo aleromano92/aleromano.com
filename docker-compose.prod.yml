@@ -160,7 +160,7 @@ services:
           memory: 384M
 
   promtail:
-    image: grafana/promtail:3.0.0
+    image: grafana/promtail:3.6.8
     restart: unless-stopped
     labels:
       config-sha: ${PROMTAIL_CONFIG_SHA:-}
