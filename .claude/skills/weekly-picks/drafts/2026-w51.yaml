@@ -1,0 +1,86 @@
+issue: 3
+from: 2026-12-08
+to: 2026-12-14
+pubDate: 2026-12-15
+mustRead:
+  - title: "What's a \"software factory\" anyway?"
+    url: https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory
+    source: "The Pragmatic Engineer"
+    comment: >
+      Software factory is the phrase of the year, and this piece reminds us that the idea was already tried and abandoned in the 1970s. The question I take from it is what is really different this time, and whether we need a factory or just a CI with strong gates.
+    commentIt: >
+      "Software factory" è la parola dell'anno, e questo pezzo ricorda che l'idea era già stata provata e abbandonata negli anni '70. La domanda che mi porto via è cosa cambia davvero questa volta, e se serve una factory o basta una CI con gate solidi.
+  - title: "Tests as Data"
+    url: https://martinfowler.com/articles/tests-as-data.html
+    source: "Ivett Ördög"
+    via: "Software Lead Weekly"
+    comment: >
+      Tests are the first thing I would not delegate blindly to an agent, because it will refactor them together with the code. Treating tests as data we can inspect is a promising way to keep verification trustworthy.
+    commentIt: >
+      I test sono la prima cosa che non delegherei alla cieca a un agent, perché li rifattorizza insieme al codice. Trattare i test come dati ispezionabili è un modo promettente per mantenere affidabile la verifica.
+  - title: "What if AI goes dark tomorrow?"
+    url: https://leaddev.com/ai/what-if-ai-goes-dark-tomorrow
+    source: "LeadDev"
+    comment: >
+      A simple test for our AI adoption: if the tools disappear for a week, what does the team still know? I like making "can explain it" part of the definition of done.
+    commentIt: >
+      Un test semplice per la nostra adozione dell'AI: se gli strumenti spariscono per una settimana, cosa sa ancora il team? Mi piace l'idea di far rientrare "lo so spiegare" nella definition of done.
+  - title: "Engineering has an agent ownership problem"
+    url: https://leaddev.com/ai/engineering-has-an-agent-ownership-problem
+    source: "LeadDev"
+    comment: >
+      Every service has an owner, so every agent should have one too. We write postmortems for people and processes, and the numbers here suggest we forget to do it for agents.
+    commentIt: >
+      Ogni servizio ha un owner, quindi dovrebbe averlo anche ogni agent. Scriviamo postmortem per persone e processi, e i numeri qui suggeriscono che ci dimentichiamo di farlo per gli agent.
+  - title: "The best engineers will write less code"
+    url: https://leaddev.com/software-quality/the-best-engineers-will-write-less-code
+    source: "LeadDev"
+    comment: >
+      More code does not mean more value, and knowing what not to build gets more valuable as building gets cheaper. It made me ask what we reward in reviews: output or judgment.
+    commentIt: >
+      Più codice non significa più valore, e saper dire cosa non costruire vale di più man mano che costruire costa meno. Mi ha fatto chiedere cosa premiamo nelle valutazioni: output o giudizio.
+niceToRead:
+  - title: "What MCP servers taught me about AI platform engineering"
+    url: https://leaddev.com/ai/what-mcp-servers-taught-me-about-ai-platform-engineering
+    source: "LeadDev"
+    comment: >
+      Shipping an MCP server is the easy part, the cost is in on-call, permissions and tool descriptions that fail silently. I would use it as a checklist before any agent gets near production.
+    commentIt: >
+      Rilasciare un MCP server è la parte facile, il costo sta in on-call, permessi e descrizioni dei tool che falliscono in silenzio. La userei come checklist prima che un agent si avvicini alla produzione.
+  - title: "AI coding tools broke the engineering career ladder"
+    url: https://leaddev.com/ai/ai-coding-tools-broke-the-engineering-career-ladder
+    source: "LeadDev"
+    comment: >
+      If AI shrinks junior hiring, where will our seniors come from in five to ten years? I had not thought about seniors struggling to show mentoring for a promotion.
+    commentIt: >
+      Se l'AI riduce le assunzioni di junior, da dove arriveranno i nostri senior tra cinque o dieci anni? Non avevo pensato ai senior che faticano a dimostrare il mentoring per essere promossi.
+  - title: "Building a bare-metal cloud provider with 48 people: Railway"
+    url: https://newsletter.pragmaticengineer.com/p/building-a-bare-metal-cloud-provider
+    source: "The Pragmatic Engineer"
+    comment: >
+      A cloud provider run by fewer than 50 people, with the math behind leaving the public cloud for bare metal. A build-versus-rent decision made with real numbers is rare to read.
+    commentIt: >
+      Un cloud provider gestito da meno di 50 persone, con i conti dietro la scelta di lasciare il cloud pubblico per il bare metal. Una decisione build-versus-rent presa con numeri reali è rara da leggere.
+  - title: "AI Usage Generates a Fragile Codebase"
+    url: https://evanxmerz.com/post/ai-usage-generates-a-fragile-codebase/
+    source: "Evan Merz"
+    via: "Software Lead Weekly"
+    comment: >
+      The risks are the right ones: shallow tests, needless complexity and less understanding. I agree with the answer, which is deterministic verification and more practice, not going back.
+    commentIt: >
+      I rischi elencati sono quelli giusti: test superficiali, complessità inutile e meno comprensione. Concordo con la risposta, cioè verifica deterministica e più pratica, non tornare indietro.
+  - title: "Your Data Strategy Is Not a Single Person"
+    url: https://seattledataguy.substack.com/p/your-data-strategy-is-not-a-single
+    source: "Seattle Data Guy"
+    comment: >
+      Hero engineers are a single point of failure, and AI makes it easier to pile up automations nobody else knows about. A good prompt to ask who in our organization holds a workflow alone.
+    commentIt: >
+      Gli hero engineer sono un single point of failure, e l'AI rende più facile accumulare automazioni che nessun altro conosce. Un buono spunto per chiedersi chi nella nostra organizzazione regge un workflow da solo.
+bonus:
+  title: "The internet needs new locks. Don't let NSA pick them"
+  url: https://soghoian.net/blog/internet-needs-new-locks/
+  source: "soghoian.net"
+  comment: >
+    This continues the NSA advisory story from last week. If AI keeps speeding up codebreaking, we should pick the most conservative algorithms and not just the ones on the NSA list, and design so that replacing them again is cheap.
+  commentIt: >
+    Continua la storia dell'advisory NSA della settimana scorsa. Se l'AI continua ad accelerare il codebreaking, dovremmo scegliere gli algoritmi più conservativi e non solo quelli nella lista NSA, e progettare in modo che sostituirli di nuovo costi poco.
