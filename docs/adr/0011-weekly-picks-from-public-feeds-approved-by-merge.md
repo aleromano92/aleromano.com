@@ -55,23 +55,31 @@ opens a PR with a draft, and merging it is the approval.
 - **Drafts are kept** in `.claude/skills/weekly-picks/drafts/` next to `TASTE.md`. The
   next run compares each draft with what was published: what he kept, moved, dropped,
   added and rewrote is the feedback the selection learns from.
-- **Comments are in English and Italian; the English is his, polished.** Every Pick has
-  `comment` and `commentIt`, and the Italian pages show the Italian one. The drafting agent
-  writes both. He then rewrites the English in his own words. Every push he makes to a
-  `weekly-picks/*` branch starts `weekly-picks-polish.yml`. Claude copy-edits his English
-  and rewrites `commentIt` to match, then pushes a separate commit for him to read before
-  merging. It runs as a workflow, not by hand, because a polish step that he has to
-  remember gets skipped. The polish agent may edit only that week's issue file. A
-  deterministic check rejects the commit if anything except `comment` and `commentIt`
-  changed, or if a Pick has no Italian comment. Commits by `github-actions[bot]` (the
-  draft and the polish itself) do not start the polish, so the workflow cannot loop.
+- **He reviews every Pick with `keep`, `why` and an Italian comment; the polish writes the English.**
+  The draft carries no comments: each Pick ends with `keep: true`, an empty `why:` and an
+  empty `commentIt:`, and the draft check rejects anything else, so his words are never an
+  edit of the agent's. He sets `keep: false` to drop a Pick instead of deleting it, writes
+  `why` he kept or dropped it, and writes his comment in Italian, the language he thinks
+  in. Every push he makes to a `weekly-picks/*` branch starts `weekly-picks-polish.yml`:
+  Claude fixes the typos in his Italian, writes `comment` in English from it, and adds what
+  his `why` notes teach to `TASTE.md`, in one commit he reads before merging. It runs as a
+  workflow, not by hand, because a step he has to remember gets skipped. The polish agent
+  may edit only that week's issue file and `TASTE.md`. A deterministic check rejects the
+  commit if anything except `comment` and `commentIt` changed in the issue, or if a kept Pick
+  has one comment without the other; an issue file that does not load fails the workflow
+  before Claude runs, naming the YAML error. Commits by `github-actions[bot]` (the draft and
+  the polish itself) do not start the polish, so the workflow cannot loop.
+- **`keep` and `why` stay in the published file.** The site renders only kept Picks, and
+  refuses to build while a kept Pick lacks either comment, so an unreviewed issue cannot be
+  merged. Dropped Picks and every `why` stay in the file for the next run: `history.md`
+  shows them to the selection agent.
 - **Only he puts links in comments.** A comment may link with Markdown (`[words](https://…)`,
-  HTTPS only); the card and the feed render it. The draft check rejects a drafted comment
-  with a link, and the polish check rejects a link whose URL he did not write, so a
+  HTTPS only); the card and the feed render it. The draft carries no comments, and the
+  polish check rejects a link whose URL he did not write, so a
   prompt-injected candidate cannot plant one. The polish may turn a link he mistyped into
-  Markdown, and `commentIt` must link to the same pages (a page of this site in its Italian
+  Markdown, and `comment` must link to the same pages (a page of this site in its English
   version).
 - **He steers the polish with `CLAUDE` instructions.** `CLAUDE` followed by capitals inside a
   comment (`CLAUDE TRANSLATE AGAIN IN ENGLISH`) is an instruction for the polish, which
   carries it out and deletes it. The polish check rejects an instruction left in place, and
-  the draft check rejects one in a draft, so only he gives them.
+  a draft has no comments to hold one, so only he gives them.

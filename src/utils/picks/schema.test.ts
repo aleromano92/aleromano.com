@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { issueSchema, pickSchema, MAX_PICKS_PER_TIER } from './schema';
+import { issueSchema, pickSchema, publishedIssueSchema, MAX_PICKS_PER_TIER } from './schema';
 
 const pick = (n: number) => ({
   title: `Article ${n}`,
   url: `https://example.com/article-${n}`,
   source: 'The Pragmatic Engineer',
+  commentIt: 'Vale il tuo tempo.',
   comment: 'Worth your time.',
 });
 
@@ -29,10 +30,21 @@ describe('pickSchema', () => {
     });
   });
 
-  it('accepts a minimal pick and the optional via / paywalled / commentIt fields', () => {
-    expect(pickSchema.safeParse(pick(1)).success).toBe(true);
+  it('accepts a drafted pick with no comments, kept by default', () => {
+    const { comment: _, commentIt: __, ...drafted } = pick(1);
+    const parsed = pickSchema.parse(drafted);
+    expect(parsed.keep).toBe(true);
+    expect([parsed.why, parsed.commentIt, parsed.comment]).toEqual([undefined, undefined, undefined]);
     expect(pickSchema.safeParse({ ...pick(1), via: 'Software Lead Weekly', paywalled: true }).success).toBe(true);
-    expect(pickSchema.safeParse({ ...pick(1), commentIt: 'Vale il tuo tempo.' }).success).toBe(true);
+  });
+
+  it('reads the empty slots of a draft as missing', () => {
+    const parsed = pickSchema.parse({ ...pick(1), why: null, commentIt: '', comment: '   ' });
+    expect([parsed.why, parsed.commentIt, parsed.comment]).toEqual([undefined, undefined, undefined]);
+  });
+
+  it('takes keep and why from the review', () => {
+    expect(pickSchema.parse({ ...pick(1), keep: false, why: 'Già letto altrove.' })).toMatchObject({ keep: false, why: 'Già letto altrove.' });
   });
 
   it.each(['javascript:alert(1)', 'ftp://example.com/file', 'not a url', 'data:text/html,hi', 'xhttps://example.com/a', 'httpx://example.com/a'])(
@@ -42,16 +54,14 @@ describe('pickSchema', () => {
     },
   );
 
-  it.each(['title', 'url', 'source', 'comment'])('requires %s', (field) => {
+  it.each(['title', 'url', 'source'])('requires %s', (field) => {
     const { [field as keyof ReturnType<typeof pick>]: _, ...rest } = pick(1);
     expect(pickSchema.safeParse(rest).success).toBe(false);
   });
 
   it('rejects blank text fields', () => {
-    expect(pickSchema.safeParse({ ...pick(1), comment: '   ' }).success).toBe(false);
     expect(pickSchema.safeParse({ ...pick(1), title: '' }).success).toBe(false);
     expect(pickSchema.safeParse({ ...pick(1), via: ' ' }).success).toBe(false);
-    expect(pickSchema.safeParse({ ...pick(1), commentIt: ' ' }).success).toBe(false);
   });
 
   it('rejects unknown fields, so private notes cannot leak into the public issue', () => {
@@ -119,5 +129,35 @@ describe('issueSchema', () => {
 
   it('rejects unknown top-level fields', () => {
     expect(issueSchema.safeParse(issue({ notes: 'x' })).success).toBe(false);
+  });
+});
+
+describe('publishedIssueSchema', () => {
+  it('publishes only the kept picks, without the review fields', () => {
+    const published = publishedIssueSchema.parse(
+      issue({ mustRead: [pick(1), { ...pick(2), keep: false, why: 'Fuori tema.' }], bonus: { ...pick(3), keep: false } }),
+    );
+    expect(published.mustRead).toEqual([
+      { title: 'Article 1', url: 'https://example.com/article-1', source: 'The Pragmatic Engineer', commentIt: 'Vale il tuo tempo.', comment: 'Worth your time.' },
+    ]);
+    expect(published.bonus).toBeUndefined();
+  });
+
+  it('refuses a kept pick missing a comment, naming it', () => {
+    const { comment: _, ...italianOnly } = pick(2);
+    const result = publishedIssueSchema.safeParse(issue({ niceToRead: [{ ...pick(1), keep: false }, italianOnly] }));
+    expect(result.error?.issues.map((problem) => problem.message)).toEqual([
+      'niceToRead.1: a kept pick needs commentIt and comment before it is published',
+    ]);
+  });
+
+  it('lets a dropped pick go without comments', () => {
+    const { comment: _, commentIt: __, ...drafted } = pick(2);
+    expect(publishedIssueSchema.safeParse(issue({ niceToRead: [{ ...drafted, keep: false }] })).success).toBe(true);
+  });
+
+  it('refuses an issue that drops every pick', () => {
+    const result = publishedIssueSchema.safeParse(issue({ mustRead: [{ ...pick(1), keep: false }] }));
+    expect(result.error?.issues.map((problem) => problem.message)).toEqual(['keep at least one pick']);
   });
 });

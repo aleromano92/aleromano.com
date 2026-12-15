@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { issueFeedContent, issueFeedDescription, issueLlmsLine } from './feed';
-import type { Issue } from './schema';
+import type { PublishedIssue as Issue } from './schema';
 
 const issue: Issue = {
   issue: 2,
@@ -8,11 +8,11 @@ const issue: Issue = {
   to: new Date('2026-11-30'),
   pubDate: new Date('2026-12-01'),
   mustRead: [
-    { title: 'Calm <reviews> & you', url: 'https://leaddev.com/calm?a=1&b=2', source: 'LeadDev', comment: 'Read "this" <now>.' },
-    { title: 'Second', url: 'https://example.com/2', source: 'Example', comment: 'Two.', paywalled: true, via: 'Software Lead Weekly' },
+    { title: 'Calm <reviews> & you', url: 'https://leaddev.com/calm?a=1&b=2', source: 'LeadDev', comment: 'Read "this" <now>.', commentIt: 'Leggi "questo".' },
+    { title: 'Second', url: 'https://example.com/2', source: 'Example', comment: 'Two.', commentIt: 'Due.', paywalled: true, via: 'Software Lead Weekly' },
   ],
   niceToRead: [],
-  bonus: { title: 'Bonus', url: 'https://anthropic.com/b', source: 'Anthropic', comment: 'Outside.' },
+  bonus: { title: 'Bonus', url: 'https://anthropic.com/b', source: 'Anthropic', comment: 'Outside.', commentIt: 'Fuori.' },
 };
 
 describe('issueFeedContent', () => {

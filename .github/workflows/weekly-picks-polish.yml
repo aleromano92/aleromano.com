@@ -45,6 +45,11 @@ jobs:
           echo "path=src/content/picks/$slug.yaml" >> "$GITHUB_OUTPUT"
           cp "src/content/picks/$slug.yaml" "$RUNNER_TEMP/before.yaml"
 
+      - name: Check that the reviewed file loads
+        env:
+          ISSUE: ${{ steps.issue.outputs.path }}
+        run: node scripts/picks/polish-check-cli.ts "$ISSUE"
+
       - name: Install Claude Code
         run: npm install --global @anthropic-ai/claude-code
 
@@ -67,14 +72,15 @@ jobs:
           SLUG: ${{ steps.issue.outputs.slug }}
           REPO: ${{ github.repository }}
         run: |
-          if git diff --quiet -- "$ISSUE"; then
+          TASTE=.claude/skills/weekly-picks/TASTE.md
+          if git diff --quiet -- "$ISSUE" "$TASTE"; then
             echo "The comments needed no polish." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          git diff --word-diff -- "$ISSUE" | sed '1,4d' > "$RUNNER_TEMP/polish.diff"
+          git diff --word-diff -- "$ISSUE" "$TASTE" > "$RUNNER_TEMP/polish.diff"
           { echo '```diff'; cat "$RUNNER_TEMP/polish.diff"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$ISSUE"
-          git commit --message "Polish the English and translate the comments of $SLUG"
+          git add "$ISSUE" "$TASTE"
+          git commit --message "Translate the comments of $SLUG and learn from the review"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/$BRANCH"

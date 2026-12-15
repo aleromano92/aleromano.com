@@ -9,7 +9,7 @@ export interface KeptPick {
   pick: Pick;
   draftTier: Tier;
   finalTier: Tier;
-  draftComment: string;
+  draftComment?: string;
 }
 
 export interface PlacedPick {
@@ -41,15 +41,16 @@ function placements(issue: Issue): Map<string, PlacedPick> {
 
 function compareDraft(slug: string, draft: Issue, final: Issue): TasteEntry {
   const drafted = placements(draft);
-  const published = placements(final);
+  const reviewed = placements(final);
   const entry: TasteEntry = { slug, kept: [], dropped: [], added: [] };
   for (const [key, before] of drafted) {
-    const after = published.get(key);
+    const after = reviewed.get(key);
     if (after === undefined) entry.dropped.push(before);
+    else if (!after.pick.keep) entry.dropped.push(after);
     else entry.kept.push({ pick: after.pick, draftTier: before.tier, finalTier: after.tier, draftComment: before.pick.comment });
   }
-  for (const [key, after] of published) {
-    if (!drafted.has(key)) entry.added.push(after);
+  for (const [key, after] of reviewed) {
+    if (!drafted.has(key) && after.pick.keep) entry.added.push(after);
   }
   return entry;
 }
@@ -69,7 +70,7 @@ export function buildTasteHistory(
 export function bonusWins(published: Iterable<Issue>): BonusWin[] {
   const counts = new Map<string, number>();
   for (const issue of published) {
-    if (issue.bonus) counts.set(issue.bonus.source, (counts.get(issue.bonus.source) ?? 0) + 1);
+    if (issue.bonus?.keep) counts.set(issue.bonus.source, (counts.get(issue.bonus.source) ?? 0) + 1);
   }
   return [...counts]
     .map(([source, wins]) => ({ source, wins }))

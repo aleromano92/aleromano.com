@@ -1,4 +1,5 @@
 import type { Candidate, Pool } from './candidates.ts';
+import type { Pick } from '../../src/utils/picks/schema.ts';
 import type { BonusWin, TasteEntry } from './history.ts';
 import { RUN_DIR } from './paths.ts';
 
@@ -123,6 +124,17 @@ export function renderIndex({ run, candidateFileNames, sourceCounts, failedSourc
   ].join('\n');
 }
 
+function details(pick: Pick, draftComment?: string): string {
+  return [
+    pick.why === undefined ? [] : [`  - why: ${pick.why}`],
+    draftComment === undefined ? [] : [`  - draft comment: ${draftComment}`],
+    pick.comment === undefined ? [] : [`  - his comment: ${pick.comment}`],
+  ]
+    .flat()
+    .map((line) => `\n${line}`)
+    .join('');
+}
+
 function renderEntry(entry: TasteEntry): string[] {
   return [
     `## ${entry.slug}`,
@@ -130,16 +142,15 @@ function renderEntry(entry: TasteEntry): string[] {
     '### Kept',
     ...bulletList(
       entry.kept,
-      ({ pick, draftTier, finalTier, draftComment }) =>
-        `${pick.title} (${pick.source}) — ${draftTier} → ${finalTier}\n  - draft comment: ${draftComment}\n  - final comment: ${pick.comment}`,
+      ({ pick, draftTier, finalTier, draftComment }) => `${pick.title} (${pick.source}) — ${draftTier} → ${finalTier}${details(pick, draftComment)}`,
       'Nothing.',
     ),
     '',
     '### Dropped',
-    ...bulletList(entry.dropped, ({ pick, tier }) => `${pick.title} (${pick.source}) — was ${tier}`, 'Nothing.'),
+    ...bulletList(entry.dropped, ({ pick, tier }) => `${pick.title} (${pick.source}) — was ${tier}${details({ ...pick, comment: undefined })}`, 'Nothing.'),
     '',
     '### Added by hand',
-    ...bulletList(entry.added, ({ pick, tier }) => `${pick.title} (${pick.source}) — ${tier} — ${pick.comment}`, 'Nothing.'),
+    ...bulletList(entry.added, ({ pick, tier }) => `${pick.title} (${pick.source}) — ${tier}${details(pick)}`, 'Nothing.'),
     '',
   ];
 }

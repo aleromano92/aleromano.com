@@ -46,7 +46,7 @@ describe('sortNewestFirst', () => {
 
 describe('pickCredits', () => {
   const t = { via: 'via', paywalled: 'Paywalled' };
-  const pick = { title: 'T', url: 'https://a.com', source: 'LeadDev', comment: 'c' };
+  const pick = { title: 'T', url: 'https://a.com', source: 'LeadDev', comment: 'c', commentIt: 'c' };
 
   it('names the source alone by default', () => {
     expect(pickCredits(pick, t)).toBe('LeadDev');
@@ -72,11 +72,6 @@ describe('pickComment', () => {
 
   it('gives Italian readers the Italian comment', () => {
     expect(pickComment(pick, 'it')).toEqual({ text: 'Ne vale la pena.', lang: 'it' });
-  });
-
-  it('falls back to English, marked as English, when a pick has no Italian comment', () => {
-    const { commentIt: _, ...englishOnly } = pick;
-    expect(pickComment(englishOnly, 'it')).toEqual({ text: 'Worth it.', lang: 'en' });
   });
 });
 

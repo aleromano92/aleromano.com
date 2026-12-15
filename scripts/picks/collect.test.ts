@@ -42,7 +42,7 @@ const publishedIssue: Issue = {
   from: new Date('2026-11-17'),
   to: new Date('2026-11-23'),
   pubDate: new Date('2026-11-24'),
-  mustRead: [{ title: 'Old favourite', url: 'https://leaddev.com/old-favourite', source: 'LeadDev', comment: 'x' }],
+  mustRead: [{ title: 'Old favourite', url: 'https://leaddev.com/old-favourite', source: 'LeadDev', keep: true, comment: 'x' }],
   niceToRead: [],
 };
 
@@ -88,7 +88,7 @@ describe('collect', () => {
   });
 
   it('passes the taste history and bonus wins through', async () => {
-    const withBonus: Issue = { ...publishedIssue, bonus: { title: 'B', url: 'https://anthropic.com/b', source: 'Anthropic', comment: 'y' } };
+    const withBonus: Issue = { ...publishedIssue, bonus: { title: 'B', url: 'https://anthropic.com/b', source: 'Anthropic', keep: true, comment: 'y' } };
     const result = await collect({
       now,
       sources,
