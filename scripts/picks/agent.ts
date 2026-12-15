@@ -33,11 +33,13 @@ export function claudeArgs(prompt: string, allowedTools: readonly string[] = DRA
   ];
 }
 
+export const TASTE_PATH = `${SKILL_DIR}/TASTE.md`;
+
 export function polishArgs(slug: string): string[] {
   if (!SLUG_PATTERN.test(slug)) throw new Error(`${JSON.stringify(slug)} is not an issue slug`);
   const issuePath = `${PUBLISHED_DIR}/${slug}.yaml`;
   const prompt = `Read ${SKILL_DIR}/POLISH.md and follow it for ${issuePath}.`;
-  return claudeArgs(prompt, [`Read(${SKILL_DIR}/**)`, `Read(${issuePath})`, `Edit(${issuePath})`]);
+  return claudeArgs(prompt, [`Read(${SKILL_DIR}/**)`, `Read(${issuePath})`, `Edit(${issuePath})`, `Edit(${TASTE_PATH})`]);
 }
 
 export function validationErrorsReport(issuePath: string, errors: readonly string[]): string {

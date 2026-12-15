@@ -67,8 +67,12 @@ Sources outside the Subscriptions (Anthropic, Dario Amodei, Simon Willison, Mart
 The Issue as the agent first wrote it, kept so the next run can learn from how Alessandro edited it.
 
 **Polish**:
-The pass after Alessandro's review that corrects the English of his comments and rewrites their Italian translation, pushed as its own commit on the review PR.
+The pass after Alessandro's review that fixes the typos in his Italian comments, writes their English, carries out his `CLAUDE` instructions and adds what his `why` notes teach to `TASTE.md`, pushed as its own commit on the review PR.
 _Avoid_: translation pass, rewrite
+
+**Keep / Why**:
+The review fields on every Pick of a Draft: `keep: false` drops the Pick from the page while it stays in the file, and `why` says why he kept or dropped it. Neither is published; both teach the next run.
+_Avoid_: delete, feedback
 
 **Digest**:
 The private, Italian PR description that explains each Candidate the agent shortlisted, so Alessandro can decide what to keep.

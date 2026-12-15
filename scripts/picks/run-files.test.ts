@@ -119,21 +119,21 @@ describe('renderTasteHistory', () => {
       slug: '2026-w48',
       kept: [
         {
-          pick: { title: 'Kept', url: 'https://a.com/k', source: 'LeadDev', comment: 'Final words' },
+          pick: { title: 'Kept', url: 'https://a.com/k', source: 'LeadDev', keep: true, why: 'Il tema del mio blog', comment: 'Final words' },
           draftTier: 'mustRead',
           finalTier: 'niceToRead',
           draftComment: 'Draft words',
         },
       ],
-      dropped: [{ pick: { title: 'Gone', url: 'https://a.com/g', source: 'LeadDev', comment: 'x' }, tier: 'mustRead' }],
-      added: [{ pick: { title: 'Mine', url: 'https://a.com/m', source: 'Blog', comment: 'Found it myself' }, tier: 'bonus' }],
+      dropped: [{ pick: { title: 'Gone', url: 'https://a.com/g', source: 'LeadDev', keep: false, why: 'Troppo basic', comment: 'x' }, tier: 'mustRead' }],
+      added: [{ pick: { title: 'Mine', url: 'https://a.com/m', source: 'Blog', keep: true, comment: 'Found it myself' }, tier: 'bonus' }],
     };
     const markdown = renderTasteHistory([entry]);
     expect(markdown).toContain('## 2026-w48');
     expect(markdown).toContain('Kept (LeadDev) — mustRead → niceToRead');
-    expect(markdown).toContain('draft comment: Draft words');
-    expect(markdown).toContain('final comment: Final words');
-    expect(markdown).toContain('Gone (LeadDev) — was mustRead');
-    expect(markdown).toContain('Mine (Blog) — bonus — Found it myself');
+    expect(markdown).toContain('Kept (LeadDev) — mustRead → niceToRead\n  - why: Il tema del mio blog\n  - draft comment: Draft words\n  - his comment: Final words');
+    expect(markdown).toContain('Gone (LeadDev) — was mustRead\n  - why: Troppo basic\n');
+    expect(markdown).not.toContain('his comment: x');
+    expect(markdown).toContain('Mine (Blog) — bonus\n  - his comment: Found it myself');
   });
 });

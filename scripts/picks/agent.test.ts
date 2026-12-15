@@ -67,11 +67,12 @@ describe('polishArgs', () => {
     expect(prompt).toContain('src/content/picks/2026-w49.yaml');
   });
 
-  it('lets the agent read the skill and edit only that issue file', () => {
+  it('lets the agent read the skill and edit only that issue file and TASTE.md', () => {
     expect(flagValues(polishArgs('2026-w49'), '--allowedTools')).toEqual([
       'Read(.claude/skills/weekly-picks/**)',
       'Read(src/content/picks/2026-w49.yaml)',
       'Edit(src/content/picks/2026-w49.yaml)',
+      'Edit(.claude/skills/weekly-picks/TASTE.md)',
     ]);
     expect(flagValues(polishArgs('2026-w49'), '--permission-mode')).toEqual(['dontAsk']);
   });

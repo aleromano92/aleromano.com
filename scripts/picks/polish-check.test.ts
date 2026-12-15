@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { checkPolish } from './polish-check.ts';
+import { checkPolish, reviewedFileErrors } from './polish-check.ts';
 
 const issueYaml = ({ title = 'Calm', comment = 'I think its worth.', commentIt = 'Penso valga la pena.' } = {}) => `issue: 1
 from: 2026-11-24
@@ -37,9 +37,34 @@ describe('checkPolish', () => {
     expect(checkPolish(before, dropped)).toEqual(['the polish may change only comment and commentIt, and it changed something else']);
   });
 
-  it('requires the Italian comment it was asked to write', () => {
-    const englishOnly = issueYaml().replace(/\n {4}commentIt:[\s\S]*$/, '\n');
-    expect(checkPolish(before, englishOnly)).toEqual(['mustRead.0: add commentIt, the Italian translation of comment']);
+  it('writes the English from the Italian Alessandro wrote', () => {
+    const italianOnly = issueYaml().replace(/\n {4}comment: >\n.*\n/, '\n');
+    expect(checkPolish(italianOnly, issueYaml({ comment: 'I think it is worth it.' }))).toEqual([]);
+  });
+
+  it('wants both comments on a kept pick, or neither', () => {
+    const italianOnly = issueYaml().replace(/\n {4}comment: >\n.*\n/, '\n');
+    expect(checkPolish(italianOnly, italianOnly)).toEqual(['mustRead.0: a kept pick needs both comment and commentIt, or neither']);
+    const uncommented = italianOnly.replace(/\n {4}commentIt:[\s\S]*$/, '\n');
+    expect(checkPolish(uncommented, uncommented)).toEqual([]);
+  });
+
+  it('leaves a dropped pick alone, and its keep and why to Alessandro', () => {
+    const dropped = issueYaml().replace(/\n {4}comment: >\n.*\n {4}commentIt:[\s\S]*$/, '\n    keep: false\n    why: Già visto.\n');
+    expect(checkPolish(dropped, dropped)).toEqual([]);
+    expect(checkPolish(dropped, dropped.replace('keep: false', 'keep: true'))).toEqual([
+      'the polish may change only comment and commentIt, and it changed something else',
+    ]);
+    expect(checkPolish(dropped, dropped.replace('Già visto.', 'Già letto.'))).toEqual([
+      'the polish may change only comment and commentIt, and it changed something else',
+    ]);
+  });
+
+  it('tells Alessandro when his own file does not load', () => {
+    const broken = before.replace('    comment: >', 'comment: >');
+    expect(checkPolish(broken, before)[0]).toMatch(/^your issue file does not load, fix it and push again: YAML: /);
+    expect(reviewedFileErrors(broken)).toHaveLength(1);
+    expect(reviewedFileErrors(before)).toEqual([]);
   });
 
   it('turns the links Alessandro wrote into Markdown links, in both languages', () => {

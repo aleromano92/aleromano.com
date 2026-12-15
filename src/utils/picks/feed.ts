@@ -1,7 +1,7 @@
 import type { SupportedLanguage } from '../../types/i18n';
 import { commentSegments } from './comment-links';
 import { formatIssueRange, getIssueUrl, issueTitle, pickComment, pickCredits } from './issues';
-import type { Issue, Pick } from './schema';
+import type { PublishedIssue as Issue, PublishedPick as Pick } from './schema';
 import { allPicks, picksByTier } from './tiers';
 import { getPicksTranslations } from './translations';
 import type { PicksTranslations } from './translations';

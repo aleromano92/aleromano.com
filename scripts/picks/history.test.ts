@@ -6,6 +6,7 @@ const pick = (slug: string, overrides: Partial<Pick> = {}): Pick => ({
   title: `Title ${slug}`,
   url: `https://example.com/${slug}`,
   source: 'LeadDev',
+  keep: true,
   comment: `Draft comment on ${slug}`,
   ...overrides,
 });
@@ -46,6 +47,24 @@ describe('buildTasteHistory', () => {
   it('records what was dropped and what was added by hand', () => {
     expect(entry.dropped).toEqual([{ pick: pick('dropped'), tier: 'niceToRead' }]);
     expect(entry.added).toEqual([{ pick: pick('mine', { source: 'Somewhere I read' }), tier: 'niceToRead' }]);
+  });
+
+  it('reads a pick Alessandro marked keep: false as dropped, with his why, and keeps his why on kept picks', () => {
+    const reviewed = issue(4, {
+      mustRead: [pick('kept', { why: 'Tema del mio blog.' }), pick('dropped', { keep: false, why: 'Troppo basic.' })],
+      bonus: pick('bonus', { keep: false }),
+    });
+    const [review] = buildTasteHistory(
+      new Map([['2026-w50', issue(4, { mustRead: [pick('kept'), pick('dropped')], bonus: pick('bonus') })]]),
+      new Map([['2026-w50', reviewed]]),
+    );
+    expect(review.kept.map(({ pick: kept }) => kept.why)).toEqual(['Tema del mio blog.']);
+    expect(review.dropped).toEqual([
+      { pick: pick('dropped', { keep: false, why: 'Troppo basic.' }), tier: 'mustRead' },
+      { pick: pick('bonus', { keep: false }), tier: 'bonus' },
+    ]);
+    expect(review.added).toEqual([]);
+    expect(bonusWins([reviewed])).toEqual([]);
   });
 
   it('ignores drafts that were never published and keeps only the most recent entries', () => {

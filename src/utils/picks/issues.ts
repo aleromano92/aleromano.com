@@ -1,6 +1,6 @@
 import type { SupportedLanguage } from '../../types/i18n';
 import { getLocalizedPathname } from '../i18n';
-import type { Pick as IssuePick } from './schema';
+import type { PublishedPick as IssuePick } from './schema';
 import type { PicksTranslations } from './translations';
 
 const PICKS_PATH = '/picks';
@@ -52,6 +52,6 @@ export function pickCredits(pick: IssuePick, t: Pick<PicksTranslations, 'via' | 
 }
 
 export function pickComment(pick: IssuePick, language: SupportedLanguage): { text: string; lang: SupportedLanguage } {
-  if (language === 'it' && pick.commentIt) return { text: pick.commentIt, lang: 'it' };
+  if (language === 'it') return { text: pick.commentIt, lang: 'it' };
   return { text: pick.comment, lang: 'en' };
 }
