@@ -343,10 +343,6 @@ jobs:
               exit 1
             fi
 
-            # Clean up unused images
-            echo "🧹 Cleaning up unused Docker images..."
-            docker image prune -f
-
             # Function to check container health
             check_container_health() {
               local container_name=$1
@@ -400,6 +396,8 @@ jobs:
             while [ $attempt -le $max_attempts ]; do
               if check_service $attempt $max_attempts; then
                 echo "✅ Deployment verification successful!"
+                echo "🧹 Removing the images no container uses any more..."
+                docker image prune -af
                 exit 0
               fi
               

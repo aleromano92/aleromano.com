@@ -120,7 +120,7 @@ function selfHostedJobRisks(workflowYaml: string): string[] {
   });
 }
 
-type ComposeService = { volumes?: unknown[]; labels?: Record<string, unknown> };
+type ComposeService = { volumes?: unknown[]; labels?: Record<string, unknown>; depends_on?: unknown };
 
 function configHashVariable(service: string): string {
   return `${service.toUpperCase().replaceAll('-', '_')}_CONFIG_SHA`;
@@ -149,6 +149,36 @@ function unhashedConfigMounts(composeYaml: string, deployScript: string, isInRep
     return gaps;
   });
 }
+
+function serviceDependencies(composeYamls: readonly string[]): string[] {
+  return composeYamls.flatMap((composeYaml) => {
+    const compose = parse(composeYaml) as { services?: Record<string, ComposeService> };
+    return Object.entries(compose.services ?? {}).flatMap(([name, service]) => {
+      const declared = service.depends_on ?? [];
+      const dependencies = Array.isArray(declared) ? declared.map(String) : Object.keys(declared);
+      return dependencies.map((dependency) => `${name} depends on ${dependency}`);
+    });
+  });
+}
+
+describe('serviceDependencies', () => {
+  it('finds none in services that only share a network', () => {
+    expect(serviceDependencies(['services:\n  app:\n    image: app\n  nginx:\n    image: nginx\n'])).toEqual([]);
+  });
+
+  it('names a dependency written as a list, in any of the files', () => {
+    const base = 'services:\n  nginx:\n    depends_on:\n      - app\n';
+    const production = 'services:\n  grafana:\n    depends_on:\n      - loki\n      - tempo\n';
+
+    expect(serviceDependencies([base, production])).toEqual(['nginx depends on app', 'grafana depends on loki', 'grafana depends on tempo']);
+  });
+
+  it('names a dependency written with a condition', () => {
+    const compose = 'services:\n  nginx:\n    depends_on:\n      app:\n        condition: service_healthy\n';
+
+    expect(serviceDependencies([compose])).toEqual(['nginx depends on app']);
+  });
+});
 
 describe('unhashedConfigMounts', () => {
   const compose = (labels: string) =>
@@ -361,6 +391,15 @@ describe('architectural fitness functions', () => {
     expect(deploy).toMatch(/up -d --remove-orphans/);
     expect(deploy).not.toMatch(/docker-compose[^\n]* down\b/);
     expect(unhashedConfigMounts(compose, deploy, (mount) => holdsRepositoryFiles(root, mount))).toEqual([]);
+  });
+
+  it('R12: no production service depends on another, so recreating one never stops another, and unused images go only after the new containers are verified', () => {
+    const root = path.join(SRC, '..');
+    const production = ['docker-compose.yml', 'docker-compose.prod.yml'].map((file) => readFileSync(path.join(root, file), 'utf8'));
+    const deploy = readFileSync(path.join(WORKFLOWS, 'deploy.yml'), 'utf8');
+    expect(serviceDependencies(production)).toEqual([]);
+    expect(deploy.match(/docker image prune[^\n]*/g)).toEqual(['docker image prune -af']);
+    expect(deploy.indexOf('docker image prune -af')).toBeGreaterThan(deploy.indexOf('Deployment verification successful'));
   });
 
   it('R9: raw form controls and dialogs live only in components/ui; everything else composes Primitives', () => {

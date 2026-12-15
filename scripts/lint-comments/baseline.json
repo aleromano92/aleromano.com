@@ -2,7 +2,7 @@
   ".claude/hooks/complexity-gate.sh": 4,
   ".github/dependabot.yml": 3,
   ".github/workflows/dependabot-automerge.yml": 17,
-  ".github/workflows/deploy.yml": 24,
+  ".github/workflows/deploy.yml": 23,
   ".github/workflows/mutation.yml": 8,
   "cccc.toml": 3,
   "docker-compose.prod.yml": 7,

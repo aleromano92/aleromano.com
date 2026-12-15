@@ -15,8 +15,6 @@ services:
     volumes:
       - nginx_logs:/var/log/nginx
       - nginx_cache:/var/cache/nginx
-    depends_on:
-      - app
 
 volumes:
   nginx_logs:
