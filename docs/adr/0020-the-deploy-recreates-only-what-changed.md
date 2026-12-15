@@ -12,6 +12,15 @@ image and nothing else.
   running container with its definition and its image, and recreates only the ones that
   differ. An ordinary deploy restarts the app alone: nginx keeps the port open and the
   monitoring stack keeps recording.
+- **No production service depends on another** (`R12` in `src/architecture.test.ts`). The
+  first version of this decision kept `depends_on`, and the deploys of 13 to 15 December
+  2026 showed what that costs: the Compose on the server stops every dependent before it
+  recreates a service and starts it afterwards, so each deploy took nginx down for the
+  time the app needed to come back, and a new Tempo restarted Grafana and the collector.
+  Other Compose versions recreate the dependents or leave them alone; with no dependency
+  declared they all leave them alone. Nothing needs the order: nginx resolves its
+  upstreams at request time, and the collector, Promtail, Prometheus and Grafana retry
+  until their peers answer.
 - **Config mounted from the repository is hashed into a `config-sha` label.** Compose does
   not look inside a mounted file, so with `up -d` a changed `prod.conf` or `loki/config.yml`
   would never be applied. The deploy writes one hash per service to `.env`
@@ -30,3 +39,14 @@ image and nothing else.
   cache.** Starting the new app before stopping the old one would remove that too, but two
   processes would share one SQLite file and one analytics buffer (ADR-0006). Not worth it
   for a personal site.
+- **Images no container uses are removed after the new containers are verified.**
+  `docker image prune -f` removes only untagged images, so it cleaned old app images and
+  kept every old Grafana, Tempo, Promtail and collector: four Dependabot updates on 14
+  December 2026 added about 2 GB to a 40 GB disk in one morning. The deploy runs
+  `docker image prune -af`, and only once the health check has passed, so a deploy that
+  fails still has the previous images on disk.
+- **A renewed certificate reloads nginx; nothing restarts it on a schedule.** A hand-made
+  override of `certbot.service` restarted nginx after each of certbot's two daily runs,
+  renewal or not. It is gone. A deploy hook in `/etc/letsencrypt/renewal-hooks/deploy`
+  sends nginx a reload after a real renewal, which keeps its connections open
+  (`scripts/setup-vps.sh` prints the steps).

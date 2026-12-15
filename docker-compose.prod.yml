@@ -34,8 +34,6 @@ services:
       - /var/docker/aleromano.com/app/data:/app/data
     # Compose stops a service only after everything that depends on it, so the
     # collector stays up while the app flushes its last spans on shutdown.
-    depends_on:
-      - otel-collector
 
   nginx:
     image: nginx:1.31.10-alpine
@@ -54,8 +52,6 @@ services:
       - /etc/letsencrypt/live:/etc/letsencrypt/live:ro
       - /etc/letsencrypt/archive:/etc/letsencrypt/archive:ro
       - /etc/letsencrypt/renewal:/etc/letsencrypt/renewal:ro
-    depends_on:
-      - app
     environment:
       - ENVIRONMENT=prod
 
@@ -75,9 +71,6 @@ services:
     volumes:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
-    depends_on:
-      - node_exporter
-      - cadvisor
     deploy:
       resources:
         limits:
@@ -133,10 +126,6 @@ services:
       - grafana_data:/var/lib/grafana
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
-    depends_on:
-      - prometheus
-      - loki
-      - tempo
     deploy:
       resources:
         limits:
@@ -172,8 +161,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /var/docker/aleromano.com/nginx/logs:/var/log/nginx:ro
       - promtail_data:/tmp
-    depends_on:
-      - loki
     deploy:
       resources:
         limits:
@@ -209,8 +196,6 @@ services:
       - "--config=/etc/otel-collector/config.yml"
     volumes:
       - ./observability/otel/collector.yml:/etc/otel-collector/config.yml:ro
-    depends_on:
-      - tempo
     deploy:
       resources:
         limits:
