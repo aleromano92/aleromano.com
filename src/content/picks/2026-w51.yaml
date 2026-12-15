@@ -12,10 +12,10 @@ mustRead:
       "Software factory" è la buzzword dell'anno, nonostante il termine compaia già dagli anni '70. Oltre il marketing e la volontà di inventare nuovi termini, continuo a credere che bisogna investire su una CI robusta, veloce e deterministica. Tutto il resto viene dopo.
   - title: "Tests as Data"
     url: https://martinfowler.com/articles/tests-as-data.html
-    source: "Ivett Ördög" 
+    source: "Matteo Vaccari"
     via: "Software Lead Weekly"
     comment: >
-      CLAUDE TRANSLATE FROM ITALIAN. PLUS CLAUDE WHY THE SOURCE IS IVETT ORDOG WHEN THE ARTICLE IS BY MATTEO VACCARI?
+      CLAUDE TRANSLATE FROM ITALIAN.
     commentIt: >
       I test non sono mai stati così utili per valutare la qualità delle tonnellate di codice che produce l'AI, allo stesso tempo i test prodotti dalle AI tendono a "barare". Mi trovo nell'approccio suggerito da Matteo, anche se credo che il mondo della validazione in ambito software debba essere ripensato dal principio. Non sono neanche sicuro che i metodi formali di altri discipline applicati qui siano la strada giusta. 
   - title: "What if AI goes dark tomorrow?"
@@ -30,7 +30,7 @@ niceToRead:
     url: https://leaddev.com/ai/what-mcp-servers-taught-me-about-ai-platform-engineering
     source: "LeadDev"
     comment: >
- CLAUDE TRANSLATE FROM ITALIAN. 
+      CLAUDE TRANSLATE FROM ITALIAN.
     commentIt: >
       Probabilmente ho un preconcetto forte (e magari sbagliato), ma nell'era in cui AI legge un API spec e ha contesto, a cosa serve un MCP?
   - title: "Building a bare-metal cloud provider with 48 people: Railway"
