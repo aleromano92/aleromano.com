@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
+  type AwayProbe,
+  awayFailures,
   burstFailures,
   cachingFailures,
   emptyExpectations,
@@ -345,5 +347,35 @@ describe('upgrading from the previous version', () => {
     expect(upgradeSummary({ ...seed, traceId: undefined, hadMetrics: false, hadLogs: false })).toBe(
       'the version at HEAD^1 stored nothing to check an upgrade against',
     );
+  });
+});
+
+describe('awayFailures', () => {
+  const page = (language: string) => ({ status: 503, retryAfter: '5', body: `<html lang="${language}"><main data-away></main></html>` });
+  const working: AwayProbe = { englishVisit: page('en'), italianVisit: page('it'), apiCall: { status: 503, retryAfter: '5', body: '503 Service Temporarily Unavailable' }, fontStatus: 200 };
+
+  it('passes when visits get the away page and other calls a bare 503', () => {
+    expect(awayFailures(working)).toEqual([]);
+  });
+
+  it('fails when a visit gets nginx’s bare error', () => {
+    expect(awayFailures({ ...working, englishVisit: { status: 502, retryAfter: '', body: '502 Bad Gateway' } })).toEqual([
+      'a visit to / while the app is down → 502, not 503',
+      'a visit to / while the app is down carries no Retry-After',
+      'a visit to / while the app is down does not show the away page in "en"',
+    ]);
+  });
+
+  it('fails when an Italian address gets the English page', () => {
+    expect(awayFailures({ ...working, italianVisit: page('en') })).toEqual(['a visit to /it/blog while the app is down does not show the away page in "it"']);
+  });
+
+  it('fails when a call that wants data gets the page, or another status', () => {
+    expect(awayFailures({ ...working, apiCall: page('en') })).toEqual(['a call that does not accept HTML got 503 with the away page, not a bare 503']);
+    expect(awayFailures({ ...working, apiCall: { ...working.apiCall, status: 502 } })).toEqual(['a call that does not accept HTML got 502 without the away page, not a bare 503']);
+  });
+
+  it('fails when the font is not served', () => {
+    expect(awayFailures({ ...working, fontStatus: 404 })).toEqual(['the away page’s font → 404']);
   });
 });

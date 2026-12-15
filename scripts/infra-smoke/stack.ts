@@ -36,6 +36,7 @@ export interface Reply {
   status: number;
   body: string;
   cacheControl: string;
+  retryAfter: string;
 }
 
 export function randomHex(bytes: number): string {
@@ -97,11 +98,11 @@ export function edgeRequest(method: string, route: string, ca: string, headers: 
         let body = '';
         response.setEncoding('utf8');
         response.on('data', (chunk: string) => (body += chunk));
-        response.on('end', () => resolve({ status: response.statusCode ?? 0, body, cacheControl: String(response.headers['cache-control'] ?? '') }));
+        response.on('end', () => resolve({ status: response.statusCode ?? 0, body, cacheControl: String(response.headers['cache-control'] ?? ''), retryAfter: String(response.headers['retry-after'] ?? '') }));
       },
     );
     request.on('timeout', () => request.destroy(new Error('timeout')));
-    request.on('error', () => resolve({ status: 0, body: '', cacheControl: '' }));
+    request.on('error', () => resolve({ status: 0, body: '', cacheControl: '', retryAfter: '' }));
     request.end();
   });
 }

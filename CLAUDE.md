@@ -5,6 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Build, Lint & Test Commands
 - **Development**: `npm run dev`
 - **Build**: `npm run build` (runs TypeScript check + Astro build + `build:slides`)
+- **Away page**: `npm run build:away` after changing `src/components/away/`, `src/scripts/away.ts`, the Button Primitive, the Mark or a Token the page uses (writes `nginx/away/`, which nginx serves while the app is down; a test fails when the files are stale, [ADR-0023](docs/adr/0023-nginx-shows-an-away-page-while-the-app-is-down.md))
 - **Slides**: `npm run slides -- presentations/<deck>.md` (Slidev dev server with hot reload); `npm run build:slides` builds every deck into `dist/client`
 - **TypeScript Check**: `npm run typecheck` (TypeScript 7.1 `tsc` + `@astrojs/ts-content-mapper` for `.astro` files; replaces `astro check`, which does not support TypeScript 7)
 - **Test All**: `npm test`
@@ -67,7 +68,7 @@ When you change one of these intentionally, update the test first — it's the g
 - `src/styles/`: `theme.css` (every Token), `base.css`, `prose.css` and `index.css`, which imports each component stylesheet.
 - `src/components/ui/`: the Primitives (`Button`, `TextLink`, `Chip`, `Card`, `Field`, `Dialog`, `DataTable`, …), each with its `.css` file.
 - `src/components/pages/`: the `Base*` page shells shared by the English and Italian routes.
-- `src/components/<area>/` (`chrome`, `home`, `posts`, `picks`, `about`, `cv`, `contact`, `lost`, `overlays`, `admin`): the sections of one area, with their `strings.ts` (English and Italian texts) and content modules.
+- `src/components/<area>/` (`chrome`, `home`, `posts`, `picks`, `about`, `cv`, `contact`, `lost`, `away`, `overlays`, `admin`): the sections of one area, with their `strings.ts` (English and Italian texts) and content modules.
 - `src/scenes/`: the canvas Scenes (the Horizon and the 404 Scene) and the geometry of the Mark.
 - `src/scripts/`: client behaviour as TypeScript modules; an `.astro` file only imports one and starts it.
 

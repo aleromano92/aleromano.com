@@ -3,6 +3,7 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import {
   API_BURST,
+  awayFailures,
   burstFailures,
   cachingFailures,
   CLASSICAL_GROUP,
@@ -84,6 +85,16 @@ async function dashboardLoadFailures(ca: string): Promise<string[]> {
   ];
 }
 
+async function awayPageFailures(ca: string): Promise<string[]> {
+  const visitor = { accept: 'text/html,application/xhtml+xml' };
+  return awayFailures({
+    englishVisit: await edgeGet('/', ca, visitor),
+    italianVisit: await edgeGet('/it/blog', ca, visitor),
+    apiCall: await edgeGet('/', ca, { accept: 'application/json' }),
+    fontStatus: (await edgeGet('/away/fraunces.woff2', ca)).status,
+  });
+}
+
 async function grafanaDatabase(ca: string): Promise<string> {
   const health = (await grafana('/api/health', ca)) as { database?: string } | undefined;
   return health?.database ?? 'no answer';
@@ -150,7 +161,7 @@ function finish(failures: readonly string[], expected: Expectations, seed?: Seed
     console.log(
       `Infra smoke test passed: nginx loads its config without warnings and negotiates ${HYBRID_GROUP}, Grafana serves ${expected.dashboardUids.length} dashboards, ` +
         `${expected.alertRuleUids.length} alert rules and ${expected.datasourceUids.length} healthy datasources, ` +
-        `Prometheus scrapes ${expected.scrapeJobs.join(', ')}, a span sent through the collector reaches Tempo and becomes a request metric in Prometheus, every service is running, ` +
+        `Prometheus scrapes ${expected.scrapeJobs.join(', ')}, a span sent through the collector reaches Tempo and becomes a request metric in Prometheus, a visit while the app is down gets the away page with a 503, every service is running, ` +
         `a burst of ${STATIC_BURST} asset requests plus ${API_BURST} API calls is served without a 429, and ${upgradeSummary(seed)}.`,
     );
   }
@@ -167,4 +178,4 @@ if (!(await pullImages(STACK_SERVICES))) finish(['docker compose pull failed'], 
 if (run([...COMPOSE, 'up', '--detach', '--no-deps', ...STACK_SERVICES]) !== 0) finish(['docker compose up failed'], expected);
 const unsettled = await settle(expected, seed, ca);
 const configProblems = nginxConfigProblems(captureWithErrors([...COMPOSE, 'exec', '-T', 'nginx', 'nginx', '-t']));
-finish([...unsettled, ...configProblems, ...(await dashboardLoadFailures(ca))], expected, seed);
+finish([...unsettled, ...configProblems, ...(await dashboardLoadFailures(ca)), ...(await awayPageFailures(ca))], expected, seed);
