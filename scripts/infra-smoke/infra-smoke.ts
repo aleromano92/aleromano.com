@@ -169,6 +169,38 @@ function unless(ok: boolean, failure: string): string[] {
   return ok ? [] : [failure];
 }
 
+export interface Answer {
+  status: number;
+  body: string;
+  retryAfter: string;
+}
+
+export interface AwayProbe {
+  englishVisit: Answer;
+  italianVisit: Answer;
+  apiCall: Answer;
+  fontStatus: number;
+}
+
+const AWAY_MARKER = 'data-away';
+
+function awayVisitFailures(label: string, language: string, visit: Answer): string[] {
+  return [
+    ...unless(visit.status === 503, `${label} while the app is down → ${visit.status}, not 503`),
+    ...unless(visit.retryAfter !== '', `${label} while the app is down carries no Retry-After`),
+    ...unless(visit.body.includes(AWAY_MARKER) && visit.body.includes(`<html lang="${language}"`), `${label} while the app is down does not show the away page in "${language}"`),
+  ];
+}
+
+export function awayFailures(seen: AwayProbe): string[] {
+  return [
+    ...awayVisitFailures('a visit to /', 'en', seen.englishVisit),
+    ...awayVisitFailures('a visit to /it/blog', 'it', seen.italianVisit),
+    ...unless(seen.apiCall.status === 503 && !seen.apiCall.body.includes(AWAY_MARKER), `a call that does not accept HTML got ${seen.apiCall.status} ${seen.apiCall.body.includes(AWAY_MARKER) ? 'with' : 'without'} the away page, not a bare 503`),
+    ...unless(seen.fontStatus === 200, `the away page’s font → ${seen.fontStatus}`),
+  ];
+}
+
 export function firstBuildAsset(page: string): string | undefined {
   return /public\/build\/[\w.~-]+\.js/.exec(page)?.[0];
 }

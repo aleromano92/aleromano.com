@@ -202,12 +202,20 @@
   --stagger: 80ms;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-sine: cubic-bezier(0.37, 0, 0.63, 1);
 
   --hz-r: max(160vw, 100rem);
   --hz-cx: 46%;
   --hz-cy: calc(100% - 2.25rem - var(--hz-r));
   --hero-foot: 9.5rem;
   --hero-reach: 46rem;
+
+  --away-measure: 34rem;
+  --away-mark-w: min(21rem, 78vw);
+  --dur-away-orbit: 9s;
+  --dur-away-retry: 5s;
+  --z-away-mark: 1;
+  --z-away-near: 2;
 
   --tone-hot: 255, 250, 226;
   --tone-body: 255, 200, 70;

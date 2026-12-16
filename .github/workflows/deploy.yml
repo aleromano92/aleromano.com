@@ -307,7 +307,7 @@ jobs:
             config_sha() {
               find "$@" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16
             }
-            echo "NGINX_CONFIG_SHA=$(config_sha nginx/prod.conf)" >> .env
+            echo "NGINX_CONFIG_SHA=$(config_sha nginx/prod.conf nginx/away)" >> .env
             echo "PROMETHEUS_CONFIG_SHA=$(config_sha observability/prometheus/prometheus.yml)" >> .env
             echo "GRAFANA_CONFIG_SHA=$(config_sha observability/grafana/provisioning observability/grafana/dashboards)" >> .env
             echo "LOKI_CONFIG_SHA=$(config_sha observability/loki/config.yml)" >> .env

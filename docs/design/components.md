@@ -8,8 +8,8 @@ live in the codebase. Selectors named here exist in `reference/src/site.css` or
 
 Contents: [Foundations](#foundations) · [Primitives](#primitives) · [Site chrome](#site-chrome)
 · [Home](#home) · [Blog](#blog) · [Post](#post) · [Weekly Picks](#weekly-picks) ·
-[About](#about) · [CV](#cv) · [Contact](#contact) · [404](#404) · [Overlays](#overlays) ·
-[Motion](#motion) · [Accessibility](#accessibility) · [Assets](#assets) · [Wording](#wording)
+[About](#about) · [CV](#cv) · [Contact](#contact) · [404](#404) · [Away page](#away-page) ·
+[Overlays](#overlays) · [Motion](#motion) · [Accessibility](#accessibility) · [Assets](#assets) · [Wording](#wording)
 
 ## Foundations
 
@@ -559,6 +559,33 @@ lede; on the right the form in a Panel.
   never as HTML. A screen reader gets the plain address once (`.sr`); both animated copies
   are hidden from assistive technology.
 - The page keeps status 404 and is not indexed.
+
+## Away page
+
+What a visitor sees while the app does not answer: a deploy that restarts it, or an outage
+([ADR-0023](../adr/0023-nginx-shows-an-away-page-while-the-app-is-down.md)). nginx serves it,
+so it is one self-contained file per language in `nginx/away/`, written by
+`npm run build:away` from `src/components/away/`. It has no header and no footer: every link
+would lead to a page that is also down.
+
+- Centre: the Mark, large (`--away-mark-w`), with a small light in orbit around it
+  (`.away-probe`). The light is bright and large on the near side, dims and shrinks on the far
+  side, and passes behind the black hole. The Mark's glow breathes slowly.
+- Text: the label "Status 503 · signal delayed", the `h1` "The site is on the far side of its
+  orbit." (`--text-h1-scene`), and a short explanation that says it is usually a new version
+  and that the page will bring the visitor in on its own.
+- Retry: a line counts down to the next attempt ("Listening again in 5 s"), a thin bar fills
+  over the same time (`.away-fuse`, `--dur-away-retry`), and the primary Button "Try now" tries
+  at once. An attempt asks for the same address; when the answer is below 500 the page
+  reloads. Without JavaScript the page reloads itself every 10 seconds.
+- Both Themes follow the system setting. There is no theme switch: the stored choice lives
+  with the app.
+- Only the display font is loaded (`/away/fraunces.woff2`, served by nginx). Body and label
+  fall back to the system fonts of their Tokens.
+- With reduced motion the light rests on the near side, the Mark is still and the bar is
+  hidden; the countdown text stays.
+- The page is answered with status 503 and `Retry-After`, is not indexed, and is shown only
+  to page visits (`GET` or `HEAD` that accept HTML). Every other request gets a bare 503.
 
 ## Overlays
 

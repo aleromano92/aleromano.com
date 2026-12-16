@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="it" data-retry-seconds="5">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Torna tra un attimo · Alessandro Romano</title>
+<noscript><meta http-equiv="refresh" content="10"></noscript>
+<style>:root{--bg:oklch(0.95 0.09 97.88);--ink:oklch(0.29 0.08 294.79);--ink-2:oklch(0.4 0.1 294.79);--accent:oklch(0.44 0.22 294.79);--on-accent:oklch(0.975 0.055 97.88);--line:oklch(0.29 0.08 294.79 / 0.2);--tint:oklch(0.29 0.08 294.79 / 0.08);--glow-1:oklch(0.985 0.08 102 / 0.95);--glow-2:oklch(0.9 0.12 84 / 0.5);--mk-void:oklch(0.1 0.04 294.79);--mk-rim:oklch(0.16 0.07 294.79);--mk-hot:oklch(0.88 0.18 90);--mk-front:oklch(0.88 0.18 90);--mk-mid:oklch(0.5 0.27 302);--mk-edge:oklch(0.36 0.2 294.79);--mk-haze:oklch(0.36 0.2 294.79);--mk-glow:0.35;--font-display:var(--face-display, 'Fraunces Variable', Georgia, 'Times New Roman', serif);--font-body:var(--face-body, 'Nunito Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif);--font-mono:var(--face-mono, 'Fira Code Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace);--fs-75:0.8125rem;--fs-100:0.9375rem;--fs-200:1rem;--fs-400:1.1875rem;--text-h1-scene:900 clamp(2.25rem, 4.6vw, 3.5rem) / 1 var(--font-display);--text-lede:400 var(--fs-400) / 1.55 var(--font-body);--text-ui:800 var(--fs-200) / 1.2 var(--font-body);--text-label:500 var(--fs-75) / 1.4 var(--font-mono);--track-display:-0.03em;--track-label:0.06em;--sp-6:0.375rem;--sp-8:0.5rem;--sp-10:0.625rem;--sp-12:0.75rem;--sp-14:0.875rem;--sp-16:1rem;--sp-24:1.5rem;--sp-32:2rem;--tap:2.75rem;--control:3rem;--r-sm:0.5rem;--r-pill:999px;--bw-1:1px;--bw-2:2px;--bw-3:3px;--halo-dot:0 0 0.75rem 0.125rem var(--accent);--dur-fast:120ms;--dur:220ms;--ease:cubic-bezier(0.2, 0.8, 0.2, 1);--ease-sine:cubic-bezier(0.37, 0, 0.63, 1);--away-measure:34rem;--away-mark-w:min(21rem, 78vw);--dur-away-orbit:9s;--dur-away-retry:5s;--z-away-mark:1;--z-away-near:2;}@media (prefers-color-scheme: dark){:root{--bg:oklch(0.27 0.08 294.79);--ink:oklch(0.94 0.06 97.88);--ink-2:oklch(0.86 0.05 97.88);--accent:oklch(0.86 0.17 88);--on-accent:oklch(0.22 0.07 294.79);--line:oklch(0.94 0.06 97.88 / 0.22);--tint:oklch(0.94 0.06 97.88 / 0.1);--glow-1:oklch(0.38 0.13 300 / 0.55);--glow-2:oklch(0.33 0.12 270 / 0.5);--mk-void:oklch(0.06 0.02 294.79);--mk-rim:oklch(0.1 0.04 294.79);--mk-hot:oklch(0.99 0.04 98);--mk-front:oklch(0.87 0.17 90);--mk-mid:oklch(0.87 0.17 90);--mk-edge:oklch(0.74 0.17 58);--mk-haze:oklch(0.5 0.22 300);--mk-glow:1;}}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-8);
+  min-height: var(--control);
+  padding: var(--sp-10) var(--sp-24);
+  border: var(--bw-1) solid var(--btn-bd);
+  border-radius: var(--r-sm);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: var(--text-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.btn-primary {
+  --btn-bg: var(--accent);
+  --btn-fg: var(--on-accent);
+  --btn-bd: var(--accent);
+}
+
+.btn-secondary {
+  --btn-bg: transparent;
+  --btn-fg: var(--ink);
+  --btn-bd: var(--ink);
+}
+
+.btn:hover {
+  --btn-bg: var(--ink);
+  --btn-fg: var(--bg);
+  --btn-bd: var(--ink);
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  --btn-bg: var(--tint);
+  --btn-fg: var(--ink-2);
+  --btn-bd: var(--line);
+  transform: none;
+  cursor: not-allowed;
+}
+
+.btn .arr {
+  display: inline-block;
+  transition: transform var(--dur) var(--ease);
+}
+
+.btn:hover .arr {
+  transform: translateX(0.25rem);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-12) var(--sp-16);
+  margin-top: var(--sp-32);
+}
+
+.actions .link {
+  font-weight: 800;
+}
+
+.btn-sm {
+  min-height: var(--tap);
+  padding: var(--sp-6) var(--sp-14);
+  font-size: var(--fs-100);
+}
+
+.btn .i {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@font-face {
+  font-family: 'Fraunces Variable';
+  src: url('/away/fraunces.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  color-scheme: light dark;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  margin: 0;
+  padding: var(--sp-32) var(--sp-24);
+  background: radial-gradient(75% 68% at 50% 30%, var(--glow-1), transparent 70%),
+    radial-gradient(50% 52% at 70% 80%, var(--glow-2), transparent 70%),
+    var(--bg);
+  color: var(--ink);
+  font: var(--text-lede);
+}
+
+.away {
+  width: 100%;
+  max-width: var(--away-measure);
+  text-align: center;
+}
+
+.away-orbit {
+  position: relative;
+  isolation: isolate;
+  width: var(--away-mark-w);
+  aspect-ratio: 84 / 48;
+  margin: 0 auto var(--sp-32);
+}
+
+.away-orbit .mark {
+  position: relative;
+  z-index: var(--z-away-mark);
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: away-breathe calc(var(--dur-away-orbit) / 1.5) var(--ease-sine) infinite alternate;
+}
+
+.mark-glow {
+  opacity: var(--mk-glow);
+}
+
+.away-track {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  rotate: -8deg;
+  animation: away-depth var(--dur-away-orbit) step-end infinite;
+}
+
+.away-sway,
+.away-bob {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.away-sway {
+  animation: away-sway calc(var(--dur-away-orbit) / 2) var(--ease-sine) infinite alternate;
+}
+
+.away-bob {
+  animation: away-bob calc(var(--dur-away-orbit) / 2) var(--ease-sine) calc(var(--dur-away-orbit) / -4) infinite alternate;
+}
+
+.away-probe {
+  width: var(--sp-10);
+  height: var(--sp-10);
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  box-shadow: var(--halo-dot);
+}
+
+@keyframes away-breathe {
+  from {
+    filter: brightness(1);
+  }
+
+  to {
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes away-depth {
+  0% {
+    z-index: var(--z-away-near);
+  }
+
+  50% {
+    z-index: 0;
+  }
+}
+
+@keyframes away-sway {
+  from {
+    translate: -56% 0;
+  }
+
+  to {
+    translate: 56% 0;
+  }
+}
+
+@keyframes away-bob {
+  from {
+    translate: 0 -20%;
+    scale: 0.55;
+    opacity: 0.45;
+  }
+
+  to {
+    translate: 0 20%;
+    scale: 1.15;
+    opacity: 1;
+  }
+}
+
+.away-label {
+  margin: 0 0 var(--sp-16);
+  color: var(--ink-2);
+  font: var(--text-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+.away h1 {
+  margin: 0 0 var(--sp-16);
+  font: var(--text-h1-scene);
+  letter-spacing: var(--track-display);
+  text-wrap: balance;
+}
+
+.away-text {
+  margin: 0 auto var(--sp-32);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.away-retry {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-16);
+}
+
+.away-status {
+  margin: 0;
+  color: var(--ink-2);
+  font: var(--text-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-label);
+}
+
+.away-fuse {
+  width: 41%;
+  height: var(--bw-2);
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--line);
+}
+
+.away-fuse i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: away-burn var(--dur-away-retry) linear infinite;
+}
+
+@keyframes away-burn {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+:focus-visible {
+  outline: var(--bw-3) solid var(--accent);
+  outline-offset: var(--bw-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .away-orbit .mark,
+  .away-track,
+  .away-sway,
+  .away-bob,
+  .away-fuse i {
+    animation: none;
+  }
+
+  .away-track {
+    z-index: var(--z-away-near);
+  }
+
+  .away-bob {
+    translate: 30% 18%;
+  }
+
+  .away-fuse {
+    display: none;
+  }
+}</style>
+</head>
+<body>
+<main class="away" data-away>
+<div class="away-orbit" aria-hidden="true">
+<svg class="mark" viewBox="18 6 84 48" aria-hidden="true">
+      <defs>
+        <radialGradient id="mk-hot" gradientUnits="userSpaceOnUse" cx="60" cy="30" r="41.34">
+          <stop offset="0.5" style="stop-color: var(--mk-hot)" />
+          <stop offset="0.78" style="stop-color: var(--mk-hot); stop-opacity: 0.6" />
+          <stop offset="1" style="stop-color: var(--mk-hot); stop-opacity: 0" />
+        </radialGradient>
+        <radialGradient id="mk-mid" gradientUnits="userSpaceOnUse" cx="60" cy="30" r="41.34">
+          <stop offset="0.5" style="stop-color: var(--mk-mid)" />
+          <stop offset="0.78" style="stop-color: var(--mk-mid); stop-opacity: 0.6" />
+          <stop offset="1" style="stop-color: var(--mk-mid); stop-opacity: 0" />
+        </radialGradient>
+        <radialGradient id="mk-edge" gradientUnits="userSpaceOnUse" cx="60" cy="30" r="41.34">
+          <stop offset="0.5" style="stop-color: var(--mk-edge)" />
+          <stop offset="0.78" style="stop-color: var(--mk-edge); stop-opacity: 0.6" />
+          <stop offset="1" style="stop-color: var(--mk-edge); stop-opacity: 0" />
+        </radialGradient>
+        <radialGradient id="mk-haze" gradientUnits="userSpaceOnUse" cx="60" cy="30" r="41.34">
+          <stop offset="0.5" style="stop-color: var(--mk-haze)" />
+          <stop offset="0.78" style="stop-color: var(--mk-haze); stop-opacity: 0.6" />
+          <stop offset="1" style="stop-color: var(--mk-haze); stop-opacity: 0" />
+        </radialGradient>
+        <radialGradient id="mk-void" gradientUnits="userSpaceOnUse" cx="60" cy="30" r="10.6">
+          <stop offset="0.8" style="stop-color: var(--mk-void)" />
+          <stop offset="1" style="stop-color: var(--mk-rim)" />
+        </radialGradient>
+        <linearGradient id="mk-front" gradientUnits="userSpaceOnUse" x1="20.78" y1="0" x2="99.22" y2="0">
+          <stop offset="0" style="stop-color: var(--mk-edge); stop-opacity: 0" />
+          <stop offset="0.2" style="stop-color: var(--mk-edge)" />
+          <stop offset="0.36" style="stop-color: var(--mk-front)" />
+          <stop offset="0.5" style="stop-color: var(--mk-hot)" />
+          <stop offset="0.64" style="stop-color: var(--mk-front)" />
+          <stop offset="0.8" style="stop-color: var(--mk-edge)" />
+          <stop offset="1" style="stop-color: var(--mk-edge); stop-opacity: 0" />
+        </linearGradient>
+        <filter id="mk-bloom" x="-30%" y="-60%" width="160%" height="220%">
+          <feGaussianBlur stdDeviation="1.7" />
+        </filter>
+        <filter id="mk-soft" x="-30%" y="-200%" width="160%" height="500%">
+          <feGaussianBlur stdDeviation="0.6" />
+        </filter>
+        <path id="mk-s0" d="M79.6 31.06c-0.03 0.25-4.88 0.48-6.04 0.73c-1.16 0.25-0.65 0.47-0.92 0.75c-0.27 0.28-0.47 0.56-0.69 0.91c-0.23 0.35-0.41 0.73-0.66 1.17c-0.25 0.44-0.46 0.95-0.83 1.49c-0.36 0.54-0.77 1.14-1.34 1.73c-0.57 0.59-1.23 1.24-2.08 1.8c-0.85 0.55-1.84 1.15-3.01 1.52c-1.17 0.36-2.69 0.67-4.03 0.67c-1.34 0-2.86-0.31-4.03-0.67c-1.17-0.36-2.16-0.96-3.01-1.52c-0.85-0.55-1.51-1.21-2.08-1.8c-0.57-0.59-0.98-1.19-1.34-1.73c-0.36-0.54-0.58-1.05-0.83-1.49c-0.25-0.44-0.43-0.82-0.66-1.17c-0.23-0.35-0.43-0.63-0.69-0.91c-0.27-0.28 0.24-0.5-0.92-0.75c-1.16-0.25-6.02-0.49-6.04-0.73c-0.03-0.25 4.78-0.49 5.89-0.74c1.1-0.25 0.54-0.49 0.73-0.78c0.2-0.3 0.32-0.6 0.44-0.99c0.13-0.39 0.18-0.82 0.31-1.35c0.13-0.53 0.22-1.14 0.47-1.82c0.25-0.68 0.54-1.47 1.05-2.28c0.52-0.81 1.12-1.76 2.04-2.59c0.92-0.83 2.05-1.8 3.49-2.39c1.44-0.59 3.44-1.13 5.17-1.13c1.72 0 3.72 0.54 5.17 1.13c1.44 0.59 2.57 1.56 3.49 2.39c0.92 0.83 1.52 1.78 2.04 2.59c0.52 0.81 0.8 1.6 1.05 2.28c0.25 0.68 0.34 1.29 0.47 1.82c0.13 0.53 0.19 0.96 0.31 1.35c0.13 0.39 0.25 0.69 0.44 0.99c0.2 0.3-0.37 0.53 0.73 0.78c1.1 0.25 5.91 0.49 5.89 0.74Z" />
+        <path id="mk-s1" d="M83.26 31.06c-0.03 0.28-6.48 0.55-8.02 0.82c-1.55 0.27-0.88 0.52-1.25 0.82c-0.37 0.3-0.64 0.61-0.95 0.97c-0.31 0.36-0.59 0.76-0.91 1.22c-0.32 0.46-0.61 0.98-1.02 1.54c-0.41 0.56-0.84 1.2-1.45 1.82c-0.61 0.61-1.32 1.3-2.22 1.87c-0.9 0.57-1.95 1.19-3.19 1.57c-1.24 0.38-2.83 0.69-4.24 0.69c-1.41 0-3-0.31-4.24-0.69c-1.24-0.38-2.29-0.99-3.19-1.57c-0.9-0.57-1.61-1.26-2.22-1.87c-0.61-0.61-1.04-1.26-1.45-1.82c-0.41-0.56-0.7-1.08-1.02-1.54c-0.32-0.46-0.6-0.85-0.91-1.22c-0.31-0.36-0.58-0.67-0.95-0.97c-0.37-0.3 0.3-0.55-1.25-0.82c-1.55-0.27-7.99-0.55-8.02-0.82c-0.03-0.28 6.36-0.55 7.84-0.83c1.48-0.28 0.74-0.54 1.02-0.86c0.28-0.32 0.46-0.65 0.65-1.07c0.19-0.42 0.34-0.86 0.51-1.43c0.17-0.56 0.26-1.22 0.54-1.96c0.27-0.74 0.55-1.61 1.1-2.5c0.55-0.89 1.18-1.94 2.18-2.85c0.99-0.92 2.21-2 3.78-2.64c1.57-0.65 3.76-1.25 5.64-1.25c1.88 0 4.07 0.6 5.64 1.25c1.57 0.65 2.79 1.73 3.78 2.64c0.99 0.92 1.63 1.96 2.18 2.85c0.55 0.89 0.83 1.75 1.1 2.5c0.27 0.74 0.36 1.4 0.54 1.96c0.17 0.56 0.32 1.01 0.51 1.43c0.19 0.42 0.38 0.75 0.65 1.07c0.28 0.32-0.46 0.58 1.02 0.86c1.48 0.28 7.87 0.56 7.84 0.83Z" />
+        <path id="mk-s2" d="M86.96 31.06c-0.04 0.31-7.95 0.62-9.86 0.92c-1.91 0.3-1.12 0.57-1.59 0.9c-0.47 0.32-0.82 0.66-1.21 1.05c-0.4 0.39-0.75 0.81-1.16 1.29c-0.41 0.48-0.8 1.01-1.28 1.58c-0.48 0.58-0.95 1.25-1.62 1.89c-0.67 0.64-1.42 1.36-2.39 1.96c-0.96 0.6-2.08 1.24-3.39 1.63c-1.31 0.39-2.98 0.71-4.47 0.71c-1.49 0-3.16-0.32-4.47-0.71c-1.31-0.39-2.43-1.03-3.39-1.63c-0.96-0.6-1.72-1.31-2.39-1.96c-0.67-0.64-1.14-1.31-1.62-1.89c-0.48-0.58-0.87-1.11-1.28-1.58c-0.41-0.48-0.76-0.9-1.16-1.29c-0.4-0.39-0.74-0.72-1.21-1.05c-0.47-0.32 0.32-0.59-1.59-0.9c-1.91-0.3-9.82-0.61-9.86-0.92c-0.04-0.31 7.81-0.62 9.64-0.93c1.83-0.31 0.96-0.59 1.32-0.94c0.36-0.35 0.6-0.71 0.87-1.16c0.26-0.45 0.47-0.92 0.7-1.53c0.23-0.6 0.39-1.28 0.69-2.08c0.31-0.8 0.57-1.75 1.15-2.73c0.58-0.98 1.26-2.12 2.33-3.13c1.07-1.01 2.39-2.2 4.1-2.92c1.71-0.72 4.1-1.39 6.16-1.39c2.05 0 4.45 0.67 6.16 1.39c1.71 0.72 3.03 1.91 4.1 2.92c1.07 1.01 1.75 2.16 2.33 3.13c0.58 0.98 0.85 1.93 1.15 2.73c0.31 0.8 0.46 1.48 0.69 2.08c0.23 0.6 0.44 1.08 0.7 1.53c0.26 0.45 0.5 0.81 0.87 1.16c0.36 0.35-0.51 0.63 1.32 0.94c1.83 0.31 9.68 0.62 9.64 0.93Z" />
+        <path id="mk-s3" d="M90.98 31.06c-0.04 0.35-9.44 0.7-11.72 1.04c-2.28 0.34-1.39 0.64-1.97 0.99c-0.58 0.35-1.01 0.72-1.49 1.14c-0.49 0.42-0.93 0.87-1.43 1.37c-0.5 0.51-0.98 1.06-1.55 1.66c-0.57 0.6-1.14 1.28-1.89 1.94c-0.74 0.67-1.54 1.43-2.57 2.05c-1.03 0.63-2.22 1.29-3.61 1.7c-1.39 0.41-3.16 0.74-4.75 0.74c-1.58 0-3.35-0.34-4.75-0.74c-1.39-0.41-2.58-1.07-3.61-1.7c-1.03-0.63-1.83-1.39-2.57-2.05c-0.74-0.67-1.32-1.34-1.89-1.94c-0.57-0.6-1.06-1.15-1.55-1.66c-0.5-0.51-0.94-0.96-1.43-1.37c-0.49-0.42-0.92-0.78-1.49-1.14c-0.58-0.35 0.32-0.65-1.97-0.99c-2.28-0.34-11.68-0.69-11.72-1.04c-0.04-0.35 9.28-0.7 11.47-1.05c2.19-0.35 1.19-0.66 1.65-1.04c0.46-0.38 0.76-0.78 1.09-1.26c0.33-0.49 0.6-1 0.9-1.65c0.3-0.65 0.54-1.36 0.9-2.22c0.36-0.87 0.63-1.9 1.26-2.97c0.63-1.07 1.34-2.34 2.51-3.45c1.16-1.11 2.6-2.44 4.46-3.23c1.87-0.8 4.49-1.54 6.74-1.54c2.25 0 4.87 0.74 6.74 1.54c1.87 0.8 3.3 2.12 4.46 3.23c1.16 1.11 1.88 2.38 2.51 3.45c0.63 1.07 0.9 2.11 1.26 2.97c0.36 0.87 0.6 1.58 0.9 2.22c0.3 0.65 0.57 1.16 0.9 1.65c0.33 0.49 0.64 0.88 1.09 1.26c0.46 0.38-0.53 0.69 1.65 1.04c2.19 0.35 11.51 0.7 11.47 1.05Z" />
+        <path id="mk-s4" d="M94.88 31.06c-0.05 0.39-10.8 0.78-13.43 1.16c-2.63 0.37-1.65 0.7-2.34 1.09c-0.68 0.39-1.19 0.78-1.77 1.23c-0.58 0.45-1.1 0.93-1.68 1.47c-0.58 0.54-1.15 1.12-1.82 1.75c-0.66 0.62-1.34 1.31-2.17 2c-0.83 0.69-1.7 1.47-2.81 2.12c-1.11 0.65-2.37 1.35-3.85 1.77c-1.48 0.42-3.35 0.77-5.02 0.77c-1.67 0-3.54-0.35-5.02-0.77c-1.48-0.42-2.74-1.13-3.85-1.77c-1.11-0.65-1.98-1.43-2.81-2.12c-0.83-0.69-1.5-1.38-2.17-2c-0.66-0.62-1.23-1.21-1.82-1.75c-0.58-0.54-1.11-1.02-1.68-1.47c-0.58-0.45-1.08-0.85-1.77-1.23c-0.68-0.39 0.29-0.71-2.34-1.09c-2.63-0.37-13.38-0.77-13.43-1.16c-0.05-0.39 10.63-0.79 13.15-1.17c2.52-0.39 1.43-0.72 1.98-1.15c0.55-0.42 0.92-0.85 1.32-1.38c0.4-0.53 0.73-1.09 1.09-1.78c0.36-0.69 0.67-1.45 1.09-2.38c0.42-0.93 0.73-2.03 1.41-3.19c0.68-1.16 1.43-2.56 2.68-3.78c1.25-1.22 2.8-2.68 4.83-3.55c2.03-0.87 4.89-1.69 7.33-1.69c2.44 0 5.31 0.82 7.33 1.69c2.03 0.87 3.58 2.33 4.83 3.55c1.25 1.22 2 2.62 2.68 3.78c0.68 1.16 0.99 2.26 1.41 3.19c0.42 0.93 0.72 1.69 1.09 2.38c0.36 0.69 0.69 1.26 1.09 1.78c0.4 0.53 0.77 0.96 1.32 1.38c0.55 0.42-0.54 0.76 1.98 1.15c2.52 0.39 13.19 0.78 13.15 1.17Z" />
+        <path id="mk-s5" d="M98.69 31.06c-0.05 0.43-12.08 0.87-15.03 1.28c-2.96 0.41-1.92 0.76-2.71 1.18c-0.79 0.42-1.38 0.85-2.04 1.33c-0.66 0.48-1.27 1-1.93 1.57c-0.67 0.57-1.32 1.19-2.07 1.84c-0.75 0.65-1.52 1.37-2.43 2.08c-0.92 0.71-1.89 1.49-3.08 2.16c-1.19 0.67-2.52 1.41-4.08 1.85c-1.56 0.44-3.54 0.8-5.3 0.8c-1.77 0-3.74-0.36-5.3-0.8c-1.56-0.44-2.89-1.18-4.08-1.85c-1.19-0.67-2.16-1.46-3.08-2.16c-0.92-0.71-1.68-1.42-2.43-2.08c-0.75-0.65-1.4-1.27-2.07-1.84c-0.67-0.57-1.27-1.09-1.93-1.57c-0.66-0.48-1.25-0.91-2.04-1.33c-0.79-0.42 0.25-0.77-2.71-1.18c-2.96-0.41-14.98-0.85-15.03-1.28c-0.05-0.43 11.88-0.87 14.72-1.29c2.84-0.42 1.66-0.79 2.3-1.25c0.64-0.46 1.07-0.92 1.54-1.49c0.47-0.57 0.86-1.18 1.28-1.92c0.43-0.74 0.79-1.55 1.27-2.55c0.48-0.99 0.85-2.15 1.59-3.4c0.74-1.25 1.52-2.77 2.86-4.1c1.34-1.33 3.01-2.92 5.2-3.87c2.19-0.95 5.29-1.85 7.93-1.85c2.64 0 5.74 0.9 7.93 1.85c2.19 0.95 3.85 2.54 5.2 3.87c1.34 1.33 2.12 2.85 2.86 4.1c0.74 1.25 1.12 2.41 1.59 3.4c0.48 0.99 0.84 1.8 1.27 2.55c0.43 0.74 0.81 1.35 1.28 1.92c0.47 0.57 0.9 1.04 1.54 1.49c0.64 0.46-0.53 0.83 2.3 1.25c2.84 0.42 14.77 0.86 14.72 1.29Z" />
+        <path id="mk-f0" d="M41.69 31.06c0.15 0.07 0.31 0.3 0.9 0.44c0.58 0.14 1.49 0.28 2.6 0.4c1.11 0.12 2.52 0.23 4.05 0.32c1.53 0.09 3.31 0.16 5.1 0.2c1.79 0.05 3.77 0.07 5.66 0.07c1.89 0 3.86-0.02 5.66-0.07c1.79-0.05 3.58-0.12 5.1-0.2c1.53-0.09 2.94-0.2 4.05-0.32c1.11-0.12 2.02-0.26 2.6-0.4c0.58-0.14 0.75-0.37 0.9-0.44" />
+        <path id="mk-f1" d="M32.13 31.06c0.23 0.11 0.48 0.46 1.36 0.67c0.89 0.21 2.27 0.42 3.96 0.61c1.69 0.18 3.84 0.35 6.17 0.48c2.32 0.13 5.04 0.24 7.77 0.31c2.73 0.07 5.74 0.11 8.61 0.11c2.87 0 5.88-0.04 8.61-0.11c2.73-0.07 5.45-0.18 7.77-0.31c2.32-0.13 4.48-0.3 6.17-0.48c1.69-0.18 3.07-0.39 3.96-0.61c0.89-0.21 1.14-0.56 1.36-0.67" />
+        <path id="mk-f2" d="M21.31 31.06c0.32 0.16 0.66 0.64 1.89 0.93c1.23 0.3 3.15 0.59 5.5 0.84c2.34 0.25 5.34 0.48 8.56 0.67c3.22 0.18 7 0.33 10.79 0.43c3.79 0.1 7.97 0.15 11.96 0.15c3.99 0 8.17-0.05 11.96-0.15c3.79-0.1 7.56-0.25 10.79-0.43c3.22-0.18 6.22-0.42 8.56-0.67c2.34-0.25 4.26-0.55 5.5-0.84c1.23-0.3 1.58-0.78 1.89-0.93" />
+      </defs>
+      <g transform="rotate(-10 60 30)">
+      <g class="mark-glow" filter="url(#mk-bloom)">
+        <use href="#mk-s5" fill="url(#mk-haze)" />
+        <use href="#mk-s3" fill="url(#mk-edge)" opacity="0.8" />
+      </g>
+      <g>
+        <use href="#mk-s5" fill="url(#mk-edge)" opacity="0.5" />
+        <use href="#mk-s4" fill="url(#mk-edge)" opacity="0.6" />
+        <use href="#mk-s3" fill="url(#mk-mid)" opacity="0.5" />
+        <use href="#mk-s2" fill="url(#mk-mid)" opacity="0.75" />
+        <use href="#mk-s1" fill="url(#mk-hot)" opacity="0.55" />
+        <use href="#mk-s0" fill="url(#mk-hot)" opacity="0.95" />
+      </g>
+      <g fill="none">
+        <use href="#mk-s0" stroke="url(#mk-hot)" stroke-width="0.4" opacity="0.9" />
+        <use href="#mk-s1" stroke="url(#mk-hot)" stroke-width="0.3" opacity="0.7" />
+        <use href="#mk-s2" stroke="url(#mk-hot)" stroke-width="0.24" opacity="0.55" />
+        <use href="#mk-s3" stroke="url(#mk-mid)" stroke-width="0.3" opacity="0.9" />
+        <use href="#mk-s4" stroke="url(#mk-edge)" stroke-width="0.26" opacity="0.9" />
+        <use href="#mk-s5" stroke="url(#mk-edge)" stroke-width="0.22" opacity="0.6" />
+      </g>
+      <circle cx="60" cy="30" r="10.6" fill="url(#mk-void)" />
+      <circle cx="60" cy="30" r="10.97" fill="none" style="stroke: var(--mk-hot)" stroke-width="0.6" />
+      <use class="mark-glow" href="#mk-f2" fill="url(#mk-front)" filter="url(#mk-soft)" />
+      <use href="#mk-f2" fill="url(#mk-front)" opacity="0.85" />
+      <g fill="none" stroke-linecap="round">
+        <use href="#mk-f0" stroke="url(#mk-hot)" stroke-width="0.5" opacity="1" />
+        <use href="#mk-f1" stroke="url(#mk-hot)" stroke-width="0.3" opacity="0.9" />
+        <use href="#mk-f2" stroke="url(#mk-edge)" stroke-width="0.26" opacity="0.8" />
+      </g>
+      </g>
+    </svg>
+<span class="away-track"><span class="away-sway"><span class="away-bob"><span class="away-probe"></span></span></span></span>
+</div>
+<p class="away-label">Stato 503 · segnale in ritardo</p>
+<h1>Il sito è dall'altra parte della sua orbita.</h1>
+<p class="away-text">Tornerà visibile tra un attimo. Di solito è una nuova versione in arrivo, e servono pochi secondi. Resta qui: questa pagina rimane in ascolto e ti fa entrare appena torna il segnale.</p>
+<div class="away-retry">
+<p class="away-status" role="status" aria-live="polite" data-away-status data-waiting="Di nuovo in ascolto tra {s} s" data-listening="In ascolto…">Di nuovo in ascolto tra 5 s</p>
+<div class="away-fuse" aria-hidden="true"><i data-away-fuse></i></div>
+<button class="btn btn-primary" type="button" data-away-now>Riprova ora</button>
+</div>
+</main>
+<script>
+function listenForSignal() {
+  const status = document.querySelector('[data-away-status]');
+  const fuse = document.querySelector('[data-away-fuse]');
+  const retrySeconds = Number(document.documentElement.getAttribute('data-retry-seconds')) || 5;
+  let left = retrySeconds;
+  let listening = false;
+
+  function showWaiting() {
+    if (status) status.textContent = (status.getAttribute('data-waiting') ?? '').replace('{s}', String(left));
+  }
+
+  function showListening() {
+    if (status) status.textContent = status.getAttribute('data-listening') ?? '';
+  }
+
+  function rewindFuse() {
+    for (const animation of fuse?.getAnimations?.() ?? []) animation.currentTime = 0;
+  }
+
+  async function listen() {
+    if (listening) return;
+    listening = true;
+    showListening();
+    const answered = await fetch(location.href, { method: 'HEAD', cache: 'no-store' }).then(
+      (reply) => reply.status < 500,
+      () => false,
+    );
+    if (answered) {
+      location.reload();
+      return;
+    }
+    listening = false;
+    left = retrySeconds;
+    rewindFuse();
+    showWaiting();
+  }
+
+  setInterval(() => {
+    if (listening) return;
+    left -= 1;
+    if (left <= 0) void listen();
+    else showWaiting();
+  }, 1000);
+  document.querySelector('[data-away-now]')?.addEventListener('click', () => void listen());
+  showWaiting();
+}
+listenForSignal();
+</script>
+</body>
+</html>

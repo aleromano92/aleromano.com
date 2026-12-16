@@ -8,6 +8,7 @@
     "typecheck": "node scripts/typecheck.mjs",
     "build": "npm run typecheck && astro build && npm run build:slides",
     "build:slides": "node scripts/slides/build-cli.ts",
+    "build:away": "node scripts/away/build-cli.ts",
     "slides": "slidev --open false",
     "preview": "astro preview",
     "astro": "astro",
