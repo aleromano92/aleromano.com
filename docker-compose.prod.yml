@@ -57,7 +57,7 @@ services:
       - ENVIRONMENT=prod
 
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     restart: unless-stopped
     labels:
       config-sha: ${PROMETHEUS_CONFIG_SHA:-}
