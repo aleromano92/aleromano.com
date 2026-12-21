@@ -18,8 +18,10 @@ compression, and Tempo's blocks are a few kilobytes each.
   search longer than 7 days and a metrics query longer than 24 hours, so the retention
   could be stored and not read.
 - **Logs that say nothing are not stored.** Loki and Tempo log at `warn`: their `info` lines
-  were 50,000 a day about their own housekeeping. Grafana's `search-manifest-watcher` is
-  filtered at `error`, for a warning it repeats every minute. Promtail drops Tempo's
+  were 50,000 a day about their own housekeeping. Grafana logs at `warn` too: its `info`
+  lines were 10,700 a day, nearly all a "Plugin Request Completed" for each query its alert
+  rules run. Its `search-manifest-watcher` is filtered at `error`, for a warning it repeats
+  every minute. Promtail drops Tempo's
   `no jobs found`, an error and a warning every 15 seconds that only mean the compaction
   scheduler is idle. Tempo cannot be told to stop printing them. With them, "errors in the
   last day" was 2,000 for a stack with no error.
