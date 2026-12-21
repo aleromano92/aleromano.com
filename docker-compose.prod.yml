@@ -36,7 +36,7 @@ services:
     # collector stays up while the app flushes its last spans on shutdown.
 
   nginx:
-    image: nginx:1.31.10-alpine
+    image: nginx:1.31.11-alpine
     restart: unless-stopped
     labels:
       config-sha: ${NGINX_CONFIG_SHA:-}
