@@ -8,7 +8,6 @@ import {
   showGotoDialog,
   showInfoDialog,
   showOverview,
-  showRecordingDialog,
 } from '@slidev/client/state/storage.ts'
 import { pageBefore } from '../src/scripts/back-link'
 import { postUrlOfDeck } from '../src/utils/deck-url'
@@ -26,7 +25,6 @@ const busy = computed(
     showOverview.value
     || showGotoDialog.value
     || showInfoDialog.value
-    || showRecordingDialog.value
     || isInputting.value
     || drawingEnabled.value,
 )
