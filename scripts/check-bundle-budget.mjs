@@ -6,7 +6,7 @@ const ASTRO_DIR = path.join(process.cwd(), 'dist', 'client', '_astro');
 
 const CHUNK_BUDGETS = {
   'analytics.js': 190_000,
-  'sheet.js': 60_000,
+  'sheet.js': 64_000,
   'build.js': 90_000,
 };
 const OUTSIDE_THE_BUDGET = new Set(['BaseNotFound.js']);

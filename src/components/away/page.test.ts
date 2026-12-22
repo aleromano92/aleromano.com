@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { awayPage, inlineScript, retrySeconds, tokensFor } from './page';
-import { AWAY_DIR, AWAY_LANGUAGES, awayFiles, readAwaySources } from './sources';
+import { AWAY_DIR, AWAY_FONT, AWAY_LANGUAGES, awayFiles, readAwaySources } from './sources';
 import { awayStrings } from './strings';
 
 const ROOT = process.cwd();
@@ -107,6 +107,12 @@ describe('the away page nginx serves', () => {
     const stale = [...awayFiles(ROOT)].filter(([name, content]) => !content.equals(readFileSync(path.join(ROOT, AWAY_DIR, name)))).map(([name]) => `${AWAY_DIR}/${name}`);
 
     expect(stale).toEqual([]);
+  });
+
+  it('has its own copy of the display font, which a font package update leaves alone', () => {
+    const font = readFileSync(path.join(ROOT, AWAY_DIR, AWAY_FONT));
+
+    expect(font.subarray(0, 4).toString('latin1')).toBe('wOF2');
   });
 
   it('runs its script as plain JavaScript, so the source carries no type annotation', () => {
