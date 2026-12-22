@@ -1,5 +1,5 @@
 import { beforeAll, afterEach, afterAll } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { server } from './src/mocks/server';
 
 fc.configureGlobal({ seed: 0x5eed, numRuns: 300 });

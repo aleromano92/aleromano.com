@@ -26,8 +26,11 @@ and with nothing to tell them the site would be back.
   text, so it must also be valid JavaScript. That keeps it type-checked and tested like
   every other client script without a bundler in the generator; a test runs the copied text
   through the JavaScript parser.
-- **Only the display font travels with the page.** Fraunces makes the title; it is one file
-  nginx serves at `/away/fraunces.woff2`. Body and label use the system fonts their Tokens
+- **Only the display font travels with the page, as a copy of its own.** Fraunces makes the
+  title; it is one file nginx serves at `/away/fraunces.woff2`. The generator does not copy it
+  from the font package: it did at first, and the first Dependabot update of
+  `@fontsource-variable/fraunces` failed the stale-files test, which blocks the automatic
+  merge. A patch release of a font changes nothing anyone would see on this page. Body and label use the system fonts their Tokens
   already fall back to.
 - **The infra smoke test proves it.** Its stack has no app, which is exactly the situation:
   it fails unless a visit to `/` and to `/it/blog` gets the page in the right language with
