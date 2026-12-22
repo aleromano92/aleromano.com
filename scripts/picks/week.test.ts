@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { issueWeekFor, isoWeekSlug, isWithinWeek, toIsoDate } from './week.ts';
 
 const DAY_MS = 86_400_000;

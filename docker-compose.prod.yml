@@ -36,7 +36,7 @@ services:
     # collector stays up while the app flushes its last spans on shutdown.
 
   nginx:
-    image: nginx:1.31.10-alpine
+    image: nginx:1.31.11-alpine
     restart: unless-stopped
     labels:
       config-sha: ${NGINX_CONFIG_SHA:-}
@@ -57,7 +57,7 @@ services:
       - ENVIRONMENT=prod
 
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     restart: unless-stopped
     labels:
       config-sha: ${PROMETHEUS_CONFIG_SHA:-}
@@ -120,6 +120,7 @@ services:
       - GF_SERVER_SERVE_FROM_SUB_PATH=true
       - GF_SECURITY_ADMIN_USER=${ADMIN_USER}
       - GF_SECURITY_ADMIN_PASSWORD=${ADMIN_PASS}
+      - GF_LOG_LEVEL=warn
       - GF_LOG_FILTERS=search-manifest-watcher:error
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
       - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
