@@ -1,0 +1,63 @@
+issue: 4
+from: 2026-12-15
+to: 2026-12-21
+pubDate: 2026-12-22
+mustRead:
+  - title: "\"Trust but Verify\", or the Correctness Ratchet"
+    url: https://smallcultfollowing.com/babysteps/blog/2026/10/30/trust-but-verify/
+    source: "smallcultfollowing.com"
+    via: "Software Lead Weekly"
+    keep: true
+    why:
+    commentIt:
+  - title: "Testing for coding agents"
+    url: https://addyo.substack.com/p/testing-for-coding-agents
+    source: "Addy Osmani"
+    keep: true
+    why:
+    commentIt:
+  - title: "AI code review misses 75% of hidden vulnerabilities"
+    url: https://leaddev.com/technical-direction/ai-code-review-misses-75-of-hidden-vulnerabilities
+    source: "LeadDev"
+    keep: true
+    why:
+    commentIt:
+  - title: "Building AI agents with Angie Jones"
+    url: https://newsletter.pragmaticengineer.com/p/building-ai-agents-with-angie-jones
+    source: "The Pragmatic Engineer"
+    keep: true
+    why:
+    commentIt:
+  - title: "Junior engineers are shipping without learning"
+    url: https://leaddev.com/software-quality/junior-engineers-are-shipping-without-learning
+    source: "LeadDev"
+    keep: true
+    why:
+    commentIt:
+niceToRead:
+  - title: "Everything That Hasn't Changed"
+    url: https://lethain.com/everything-that-hasnt-changed/
+    source: "Will Larson"
+    via: "Software Lead Weekly"
+    keep: true
+    why:
+    commentIt:
+  - title: "AI speed is burning out engineering teams"
+    url: https://leaddev.com/leadership/ai-speed-is-burning-out-engineering-teams
+    source: "LeadDev"
+    keep: true
+    why:
+    commentIt:
+  - title: "One dev, a new language, three months: the story of Exact"
+    url: https://newsletter.pragmaticengineer.com/p/exact-deepdive
+    source: "The Pragmatic Engineer"
+    keep: true
+    why:
+    commentIt:
+bonus:
+  title: "Expanding our safeguards on AI research"
+  url: https://www.anthropic.com/news/expanding-safeguards-ai-research
+  source: "Anthropic"
+  keep: true
+  why:
+  commentIt:
