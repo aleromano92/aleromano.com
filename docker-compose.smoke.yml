@@ -1,5 +1,7 @@
 services:
   nginx:
+    ports: !override
+      - "${SMOKE_EDGE}:443"
     volumes:
       - ./.infra-smoke/letsencrypt/live:/etc/letsencrypt/live:ro
       - ./.infra-smoke/letsencrypt/archive:/etc/letsencrypt/archive:ro
