@@ -20,8 +20,11 @@ login page open to the internet, sat on a release line that no longer gets fixes
   config, and a test has to assert it. A client that only offers `X25519` must still connect.
 - **`npm run smoke:infra` boots what production runs.** `scripts/infra-smoke/` starts nginx
   and the monitoring stack from `docker-compose.yml` and `docker-compose.prod.yml`, without
-  the app. `docker-compose.smoke.yml` only swaps the certificate mounts for a throwaway
-  certificate. Every check goes through nginx, as a browser would:
+  the app. `docker-compose.smoke.yml` swaps the certificate mounts for a throwaway
+  certificate, and publishes nginx on `127.0.0.1:18443` instead of ports 80 and 443. On some
+  GitHub runners port 443 was already taken before the test started, which failed deploys and
+  Dependabot PRs that had nothing wrong. The previous version in the upgrade check starts with
+  the same file, so both answer on the same port. Every check goes through nginx, as a browser would:
   - the TLS key exchange group, for a hybrid client and for a classical one;
   - Grafana answering under `/admin/obs/`, with a healthy database;
   - Grafana's provisioning: each datasource healthy, each dashboard, alert rule and contact

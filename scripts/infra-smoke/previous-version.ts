@@ -13,7 +13,7 @@ import {
   STACK_SERVICES,
   touchesTheStack,
 } from './infra-smoke.ts';
-import { capture, COMPOSE, loki, POLL_INTERVAL_MS, prometheus, pullImages, randomHex, run, SCRATCH, sendSpan, traceFound } from './stack.ts';
+import { capture, COMPOSE, loki, POLL_INTERVAL_MS, prometheus, pullImages, randomHex, run, SCRATCH, sendSpan, SMOKE_OVERRIDES, traceFound } from './stack.ts';
 
 const PREVIOUS = process.env.INFRA_SMOKE_PREVIOUS ?? 'HEAD^1';
 const SEED_TIMEOUT_MS = 150_000;
@@ -31,6 +31,7 @@ function checkOutPrevious(): string | undefined {
   const dir = mkdtempSync(path.join(tmpdir(), 'infra-smoke-previous-'));
   if (git(['worktree', 'add', '--detach', dir, PREVIOUS]).status !== 0) return undefined;
   cpSync(SCRATCH, path.join(dir, SCRATCH), { recursive: true });
+  cpSync(SMOKE_OVERRIDES, path.join(dir, SMOKE_OVERRIDES));
   return dir;
 }
 

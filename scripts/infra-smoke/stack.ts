@@ -8,9 +8,12 @@ import { EDGE_HOST, LOKI_DATASOURCE, otlpTracePayload, PROMETHEUS_DATASOURCE, TE
 import type { TlsTarget } from '../tls/negotiated-group.ts';
 
 export const SCRATCH = '.infra-smoke';
-export const COMPOSE = ['compose', '-p', 'infra-smoke', '-f', 'docker-compose.yml', '-f', 'docker-compose.prod.yml', '-f', 'docker-compose.smoke.yml'];
+export const SMOKE_OVERRIDES = 'docker-compose.smoke.yml';
+export const COMPOSE = ['compose', '-p', 'infra-smoke', '-f', 'docker-compose.yml', '-f', 'docker-compose.prod.yml', '-f', SMOKE_OVERRIDES];
 export const POLL_INTERVAL_MS = 5_000;
 
+const EDGE_ADDRESS = '127.0.0.1';
+const EDGE_PORT = 18_443;
 const LETSENCRYPT = path.join(SCRATCH, 'letsencrypt');
 const CERTIFICATE_DIR = path.join(LETSENCRYPT, 'live', EDGE_HOST);
 const UNUSED_VARIABLES = ['ALE_PERSONAL_EMAIL', 'TWITTER_BEARER_TOKEN', 'PERSONAL_GITHUB_TOKEN', 'ANALYTICS_SALT', 'GOOGLE_APP_USER', 'GOOGLE_APP_PASSWORD'];
@@ -30,6 +33,7 @@ const composeEnv = {
   ADMIN_PASS,
   TELEGRAM_BOT_TOKEN: 'smoke-token',
   TELEGRAM_CHAT_ID: '0',
+  SMOKE_EDGE: `${EDGE_ADDRESS}:${EDGE_PORT}`,
 };
 
 export interface Reply {
@@ -87,13 +91,13 @@ export async function pullImages(services: readonly string[], cwd: string = proc
 }
 
 export function edge(ca: string): TlsTarget {
-  return { host: '127.0.0.1', port: 443, servername: EDGE_HOST, ca };
+  return { host: EDGE_ADDRESS, port: EDGE_PORT, servername: EDGE_HOST, ca };
 }
 
 export function edgeRequest(method: string, route: string, ca: string, headers: Record<string, string> = {}): Promise<Reply> {
   return new Promise((resolve) => {
     const request = https.request(
-      { method, host: '127.0.0.1', port: 443, servername: EDGE_HOST, path: route, ca, timeout: REQUEST_TIMEOUT_MS, headers: { host: EDGE_HOST, ...headers } },
+      { method, host: EDGE_ADDRESS, port: EDGE_PORT, servername: EDGE_HOST, path: route, ca, timeout: REQUEST_TIMEOUT_MS, headers: { host: EDGE_HOST, ...headers } },
       (response) => {
         let body = '';
         response.setEncoding('utf8');
