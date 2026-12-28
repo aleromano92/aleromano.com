@@ -53,7 +53,7 @@
     "import-in-the-middle": "^3.7.2",
     "marked": "^18.4.4",
     "maxmind": "^5.1.1",
-    "nodemailer": "^10.6.8",
+    "nodemailer": "^11.1.0",
     "shiki": "^4.8.2",
     "tar": "^8.2.1",
     "turndown": "^7.2.5",

@@ -214,7 +214,7 @@ async function checkEmailAddress(email: string): Promise<Response | null> {
 
 function buildMailOptions({ reason, name, email, message, blogPostTitle }: ContactSubmission, recipient: string) {
   return {
-    from: `"${name} via aleromano.com" <${recipient}>`,
+    from: { name: `${name} via aleromano.com`, address: recipient },
     to: recipient,
     replyTo: email,
     subject: `Contact Form: ${reason}${blogPostTitle ? ` - ${blogPostTitle}` : ''}`,
