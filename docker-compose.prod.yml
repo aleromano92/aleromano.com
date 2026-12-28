@@ -93,7 +93,7 @@ services:
           memory: 128M
 
   cadvisor:
-    image: ghcr.io/google/cadvisor:v0.61.1
+    image: ghcr.io/google/cadvisor:v0.62.0
     restart: unless-stopped
     expose:
       - 8080
@@ -109,7 +109,7 @@ services:
           memory: 256M
 
   grafana:
-    image: grafana/grafana:13.4.0
+    image: grafana/grafana:13.4.1
     restart: unless-stopped
     labels:
       config-sha: ${GRAFANA_CONFIG_SHA:-}
