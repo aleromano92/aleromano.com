@@ -126,11 +126,25 @@ describe('POST /api/contact', () => {
       const mailOptions = mockSendMail.mock.calls[0][0];
       expect(mailOptions.to).toBe(RECIPIENT);
       expect(mailOptions.replyTo).toBe(validPayload.email);
-      expect(mailOptions.from).toBe(`"${validPayload.name} via aleromano.com" <${RECIPIENT}>`);
+      expect(mailOptions.from).toEqual({ name: `${validPayload.name} via aleromano.com`, address: RECIPIENT });
       expect(mailOptions.subject).toBe('Contact Form: general');
       expect(mailOptions.text).toContain(validPayload.message);
       expect(mailOptions.html).toContain('Hello there<br>second line');
     });
+
+    it.each(['Jane "JD" Doe', 'Jane <jane@evil.com>', 'Doe, Jane (Acme'])(
+      'sends from the site with the name %s kept as the display name',
+      async (name) => {
+        await call(makeRequest({ ...validPayload, name }));
+
+        const { default: realNodemailer } = await vi.importActual<typeof import('nodemailer')>('nodemailer');
+        const info = await realNodemailer.createTransport({ jsonTransport: true }).sendMail(mockSendMail.mock.calls[0][0]);
+        const sent = JSON.parse(info.message as unknown as string);
+
+        expect(info.envelope).toEqual({ from: RECIPIENT, to: [RECIPIENT] });
+        expect(sent.from).toEqual({ name: `${name} via aleromano.com`, address: RECIPIENT });
+      }
+    );
 
     it('includes the blog post title in the subject when provided', async () => {
       await call(makeRequest({ ...validPayload, reason: 'blogpost', blogPostTitle: 'My Post' }));
