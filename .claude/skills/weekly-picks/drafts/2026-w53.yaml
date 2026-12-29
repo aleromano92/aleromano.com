@@ -1,0 +1,52 @@
+issue: 4
+from: 2026-12-22
+to: 2026-12-28
+pubDate: 2026-12-29
+mustRead:
+  - title: "Software Factories Should Have a Low Output Volume"
+    url: https://seangoedecke.com/software-factories-should-have-a-low-output-volume/
+    source: "Sean Goedecke"
+    via: "Software Lead Weekly"
+    keep: true
+    why:
+    commentIt:
+  - title: "AI-Generated Technical Debt: Architecture Garbage Collection for Coding Agents"
+    url: https://lukasniessen.com/blog/196-ai-generated-technical-debt-architecture-garbage-collection/
+    source: "Lukas Niessen"
+    via: "Software Lead Weekly"
+    keep: true
+    why:
+    commentIt:
+  - title: "AI makes engineers look more senior than they are"
+    url: https://leaddev.com/ai/ai-makes-engineers-look-more-senior-than-they-are
+    source: "LeadDev"
+    keep: true
+    why:
+    commentIt:
+niceToRead:
+  - title: "Stop squeezing AI into your old job"
+    url: https://leaddev.com/leadership/stop-squeezing-ai-into-your-old-job
+    source: "LeadDev"
+    keep: true
+    why:
+    commentIt:
+  - title: "We Are Entering the Software Singularity"
+    url: https://borischerny.com/ai/2026/12/21/software-singularity.html
+    source: "Boris Cherny"
+    via: "Software Lead Weekly"
+    keep: true
+    why:
+    commentIt:
+  - title: "The Pragmatic Engineer essay challenge: category winners and essays worth reading (Part 2)"
+    url: https://newsletter.pragmaticengineer.com/p/essay-challenge-part-2
+    source: "The Pragmatic Engineer"
+    keep: true
+    why:
+    commentIt:
+bonus:
+  title: "Frontier AI arrives in laptop-sized open models approximately 11 months later"
+  url: https://epoch.ai/data-insights/laptop-open-models-eci-gap
+  source: "Epoch AI"
+  keep: true
+  why:
+  commentIt:
